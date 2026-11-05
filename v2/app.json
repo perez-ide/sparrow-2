@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Sparrow",
+    "slug": "sparrow",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/adaptive-icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "jsEngine": "hermes",
+    "plugins": [
+      "expo-font",
+      "expo-image-picker"
+    ],
+    "experiments": {
+      "tsconfigTsNode": true,
+      "newArchEnabled": true
+    },
+    "slug": "sparrow-2",
+    "newArchEnabled": true
+  }
+}
