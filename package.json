@@ -1,13 +1,15 @@
 {
   "name": "sparrow-2.0",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Sparrow 2.0 automatic financial tracker",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "npm --prefix v2 start",
+    "android": "npm --prefix v2 run android",
+    "ios": "npm --prefix v2 run ios",
+    "web": "npm --prefix v2 run web",
+    "test": "node prototype-validation.js"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
-  "type": "commonjs"
+  "license": "ISC"
 }

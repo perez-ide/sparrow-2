@@ -7,6 +7,22 @@
 -- All tables use: USING (user_id = auth.uid()) where user_id references auth.users(id).
 
 -- ------------------------------------------------------
+-- 0. Auth Schema & Helper Function (Neon Postgres Compatibility)
+-- ------------------------------------------------------
+CREATE SCHEMA IF NOT EXISTS auth;
+
+CREATE TABLE IF NOT EXISTS auth.users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email TEXT UNIQUE,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE OR REPLACE FUNCTION auth.uid()
+RETURNS UUID AS $$
+  SELECT NULLIF(current_setting('app.user_id', true), '')::UUID;
+$$ LANGUAGE sql STABLE;
+
+-- ------------------------------------------------------
 -- 1. profiles
 -- ------------------------------------------------------
 -- Neon does not have auth.users triggers; profiles are created on sign-in
@@ -50,7 +66,7 @@ CREATE TABLE alerts (
 
 -- Index for user-scoped alert lookups
 CREATE INDEX IF NOT EXISTS alerts_user_id_idx ON alerts(user_id);
-CREATE INDEX IF NOT alerts_reference_idx ON alerts(reference);
+CREATE INDEX IF NOT EXISTS alerts_reference_idx ON alerts(reference);
 
 -- ------------------------------------------------------
 -- 3. lists (Option A: inside Budgets tab, 5-bottom-tab structure)
@@ -137,7 +153,7 @@ CREATE INDEX IF NOT EXISTS items_checked_idx ON items(checked);
 DROP TABLE IF EXISTS archive CASCADE;
 CREATE TABLE archive (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  list_id UUID NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
+  list_id UUID REFERENCES lists(id) ON DELETE SET NULL,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   list_name TEXT NOT NULL,
   accent_color TEXT NOT NULL DEFAULT 'catSlate',
@@ -198,9 +214,7 @@ ALTER TABLE alerts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lists ENABLE ROW LEVEL SECURITY;
 ALTER TABLE items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sub_lists ENABLE ROW LEVEL SECURITY;
-ALTER TABLE budgets -- (no separate budgets data rows; totals are computed in app logic)
-  -- We keep the table definition but RLS is enabled below via the policies script.
-  ENABLE ROW LEVEL SECURITY;
+-- Note: budgets are represented via `lists` + `sub_lists` + `items` (no separate `budgets` table).
 ALTER TABLE archive ENABLE ROW LEVEL SECURITY;
 
 -- ------------------------------------------------------

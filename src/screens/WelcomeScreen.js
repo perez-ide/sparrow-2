@@ -5,7 +5,8 @@
  *   Splash → Age Statement → Consent → (Google / Email OTP) → Dashboard
  * 
  * DESIGN.md references (all tokens only):
- * - §6.3: Welcome treatment: Solid brandPrimaryTint field + hill arc with brandSecondaryTint
+ * - §1.1: Amber is primary action, Forest Green is secondary trust
+ * - §1.2: Category tokens (catGreen, catOchre, catTeal, catSlate, catClay) defined in DESIGN.md
  * - Mascot `shy` pose (1.3 Consent, 1.5 Consent Update) at 150dp, top-right of content,
  *   bottom edge tucked 24dp behind the first card per §7.3
  * - §7.3: mascot entrance springGentle (scale 0.94 → 1, translate Y 16 → 0, once)

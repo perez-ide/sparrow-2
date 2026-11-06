@@ -24,31 +24,24 @@ import { useReduceMotion } from '../hooks/reduceMotion'
 import { useTheme } from '../theme/tokens'
 import mascotShy from '../../Sparrow Assets/mascot/shy.webp' // bundled, ≤60 KB at 3×, no ground shadow
 
-// Pages in the onboarding flow
+// Page data - using single-line strings to avoid TypeScript parsing issues
 const FLOW_PAGES = [
   {
     key: 'age',
     title: 'Age Statement',
-    body:
-      'By continuing, you confirm that you are 18 years or older. '
-      'Declining ends the flow — no account, profile, or data is created.',
+    body: 'By continuing, you confirm that you are 18 years or older. Declining ends the flow — no account, profile, or data is created.',
     cta: 'Continue',
   },
   {
     key: 'consent',
     title: 'Consent',
-    body:
-      'I agree to Sparrow capturing bank alerts forwarded to my private address. '
-      'No transaction or account data reaches any ad SDK (PRD G7).',
+    body: 'I agree to Sparrow capturing bank alerts forwarded to my private address. No transaction or account data reaches any ad SDK (PRD G7).',
     cta: 'Acknowledge',
   },
   {
     key: 'signin',
     title: 'Sign In',
-    body:
-      'Choose how to sign in to Sparrow.\n'
-      '• Google — continue with your Google account\n'
-      '• Email OTP — receive a magic link at your email',
+    body: 'Choose how to sign in to Sparrow.\n• Google — continue with your Google account\n• Email OTP — receive a magic link at your email',
     cta: 'Sign In',
     // Sign-in CTAs are handled separately; this card just shows the options
   },
@@ -121,8 +114,8 @@ export default function WelcomeScreen({ navigation, clerkAuth }) {
               key={i}
               style={[
                 styles.dot,
-                { backgroundColor: i === pg.themeIndex ? 'brandSecondary' : 'separator' },
-              }]
+                { backgroundColor: i === pg.key ? 'brandSecondary' : 'separator' },
+              ]
             } />
           ))}
         </View>
@@ -252,5 +245,3 @@ const styles = {
     marginHorizontal: 'xs', // 4dp
   },
 }
-
-/* End of WelcomeScreen.js */

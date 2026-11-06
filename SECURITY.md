@@ -88,7 +88,7 @@ If the worker detects rate‑limit abuse (e.g. same IP hitting `/forward` 50 tim
 
 1. ✅ Authentication: Server‑issued session authentication (Clerk + Neon RLS)  
 2. ✅ API Keys: All keys stored in `.env`; `.env` included in `.gitignore`  
-3. ✅ Database Security: Strict RLS policies; no user can see another's rows  
+3. ✅ Database Security: Strict RLS policies (`ENABLE ROW LEVEL SECURITY` with `auth.uid()`); no user can see another's rows  
 4. ✅ HTTPS Enforcement: HSTS set; HTTP→HTTPS redirect on the Worker  
 5. ✅ Password Hashing: **Not applicable** (no passwords; OAuth + OTP only)  
 6. ✅ Server‑Side Validation: Every public endpoint validates payload before DB touch  

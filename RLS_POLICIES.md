@@ -123,7 +123,7 @@ ALTER TABLE archive ENABLE ROW LEVEL SECURITY;
 -- The Neon console (or psql via CLI) can run this script.
 ```
 
-> **Never** disable RLS or add a `USING (true)` policy that bypasses `user_id` checking. The whole point of Neon RLS is that the database itself enforces data isolation, even if a future admin tool accidentally connects without the session variable.
+> **Never** disable RLS or add a `USING (true)` policy that bypasses `user_id` checking. The whole point of Neon RLS is that the database itself enforces data isolation, even if a future admin tool accidentally connects without the session variable. Coupled with Cloudflare Worker edge rate limiting (`5 requests/min` on auth endpoints; see `AUTH.md` §6 and `SECURITY.md` §3), this provides defense-in-depth at both the edge and database layers.
 
 ---
 *End of RLS_POLICIES.md*

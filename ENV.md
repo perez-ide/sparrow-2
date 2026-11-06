@@ -95,6 +95,7 @@ If any of the **Private** variables are ever found in a client bundle (e.g. `con
 - [ ] `git diff` does not reveal any value that begins with `sk-`, `postgres://`, `resend.com`, or `pk_live_`.
 - [ ] The CI/CD pipeline (GitHub Actions) has `env` sections for **only** the Public variables when running client builds; Private variables are injected at the Cloudflare Worker deployment step only.
 - [ ] A secret‑scan tool (e.g. `git-secrets`, `truffleHog`, or `detect-secrets`) is run locally and passes: `detect-secrets scan`.
+- [ ] Edge & DB protections verified: Worker rate limiting (`5 requests/min` on auth routes, `AUTH.md`) and Neon `ROW LEVEL SECURITY` (`auth.uid()`, `RLS_POLICIES.md`) are active in the target environment.
 
 ---
 *End of ENV.md*

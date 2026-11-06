@@ -103,7 +103,7 @@
 | PRD principle | How it's realized in the threat model |
 |---|---|
 | **G7: No transaction or account data reaches any ad SDK** | Ad requests carry only ad‑unit IDs; no `user_id`, `forwarding_hash`, or transaction IDs are sent (Threat 5). |
-| **A7: NDPA applies** | All personal data (email, forwarding address, bank narrative) is stored minimally, salted, RLS‑protected; no sharing with third parties except Resend (covered by Resend DPA) and AdMob (covered by Google's DPA). |
+| **A7: NDPA applies** | All personal data (email, forwarding address, bank narrative) is stored minimally, salted, RLS‑protected (`ENABLE ROW LEVEL SECURITY` via `auth.uid()`); no sharing with third parties except Resend (covered by Resend DPA) and AdMob (covered by Google's DPA). |
 | **A18: Auth order is Welcome → Age → Consent → Sign‑In** | The threat model's §2–§4 map each gate to its specific attack surface and mitigation; decline at any gate ends the flow cleanly (no account, profile, or consent record created). |
 | **G5: Bank contact data stays current** | Directory sourced only from official bank pages + CBN; no user‑generated entries (Threat 4 doesn't affect this — admin surface deferred). |
 | **U1: "Something look wrong?" — never "fraud/suspicious/scam"** | The check‑sheet uses neutral language; the threat model's §1 ensures forged alerts are marked `Unverified`, not labelled as fraud (Threat 1). |

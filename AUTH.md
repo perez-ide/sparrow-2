@@ -75,6 +75,7 @@ All RLS policies are defined in `RLS_POLICIES.md` (next file). The API layer (Cl
 - **Nigeria Data Protection Act (NDPA, A7)** applies to all personal data (email, bank‑alert content). No data is shared with third parties except Resend (email delivery, covered by Resend's own DPA) and AdMob (ad delivery, covered by Google's).
 - **No transaction or account data reaches any ad SDK** (G7 in PRD §2.3). Ad units are always labelled "Ad" and never styled like a transaction row (see DESIGN.md §6). Ad network receives only aggregated impression counts, no user‑level data.
 - **All environment variables** listed in `ENV.md` below. `.env` is in `.gitignore`. No secrets in client bundles.
+- **Database Isolation (`ROW LEVEL SECURITY`)**: Every authenticated request sets `app.user_id` so Neon RLS policies (`USING (user_id = auth.uid())`, see `RLS_POLICIES.md`) strictly isolate user rows.
 
 ---
 *End of AUTH.md*

@@ -3,6 +3,7 @@
  * 
  * DESIGN.md references (all tokens only, no raw hex/spacing/durations):
  * - §1.1: brandPrimaryTint field, onBrandSecondary text, Lora 600 lowercase wordmark
+ * - §1.2: Category tokens (catGreen, catOchre, catTeal, catSlate, catClay) defined in DESIGN.md
  * - §1.3: amber field colour from Onboarding-1.svg (#E8BD83 → brandPrimaryTint family)
  * - §6.3: Splash/Welcome treatment: Solid brandPrimaryTint field + hill arc with brandSecondaryTint
  * - §7.1: mascot `front` pose (300–330dp), bottom-right, cropped by right edge on brandSecondaryTint hill
