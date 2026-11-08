@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, ActivityIndicator, StyleSheet } from 'react-native'
+import { View, ActivityIndicator, StyleSheet, Platform } from 'react-native'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import {
@@ -32,16 +32,18 @@ export default function RootLayout() {
     Inter_800ExtraBold,
   })
 
-  // Safety timer: Never leave web or mobile users stuck on an infinite loading spinner
-  // if font loading is blocked by Brave Shields, ad-blockers, network latency, or offline mode.
+  // Safety timer: Never leave mobile users stuck on an infinite loading spinner
+  // if font loading is delayed, blocked, or offline.
   React.useEffect(() => {
     const timer = setTimeout(() => {
       setFontTimedOut(true)
-    }, 1200)
+    }, 800)
     return () => clearTimeout(timer)
   }, [])
 
-  const isReady = fontsLoaded || !!fontError || fontTimedOut
+  // On Web, fonts load non-blockingly via standard CSS preconnect + display:swap.
+  // Rendering is never gated on font promises on web, eliminating blank/spinner freezes.
+  const isReady = Platform.OS === 'web' || fontsLoaded || !!fontError || fontTimedOut
 
   if (!isReady) {
     return (

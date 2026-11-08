@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "Sparrow 2.0 automatic financial tracker",
   "scripts": {
-    "build": "npm --prefix v2 run build",
+    "postinstall": "cd v2 && npm install --legacy-peer-deps",
+    "build": "cd v2 && npx expo export --platform web --output-dir dist && node scripts/postbuild.js",
     "start": "npm --prefix v2 start",
     "android": "npm --prefix v2 run android",
     "ios": "npm --prefix v2 run ios",
