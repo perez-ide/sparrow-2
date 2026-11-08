@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Sparrow 2.0 automatic financial tracker",
   "scripts": {
+    "build": "npm --prefix v2 run build",
     "start": "npm --prefix v2 start",
     "android": "npm --prefix v2 run android",
     "ios": "npm --prefix v2 run ios",

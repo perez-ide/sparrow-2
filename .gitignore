@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Expo & Web builds
+.expo/
+dist/
+web-build/
+
+# Remotion
+remotion/node_modules/
+remotion/out/
+
+# Environment
+.env
+.env*.local
+.secrets.*
+
+# OS
+.DS_Store
+*.pem
+
+# Logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# Archives & scratch
+sparrow-budget-main/
+case-study-assets/

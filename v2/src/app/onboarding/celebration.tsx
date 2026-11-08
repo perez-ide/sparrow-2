@@ -1,3 +1,4 @@
+import { markTourPendingAfterLogin } from '../../components/tour/AppTour'
 import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { useRouter } from 'expo-router'
@@ -41,10 +42,10 @@ export default function CelebrationScreen() {
       totalDots={3}
       activeDotIndex={2}
       nextLabel="Go to Dashboard"
-      onNext={() => router.replace('/(tabs)')}
+      onNext={() => (markTourPendingAfterLogin(), router.replace('/(tabs)'))}
       onBack={() => router.back()}
       onSwipePrev={() => router.back()}
-      onSwipeNext={() => router.replace('/(tabs)')}
+      onSwipeNext={() => (markTourPendingAfterLogin(), router.replace('/(tabs)'))}
     >
       <View style={styles.alertPreviewCard}>
         <View style={styles.alertIconCircle}>

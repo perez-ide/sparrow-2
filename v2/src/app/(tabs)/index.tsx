@@ -10,6 +10,7 @@ import {
   StatusBar,
   Modal,
   TextInput,
+  useWindowDimensions,
 } from 'react-native'
 import { useRouter } from 'expo-router'
 import {
@@ -28,6 +29,9 @@ import {
 } from 'lucide-react-native'
 import { MASCOT } from '../../constants/mascot'
 import { colors, fontFamilies } from '../../theme/tokens'
+import FocusBackdrop from '../../components/FocusBackdrop'
+import { useTourTarget } from '../../components/tour/AppTour'
+import { BankLogo } from '../../components/BankLogo'
 
 type DaySquareState = 'ok' | 'over' | 'left'
 
@@ -283,6 +287,34 @@ export default function DashboardScreen() {
     null
   )
   const [showCycleInfo, setShowCycleInfo] = useState(false)
+  const [filterAnchor, setFilterAnchor] = useState<{
+    x: number
+    y: number
+    width: number
+    height: number
+  } | null>(null)
+  const { height: windowHeight } = useWindowDimensions()
+
+  // App tour spotlight targets
+  const heroTarget = useTourTarget('home-hero')
+  const logCashTarget = useTourTarget('home-log-cash')
+  const filtersTarget = useTourTarget('home-filters')
+
+  /** Opens a filter menu in a focus layer anchored to the filter pills. */
+  const toggleFilterMenu = (which: 'bank' | 'month') => {
+    if (openDropdown === which) {
+      setOpenDropdown(null)
+      return
+    }
+    if (openDropdown) {
+      setOpenDropdown(which)
+      return
+    }
+    filtersTarget.ref.current?.measureInWindow((x, y, width, height) => {
+      setFilterAnchor({ x, y, width, height })
+      setOpenDropdown(which)
+    })
+  }
 
   // Budget state (PRD §7.5 & §7.7)
   const [monthlyBudget, setMonthlyBudget] = useState(200000)
@@ -393,9 +425,230 @@ export default function DashboardScreen() {
     setCategoriseTargetId(null)
   }
 
+  const renderFilterPills = () => (
+          <View style={styles.filtersRow}>
+            <Pressable
+              style={[
+                styles.filterDropdown,
+                openDropdown === 'bank' && styles.filterDropdownOpen,
+              ]}
+              onPress={() => toggleFilterMenu('bank')}
+            >
+              {activeBank.id !== 'all' ? (
+                <BankLogo bankId={activeBank.id} size={16} borderRadius={4} />
+              ) : (
+                <Landmark
+                  size={15}
+                  color={colors.brandSecondary}
+                  strokeWidth={1.9}
+                />
+              )}
+              <Text style={styles.filterDropdownText} numberOfLines={1}>
+                {activeBank.label}
+              </Text>
+              <ChevronDown size={15} color={colors.secondaryText} />
+            </Pressable>
+
+            <Pressable
+              style={[
+                styles.filterDropdown,
+                openDropdown === 'month' && styles.filterDropdownOpen,
+              ]}
+              onPress={() => toggleFilterMenu('month')}
+            >
+              <Calendar
+                size={15}
+                color={colors.brandSecondary}
+                strokeWidth={1.9}
+              />
+              <Text style={styles.filterDropdownText}>{activeMonth.label}</Text>
+              <ChevronDown size={15} color={colors.secondaryText} />
+            </Pressable>
+          </View>
+  )
+
+  const menuOpensUpward =
+    !!filterAnchor && filterAnchor.y > windowHeight * 0.55
+
+  const renderFilterMenu = () => (
+    <>
+          {/* Bank Floating Overlay Menu */}
+          {openDropdown === 'bank' ? (
+            <View
+              style={[
+                styles.dropdownOverlayCard,
+                menuOpensUpward && styles.dropdownOverlayCardUp,
+              ]}
+            >
+              {BANK_OPTIONS.map((opt, idx) => {
+                const selected = idx === selectedBankIdx
+                return (
+                  <Pressable
+                    key={opt.id}
+                    style={[
+                      styles.dropdownMenuItem,
+                      selected && styles.dropdownMenuItemActive,
+                    ]}
+                    onPress={() => {
+                      setSelectedBankIdx(idx)
+                      setOpenDropdown(null)
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+                      {opt.id !== 'all' ? (
+                        <BankLogo bankId={opt.id} size={18} borderRadius={4} />
+                      ) : (
+                        <Landmark size={16} color={colors.brandSecondary} strokeWidth={1.8} />
+                      )}
+                      <Text
+                        style={[
+                          styles.dropdownMenuItemText,
+                          selected && styles.dropdownMenuItemTextActive,
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </View>
+                    {selected ? (
+                      <Check size={15} color={colors.brandSecondary} />
+                    ) : null}
+                  </Pressable>
+                )
+              })}
+            </View>
+          ) : null}
+
+          {/* Timeline Floating Overlay Menu — Separate Scrollable Month & Year Columns */}
+          {openDropdown === 'month' ? (
+            <View
+              style={[
+                styles.dropdownOverlayCard,
+                menuOpensUpward && styles.dropdownOverlayCardUp,
+              ]}
+            >
+              <View style={styles.timelineColumnsHeader}>
+                <Text style={styles.timelineColumnTitle}>MONTH</Text>
+                <Text style={styles.timelineColumnTitle}>YEAR</Text>
+              </View>
+
+              <View style={styles.timelineDualScrollRow}>
+                {/* Left Column: Independent Month Scroller */}
+                <ScrollView
+                  style={styles.timelineScrollColumn}
+                  nestedScrollEnabled
+                  showsVerticalScrollIndicator={false}
+                >
+                  {MONTH_OPTIONS.map((m, idx) => {
+                    const selected = idx === selectedMonthIdx
+                    return (
+                      <Pressable
+                        key={m.id}
+                        style={[
+                          styles.timelinePickerItem,
+                          selected && styles.dropdownMenuItemActive,
+                        ]}
+                        onPress={() => setSelectedMonthIdx(idx)}
+                      >
+                        <Text
+                          style={[
+                            styles.dropdownMenuItemText,
+                            selected && styles.dropdownMenuItemTextActive,
+                          ]}
+                        >
+                          {m.full}
+                        </Text>
+                        {selected ? (
+                          <Check size={14} color={colors.brandSecondary} />
+                        ) : null}
+                      </Pressable>
+                    )
+                  })}
+                </ScrollView>
+
+                <View style={styles.timelineVerticalDivider} />
+
+                {/* Right Column: Independent Year Scroller */}
+                <ScrollView
+                  style={styles.timelineScrollColumnYear}
+                  nestedScrollEnabled
+                  showsVerticalScrollIndicator={false}
+                >
+                  {YEAR_OPTIONS.map((yr) => {
+                    const selected = yr === selectedYear
+                    return (
+                      <Pressable
+                        key={yr}
+                        style={[
+                          styles.timelinePickerItem,
+                          selected && styles.dropdownMenuItemActive,
+                        ]}
+                        onPress={() => setSelectedYear(yr)}
+                      >
+                        <Text
+                          style={[
+                            styles.dropdownMenuItemText,
+                            selected && styles.dropdownMenuItemTextActive,
+                          ]}
+                        >
+                          {yr}
+                        </Text>
+                        {selected ? (
+                          <Check size={14} color={colors.brandSecondary} />
+                        ) : null}
+                      </Pressable>
+                    )
+                  })}
+                </ScrollView>
+              </View>
+
+              <View style={styles.timelineOverlayFooter}>
+                <Text style={styles.timelineSelectedSummary}>
+                  Selected: {activeMonth.label}
+                </Text>
+                <Pressable
+                  style={styles.timelineDoneBtn}
+                  onPress={() => setOpenDropdown(null)}
+                >
+                  <Text style={styles.timelineDoneBtnText}>Done</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : null}
+    </>
+  )
+
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
+
+      {/* Filter menus: rest of the screen dims + blurs so focus stays on the menu */}
+      <Modal
+        visible={openDropdown !== null && filterAnchor !== null}
+        transparent
+        animationType="none"
+        statusBarTranslucent
+        onRequestClose={() => setOpenDropdown(null)}
+      >
+        <View style={StyleSheet.absoluteFill}>
+          <FocusBackdrop onPress={() => setOpenDropdown(null)} />
+          {filterAnchor ? (
+            <View
+              style={[
+                styles.filtersAnchor,
+                {
+                  position: 'absolute',
+                  left: filterAnchor.x,
+                  top: filterAnchor.y,
+                  width: filterAnchor.width,
+                },
+              ]}
+            >
+              {renderFilterPills()}
+              {renderFilterMenu()}
+            </View>
+          ) : null}
+        </View>
+      </Modal>
 
       {/* Soft onboarding-style pastel ambient backdrop blobs */}
       <View pointerEvents="none" style={styles.ambientBlobTopRight} />
@@ -422,7 +675,7 @@ export default function DashboardScreen() {
           </View>
 
           {/* 2. MINIMALISED HEADER CARD ("Money left to spend") */}
-          <View style={styles.heroCard}>
+          <View {...heroTarget} style={styles.heroCard}>
             <View style={styles.cardHeaderRow}>
               <View style={styles.cardHeaderLeft}>
                 <View style={styles.iconSquareForest}>
@@ -543,6 +796,7 @@ export default function DashboardScreen() {
 
             {/* Single Clean Primary CTA */}
             <Pressable
+              {...logCashTarget}
               style={styles.singlePrimaryCta}
               onPress={() => setCashModalVisible(true)}
             >
@@ -552,173 +806,9 @@ export default function DashboardScreen() {
           </View>
         </View>
 
-        {/* 3. TOGGLE FOR BANK AND TIMELINE (Floating Overlay Dropdowns) */}
-        <View style={styles.filtersAnchor}>
-          <View style={styles.filtersRow}>
-            <Pressable
-              style={[
-                styles.filterDropdown,
-                openDropdown === 'bank' && styles.filterDropdownOpen,
-              ]}
-              onPress={() =>
-                setOpenDropdown((prev) => (prev === 'bank' ? null : 'bank'))
-              }
-            >
-              <Landmark
-                size={15}
-                color={colors.brandSecondary}
-                strokeWidth={1.9}
-              />
-              <Text style={styles.filterDropdownText} numberOfLines={1}>
-                {activeBank.label}
-              </Text>
-              <ChevronDown size={15} color={colors.secondaryText} />
-            </Pressable>
-
-            <Pressable
-              style={[
-                styles.filterDropdown,
-                openDropdown === 'month' && styles.filterDropdownOpen,
-              ]}
-              onPress={() =>
-                setOpenDropdown((prev) => (prev === 'month' ? null : 'month'))
-              }
-            >
-              <Calendar
-                size={15}
-                color={colors.brandSecondary}
-                strokeWidth={1.9}
-              />
-              <Text style={styles.filterDropdownText}>{activeMonth.label}</Text>
-              <ChevronDown size={15} color={colors.secondaryText} />
-            </Pressable>
-          </View>
-
-          {/* Bank Floating Overlay Menu */}
-          {openDropdown === 'bank' ? (
-            <View style={styles.dropdownOverlayCard}>
-              {BANK_OPTIONS.map((opt, idx) => {
-                const selected = idx === selectedBankIdx
-                return (
-                  <Pressable
-                    key={opt.id}
-                    style={[
-                      styles.dropdownMenuItem,
-                      selected && styles.dropdownMenuItemActive,
-                    ]}
-                    onPress={() => {
-                      setSelectedBankIdx(idx)
-                      setOpenDropdown(null)
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.dropdownMenuItemText,
-                        selected && styles.dropdownMenuItemTextActive,
-                      ]}
-                    >
-                      {opt.label}
-                    </Text>
-                    {selected ? (
-                      <Check size={15} color={colors.brandSecondary} />
-                    ) : null}
-                  </Pressable>
-                )
-              })}
-            </View>
-          ) : null}
-
-          {/* Timeline Floating Overlay Menu — Separate Scrollable Month & Year Columns */}
-          {openDropdown === 'month' ? (
-            <View style={styles.dropdownOverlayCard}>
-              <View style={styles.timelineColumnsHeader}>
-                <Text style={styles.timelineColumnTitle}>MONTH</Text>
-                <Text style={styles.timelineColumnTitle}>YEAR</Text>
-              </View>
-
-              <View style={styles.timelineDualScrollRow}>
-                {/* Left Column: Independent Month Scroller */}
-                <ScrollView
-                  style={styles.timelineScrollColumn}
-                  nestedScrollEnabled
-                  showsVerticalScrollIndicator={false}
-                >
-                  {MONTH_OPTIONS.map((m, idx) => {
-                    const selected = idx === selectedMonthIdx
-                    return (
-                      <Pressable
-                        key={m.id}
-                        style={[
-                          styles.timelinePickerItem,
-                          selected && styles.dropdownMenuItemActive,
-                        ]}
-                        onPress={() => setSelectedMonthIdx(idx)}
-                      >
-                        <Text
-                          style={[
-                            styles.dropdownMenuItemText,
-                            selected && styles.dropdownMenuItemTextActive,
-                          ]}
-                        >
-                          {m.full}
-                        </Text>
-                        {selected ? (
-                          <Check size={14} color={colors.brandSecondary} />
-                        ) : null}
-                      </Pressable>
-                    )
-                  })}
-                </ScrollView>
-
-                <View style={styles.timelineVerticalDivider} />
-
-                {/* Right Column: Independent Year Scroller */}
-                <ScrollView
-                  style={styles.timelineScrollColumnYear}
-                  nestedScrollEnabled
-                  showsVerticalScrollIndicator={false}
-                >
-                  {YEAR_OPTIONS.map((yr) => {
-                    const selected = yr === selectedYear
-                    return (
-                      <Pressable
-                        key={yr}
-                        style={[
-                          styles.timelinePickerItem,
-                          selected && styles.dropdownMenuItemActive,
-                        ]}
-                        onPress={() => setSelectedYear(yr)}
-                      >
-                        <Text
-                          style={[
-                            styles.dropdownMenuItemText,
-                            selected && styles.dropdownMenuItemTextActive,
-                          ]}
-                        >
-                          {yr}
-                        </Text>
-                        {selected ? (
-                          <Check size={14} color={colors.brandSecondary} />
-                        ) : null}
-                      </Pressable>
-                    )
-                  })}
-                </ScrollView>
-              </View>
-
-              <View style={styles.timelineOverlayFooter}>
-                <Text style={styles.timelineSelectedSummary}>
-                  Selected: {activeMonth.label}
-                </Text>
-                <Pressable
-                  style={styles.timelineDoneBtn}
-                  onPress={() => setOpenDropdown(null)}
-                >
-                  <Text style={styles.timelineDoneBtnText}>Done</Text>
-                </Pressable>
-              </View>
-            </View>
-          ) : null}
+        {/* 3. TOGGLE FOR BANK AND TIMELINE (menus open in a focus layer) */}
+        <View {...filtersTarget} style={styles.filtersAnchor}>
+          {renderFilterPills()}
         </View>
 
         {/* 4. UNIFIED CONVERSATIONAL MASCOT STRIP (Directly under Bank & Timeline toggles)
@@ -921,9 +1011,11 @@ export default function DashboardScreen() {
         visible={cashModalVisible}
         transparent
         animationType="none"
+        statusBarTranslucent
         onRequestClose={() => setCashModalVisible(false)}
       >
         <View style={styles.modalBackdrop}>
+          <FocusBackdrop onPress={() => setCashModalVisible(false)} />
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Log cash spend</Text>
@@ -989,9 +1081,11 @@ export default function DashboardScreen() {
         visible={budgetModalVisible}
         transparent
         animationType="none"
+        statusBarTranslucent
         onRequestClose={() => setBudgetModalVisible(false)}
       >
         <View style={styles.modalBackdrop}>
+          <FocusBackdrop onPress={() => setBudgetModalVisible(false)} />
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Monthly spending budget</Text>
@@ -1024,9 +1118,11 @@ export default function DashboardScreen() {
         visible={checkSheetVisible}
         transparent
         animationType="none"
+        statusBarTranslucent
         onRequestClose={() => setCheckSheetVisible(false)}
       >
         <View style={styles.modalBackdrop}>
+          <FocusBackdrop onPress={() => setCheckSheetVisible(false)} />
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Something look wrong?</Text>
@@ -1073,9 +1169,11 @@ export default function DashboardScreen() {
         visible={!!categoriseTargetId}
         transparent
         animationType="none"
+        statusBarTranslucent
         onRequestClose={() => setCategoriseTargetId(null)}
       >
         <View style={styles.modalBackdrop}>
+          <FocusBackdrop onPress={() => setCategoriseTargetId(null)} />
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Categorise transfer</Text>
@@ -1137,7 +1235,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 16,
     paddingTop: 6,
-    paddingBottom: 32,
+    paddingBottom: 96,
     gap: 12,
   },
   heroStageWrapper: {
@@ -1382,6 +1480,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 20,
     elevation: 12,
+  },
+  dropdownOverlayCardUp: {
+    top: undefined,
+    bottom: 48,
   },
   dropdownMenuItem: {
     flexDirection: 'row',
@@ -1684,7 +1786,6 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(23, 32, 26, 0.45)',
     justifyContent: 'flex-end',
   },
   modalSheet: {

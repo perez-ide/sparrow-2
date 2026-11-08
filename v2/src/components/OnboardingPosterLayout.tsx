@@ -123,15 +123,16 @@ export const ONBOARDING_PALETTES: Record<string, OnboardingPalette> = {
 }
 
 /**
- * Computes the fill percentage (0..1) for each of the 3 macro top progress bars:
- * - Bar 0: First 3 screens (pageIndex 0, 1, 2 -> 33%, 67%, 100%)
- * - Bar 1: Next 2 screens (pageIndex 3, 4 -> 50%, 100%)
- * - Bar 2: Last 4 screens (pageIndex 5, 6, 7, 8 -> 25%, 50%, 75%, 100%)
+ * Computes the fill percentage (0..1) for each of the 3 macro top progress bars
+ * in the simplified 5-step flow:
+ * - Bar 0: Meet Sparrow (pageIndex 0 -> 100%)
+ * - Bar 1: Account (pageIndex 1 Sign Up, 2 Banks -> 50%, 100%)
+ * - Bar 2: Connect (pageIndex 3 Connect Gmail, 4 Listening -> 50%, 100%)
  */
 export function getThreeBarFills(pageIndex: number): [number, number, number] {
-  const bar1 = Math.max(0, Math.min(1, (pageIndex + 1) / 3))
-  const bar2 = Math.max(0, Math.min(1, (pageIndex - 2) / 2))
-  const bar3 = Math.max(0, Math.min(1, (pageIndex - 4) / 4))
+  const bar1 = pageIndex >= 0 ? 1 : 0
+  const bar2 = Math.max(0, Math.min(1, pageIndex / 2))
+  const bar3 = Math.max(0, Math.min(1, (pageIndex - 2) / 2))
   return [bar1, bar2, bar3]
 }
 
@@ -142,6 +143,8 @@ interface OnboardingPosterLayoutProps {
   /** 'center' (default) or 'right-edge' (peeking from right corner of screen) */
   mascotAlign?: 'center' | 'right-edge'
   floatingTags?: FloatingTag[]
+  /** Mascot speech bubble (keep it to 8 words or fewer) */
+  speech?: string
   eyebrow?: string
   title: string
   subtitle?: string
@@ -170,6 +173,7 @@ export function OnboardingPosterLayout({
   mascotSize = 310,
   mascotAlign = 'center',
   floatingTags = [],
+  speech,
   eyebrow,
   title,
   subtitle,
@@ -313,6 +317,32 @@ export function OnboardingPosterLayout({
             </Text>
           </View>
         ))}
+
+        {speech ? (
+          <View
+            style={[
+              mascotAlign === 'right-edge'
+                ? styles.speechBubbleRightEdge
+                : styles.speechBubbleCentered,
+              { borderColor: palette.tagBorder },
+            ]}
+          >
+            <Text style={[styles.speechText, { color: palette.textPrimary }]}>
+              {speech}
+            </Text>
+            <View
+              style={[
+                mascotAlign === 'right-edge'
+                  ? styles.speechTailPointingRight
+                  : styles.speechTailPointingDown,
+                {
+                  backgroundColor: '#FFFFFF',
+                  borderColor: palette.tagBorder,
+                },
+              ]}
+            />
+          </View>
+        ) : null}
 
         <Image
           source={mascotSource}
@@ -520,6 +550,69 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
     zIndex: 4,
+  },
+  speechBubbleRightEdge: {
+    position: 'absolute',
+    top: '26%',
+    left: 20,
+    maxWidth: 195,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    borderRadius: 16,
+    borderBottomRightRadius: 4,
+    borderWidth: 1.5,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    zIndex: 5,
+    shadowColor: '#17201A',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  speechBubbleCentered: {
+    position: 'absolute',
+    top: 18,
+    alignSelf: 'center',
+    maxWidth: 240,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    borderRadius: 16,
+    borderBottomRightRadius: 4,
+    borderWidth: 1.5,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    zIndex: 5,
+    shadowColor: '#17201A',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  speechText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 13.5,
+    lineHeight: 18,
+    textAlign: 'center',
+  },
+  speechTailPointingRight: {
+    position: 'absolute',
+    right: -6,
+    top: '42%',
+    width: 10,
+    height: 10,
+    borderTopWidth: 1.5,
+    borderRightWidth: 1.5,
+    transform: [{ rotate: '45deg' }],
+  },
+  speechTailPointingDown: {
+    position: 'absolute',
+    bottom: -6,
+    left: '50%',
+    marginLeft: -5,
+    width: 10,
+    height: 10,
+    borderBottomWidth: 1.5,
+    borderRightWidth: 1.5,
+    transform: [{ rotate: '45deg' }],
   },
   floatingTagIconWrap: {
     width: 22,

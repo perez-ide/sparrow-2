@@ -23,6 +23,17 @@ import {
   Clipboard,
   Radio,
   ExternalLink,
+  Eye,
+  Play,
+  Monitor,
+  MessageCircle,
+  X,
+  Utensils,
+  Smartphone,
+  Laptop,
+  MousePointer,
+  ArrowDown,
+  ChevronDown,
 } from 'lucide-react-native'
 
 export type IconName =
@@ -48,6 +59,19 @@ export type IconName =
   | 'clipboard'
   | 'radio'
   | 'external-link'
+  | 'eye'
+  | 'play'
+  | 'monitor'
+  | 'message-circle'
+  | 'x'
+  | 'utensils'
+  | 'smartphone'
+  | 'laptop'
+  | 'mouse-pointer'
+  | 'arrow-down'
+  | 'chevron-down'
+
+export type FeatherIconName = IconName
 
 interface IconProps {
   name: IconName
@@ -106,6 +130,28 @@ export function Feather({ name, size = 20, color = '#17201A', style }: IconProps
       return <Radio {...props} />
     case 'external-link':
       return <ExternalLink {...props} />
+    case 'eye':
+      return <Eye {...props} />
+    case 'play':
+      return <Play {...props} />
+    case 'monitor':
+      return <Monitor {...props} />
+    case 'message-circle':
+      return <MessageCircle {...props} />
+    case 'x':
+      return <X {...props} />
+    case 'utensils':
+      return <Utensils {...props} />
+    case 'smartphone':
+      return <Smartphone {...props} />
+    case 'laptop':
+      return <Laptop {...props} />
+    case 'mouse-pointer':
+      return <MousePointer {...props} />
+    case 'arrow-down':
+      return <ArrowDown {...props} />
+    case 'chevron-down':
+      return <ChevronDown {...props} />
     default:
       return <Check {...props} />
   }

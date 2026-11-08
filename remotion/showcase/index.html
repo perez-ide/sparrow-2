@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sparrow — Motion Graphics Promo Ad (1080×1920 · 30s)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-primary: #F5A623;
+      --brand-primary-dark: #DB9015;
+      --on-brand-primary: #1A1200;
+      --brand-primary-text: #7A4A00;
+      --brand-primary-tint: #FDF0D5;
+      --brand-secondary: #1F5D3A;
+      --on-brand-secondary: #FFFFFF;
+      --brand-secondary-tint: #E4EEE7;
+      --primary-text: #17201A;
+      --secondary-text: #5A645D;
+      --background: #F7F6F0;
+      --card-bg: #FFFFFF;
+      --separator: #E6E4DA;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--primary-text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--separator);
+      background: var(--card-bg);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .wordmark {
+      font-family: 'Lora', Georgia, serif;
+      font-weight: 600;
+      font-size: 28px;
+      letter-spacing: -0.8px;
+      color: var(--primary-text);
+      text-decoration: none;
+    }
+
+    .wordmark span {
+      color: var(--brand-primary);
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--brand-secondary-tint);
+      color: var(--brand-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--brand-primary);
+      color: var(--on-brand-primary);
+      font-weight: 600;
+      font-size: 15px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-primary-dark);
+      transform: translateY(-1px);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Column: 9:16 Studio Phone Player */
+    .player-stage {
+      background: #0F1713;
+      border-radius: 36px;
+      padding: 16px;
+      box-shadow: 0 28px 72px rgba(23, 32, 26, 0.22);
+      border: 2px solid #26322B;
+      position: sticky;
+      top: 96px;
+    }
+
+    video {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 24px;
+      display: block;
+      background: #0F1713;
+    }
+
+    .player-controls {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #F2F5F3;
+      font-size: 13px;
+      padding: 0 6px;
+    }
+
+    /* Right Column: Scene Scrubber & Script Breakdown */
+    .hero-card {
+      background: var(--brand-secondary);
+      color: var(--on-brand-secondary);
+      border-radius: 16px;
+      padding: 28px;
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .hero-card h1 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 34px;
+      font-weight: 600;
+      line-height: 1.18;
+      margin-bottom: 10px;
+    }
+
+    .hero-card p {
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 15px;
+      max-width: 540px;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .spec-box {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .spec-box .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .spec-box .val {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 20px;
+      font-weight: 600;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-title {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .scene-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .scene-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--separator);
+      border-radius: 12px;
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .scene-card:hover,
+    .scene-card.active {
+      border-color: var(--brand-secondary);
+      background: #FCFBF7;
+      transform: translateX(3px);
+    }
+
+    .scene-card.active {
+      box-shadow: 0 8px 24px rgba(31, 93, 58, 0.08);
+    }
+
+    .scene-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .scene-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--primary-text);
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    .timecode {
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--brand-primary-tint);
+      color: var(--brand-primary-text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scene-desc {
+      font-size: 14px;
+      color: var(--secondary-text);
+      margin-bottom: 8px;
+    }
+
+    .scene-vo {
+      font-size: 13px;
+      color: var(--brand-secondary);
+      background: var(--brand-secondary-tint);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="#" class="wordmark">sparrow<span>.</span></a>
+      <div class="badge-row">
+        <span class="pill">9:16 Vertical · 1080×1920</span>
+        <span class="pill">124 BPM Beat-Synced</span>
+        <a href="./sparrow-promo-ad.mp4" download="sparrow-promo-ad.mp4" class="btn-primary">
+          Download MP4 (6.1 MB) ↓
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 9:16 Video Player -->
+    <div class="player-stage">
+      <video id="adPlayer" src="./sparrow-promo-ad.mp4" controls playsinline autoplay loop></video>
+      <div class="player-controls">
+        <span id="currentSceneLabel">Playing: Full 30s Promo Ad</span>
+        <span id="frameReadout" style="font-variant-numeric: tabular-nums;">00:00 / 00:30 · Frame 0</span>
+      </div>
+    </div>
+
+    <!-- Interactive Storyboard & Scene Jumpers -->
+    <div>
+      <div class="hero-card">
+        <h1>“Where Did All The Money Go?”</h1>
+        <p>
+          Programmatic Remotion + Blender 3D motion graphics ad built strictly to Sparrow’s
+          <strong>DESIGN.md</strong> tokens, typography rules (Lora 600 + Inter tabular ₦), and 124 BPM beat-sync editing.
+        </p>
+        <div class="spec-grid">
+          <div class="spec-box">
+            <div class="label">Resolution</div>
+            <div class="val">1080 × 1920</div>
+          </div>
+          <div class="spec-box">
+            <div class="label">Duration</div>
+            <div class="val">30.0s (900f)</div>
+          </div>
+          <div class="spec-box">
+            <div class="label">Tempo</div>
+            <div class="val">124 BPM</div>
+          </div>
+          <div class="spec-box">
+            <div class="label">Engine</div>
+            <div class="val">Remotion 4.0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>Interactive Scene Breakdown</span>
+        <span style="font-size: 13px; font-family: 'Inter', sans-serif; color: var(--secondary-text); font-weight: 500;">
+          Click any scene to jump player →
+        </span>
+      </div>
+
+      <div class="scene-list">
+        <button class="scene-card active" data-start="0" data-end="4">
+          <div class="scene-top">
+            <span class="scene-tag">Scene 1 · The Bank Alert Deluge</span>
+            <span class="timecode">00:00 – 00:04 · Frames 0–120</span>
+          </div>
+          <div class="scene-desc">
+            3D tilted smartphone chassis with real Nigerian bank badges (GTBank, Access, Zenith, Kuda, OPay), spinning 3D Gold Naira (₦) coins, and kinetic hook headline.
+          </div>
+          <div class="scene-vo">
+            🎙️ VO: “Multiple bank accounts. 15 alert emails a day. Where did all your money actually go?”
+          </div>
+        </button>
+
+        <button class="scene-card" data-start="4" data-end="9">
+          <div class="scene-top">
+            <span class="scene-tag">Scene 2 · Zero Passwords & Auto-Forwarding</span>
+            <span class="timecode">00:04 – 00:09 · Frames 120–270</span>
+          </div>
+          <div class="scene-desc">
+            Warm Sparrow Cream transition, Amber Lock trust card proving zero BVN/password scraping, and animated pipeline into <code>tunde@sparrow.ng</code>.
+          </div>
+          <div class="scene-vo">
+            🎙️ VO: “Stop manual spreadsheets. And NO, you don't need to give up your bank passwords.”
+          </div>
+        </button>
+
+        <button class="scene-card" data-start="9" data-end="15">
+          <div class="scene-top">
+            <span class="scene-tag">Scene 3 · Plopp Dashboard & Hero Counter</span>
+            <span class="timecode">00:09 – 00:15 · Frames 270–450</span>
+          </div>
+          <div class="scene-desc">
+            Forest Green Hero Card (<code>#1F5D3A</code>) with tabular count-up to <code>₦184,500</code>, daily spending pace pill, peeking mascot, and 5-tab bar.
+          </div>
+          <div class="scene-vo">
+            🎙️ VO: “Meet Sparrow. One tap, and you know exactly how much you can spend today.”
+          </div>
+        </button>
+
+        <button class="scene-card" data-start="15" data-end="21">
+          <div class="scene-top">
+            <span class="scene-tag">Scene 4 · Nigerian Reality Categories</span>
+            <span class="timecode">00:15 – 00:21 · Frames 450–630</span>
+          </div>
+          <div class="scene-desc">
+            3D cascading stack featuring Generator & Fuel, Annual Rent (₦1.2M split across 12 months), Ajo / Thrift rotating savings, and Groceries.
+          </div>
+          <div class="scene-vo">
+            🎙️ VO: “Built specifically for how we actually spend money in Nigeria — from fuel to annual rent.”
+          </div>
+        </button>
+
+        <button class="scene-card" data-start="21" data-end="26">
+          <div class="scene-top">
+            <span class="scene-tag">Scene 5 · 2:41 AM Watchdog Check-Sheet</span>
+            <span class="timecode">00:21 – 00:26 · Frames 630–780</span>
+          </div>
+          <div class="scene-desc">
+            Night-window unusual debit detection (₦95,000 at 02:41 AM) with dimmed dashboard Notice Strip and one-tap GTBank Fraud Desk contact action.
+          </div>
+          <div class="scene-vo">
+            🎙️ VO: “Unusual debit at 2 AM? Sparrow catches it instantly with one-tap bank contact.”
+          </div>
+        </button>
+
+        <button class="scene-card" data-start="26" data-end="30">
+          <div class="scene-top">
+            <span class="scene-tag">Scene 6 · Brand Wordmark Reveal & CTA</span>
+            <span class="timecode">00:26 – 00:30 · Frames 780–900</span>
+          </div>
+          <div class="scene-desc">
+            Per-letter mask stagger of <code>sparrow.</code> in Lora 600 with elastic Amber period drop, celebratory mascot, and “Download Sparrow Free” CTA.
+          </div>
+          <div class="scene-vo">
+            🎙️ VO: “Track your money with zero stress. 100% Free Forever. Download Sparrow today.”
+          </div>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const video = document.getElementById('adPlayer');
+    const readout = document.getElementById('frameReadout');
+    const label = document.getElementById('currentSceneLabel');
+    const cards = Array.from(document.querySelectorAll('.scene-card'));
+
+    cards.forEach((card, idx) => {
+      card.addEventListener('click', () => {
+        const start = parseFloat(card.dataset.start || '0');
+        video.currentTime = start;
+        video.play();
+        cards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        label.textContent = `Scene ${idx + 1}: ${card.querySelector('.scene-tag').textContent}`;
+      });
+    });
+
+    video.addEventListener('timeupdate', () => {
+      const t = video.currentTime;
+      const frame = Math.min(900, Math.round(t * 30));
+      const sec = Math.floor(t).toString().padStart(2, '0');
+      readout.textContent = `00:${sec} / 00:30 · Frame ${frame}`;
+
+      cards.forEach((card, idx) => {
+        const s = parseFloat(card.dataset.start || '0');
+        const e = parseFloat(card.dataset.end || '30');
+        if (t >= s && t < e) {
+          cards.forEach(c => c.classList.remove('active'));
+          card.classList.add('active');
+          label.textContent = `${card.querySelector('.scene-tag').textContent}`;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

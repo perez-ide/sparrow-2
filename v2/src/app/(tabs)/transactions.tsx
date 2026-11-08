@@ -18,6 +18,8 @@ import {
   X,
 } from 'lucide-react-native'
 import { colors, fontFamilies } from '../../theme/tokens'
+import FocusBackdrop from '../../components/FocusBackdrop'
+import { useTourTarget } from '../../components/tour/AppTour'
 
 type TxBadge =
   | 'Verified'
@@ -149,6 +151,7 @@ function getBadgeStyle(badge: TxBadge) {
 }
 
 export default function TransactionsScreen() {
+  const txListTarget = useTourTarget('tx-list')
   const [transactions, setTransactions] =
     useState<TransactionItem[]>(INITIAL_TRANSACTIONS)
   const [filterUncategorised, setFilterUncategorised] = useState(false)
@@ -202,7 +205,11 @@ export default function TransactionsScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
+      <StatusBar barStyle="dark-content" backgroundColor="#FBF8F1" />
+
+      {/* Ambient background decoration */}
+      <View style={styles.ambientBlobAmber} pointerEvents="none" />
+      <View style={styles.ambientBlobGreen} pointerEvents="none" />
 
       <ScrollView
         style={styles.scroll}
@@ -275,7 +282,7 @@ export default function TransactionsScreen() {
         </View>
 
         {/* Main Card: Recent transactions */}
-        <View style={styles.recentCard}>
+        <View {...txListTarget} style={styles.recentCard}>
           {/* Header Row */}
           <View style={styles.recentHeaderRow}>
             <View style={styles.recentHeaderLeft}>
@@ -407,9 +414,11 @@ export default function TransactionsScreen() {
         visible={!!categoriseId}
         transparent
         animationType="none"
+        statusBarTranslucent
         onRequestClose={() => setCategoriseId(null)}
       >
         <View style={styles.modalBackdrop}>
+          <FocusBackdrop onPress={() => setCategoriseId(null)} />
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Assign category</Text>
@@ -441,9 +450,11 @@ export default function TransactionsScreen() {
         visible={cashModalVisible}
         transparent
         animationType="none"
+        statusBarTranslucent
         onRequestClose={() => setCashModalVisible(false)}
       >
         <View style={styles.modalBackdrop}>
+          <FocusBackdrop onPress={() => setCashModalVisible(false)} />
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Log cash spend</Text>
@@ -510,7 +521,26 @@ export default function TransactionsScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: '#FBF8F1',
+    position: 'relative',
+  },
+  ambientBlobAmber: {
+    position: 'absolute',
+    top: -50,
+    right: -50,
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: 'rgba(245, 166, 35, 0.08)',
+  },
+  ambientBlobGreen: {
+    position: 'absolute',
+    top: 250,
+    left: -60,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: 'rgba(31, 93, 58, 0.05)',
   },
   scroll: {
     flex: 1,
@@ -518,7 +548,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 16,
     paddingTop: 10,
-    paddingBottom: 32,
+    paddingBottom: 96,
     gap: 14,
   },
   topHeaderRow: {
@@ -555,11 +585,11 @@ const styles = StyleSheet.create({
     color: colors.onBrandPrimary,
   },
   scheduledCard: {
-    backgroundColor: colors.cardBackground,
-    borderRadius: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: colors.separator,
+    borderColor: '#EAE6DC',
   },
   microLabel: {
     fontFamily: fontFamilies.sansSemiBold,
@@ -595,14 +625,14 @@ const styles = StyleSheet.create({
     color: colors.primaryText,
   },
   scheduledAmount: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 13.5,
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 14.5,
     color: colors.primaryText,
     marginTop: 2,
   },
   scheduledDivider: {
     height: 1,
-    backgroundColor: colors.separator,
+    backgroundColor: '#F0ECE1',
     marginVertical: 12,
   },
   scheduledTotalLine: {
@@ -617,11 +647,11 @@ const styles = StyleSheet.create({
     color: colors.primaryText,
   },
   recentCard: {
-    backgroundColor: colors.cardBackground,
-    borderRadius: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: colors.separator,
+    borderColor: '#EAE6DC',
   },
   recentHeaderRow: {
     flexDirection: 'row',
@@ -660,8 +690,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: colors.separator,
-    backgroundColor: colors.cardBackground,
+    borderColor: '#EAE6DC',
+    backgroundColor: '#F7F3E9',
   },
   filtersBtnActive: {
     backgroundColor: colors.brandPrimaryTint,
@@ -675,7 +705,7 @@ const styles = StyleSheet.create({
   checkBanner: {
     marginTop: 14,
     backgroundColor: colors.brandPrimaryTint,
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -700,7 +730,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: colors.separator,
+    borderColor: '#EAE6DC',
   },
   recogniseBtnText: {
     fontFamily: fontFamilies.sansSemiBold,
@@ -750,9 +780,9 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   txAmount: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 15,
-    lineHeight: 20,
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 16,
+    lineHeight: 21,
     color: colors.primaryText,
   },
   txAmountPositive: {
@@ -781,7 +811,6 @@ const styles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(23, 32, 26, 0.45)',
     justifyContent: 'flex-end',
   },
   modalSheet: {

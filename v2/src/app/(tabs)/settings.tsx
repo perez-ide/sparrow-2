@@ -26,12 +26,16 @@ import {
   Copy,
   Check,
   Trash2,
+  Sparkles,
 } from 'lucide-react-native'
 import { router } from 'expo-router'
 import { colors, fontFamilies } from '../../theme/tokens'
+import { useTour, useTourTarget } from '../../components/tour/AppTour'
 
 export default function SettingsScreen() {
   const [copied, setCopied] = useState(false)
+  const { startTour } = useTour()
+  const forwardingTarget = useTourTarget('settings-forwarding')
 
   const handleCopyAddress = () => {
     setCopied(true)
@@ -40,7 +44,11 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
+      <StatusBar barStyle="dark-content" backgroundColor="#FBF8F1" />
+
+      {/* Ambient background decoration */}
+      <View style={styles.ambientBlobAmber} pointerEvents="none" />
+      <View style={styles.ambientBlobGreen} pointerEvents="none" />
 
       <ScrollView
         style={styles.container}
@@ -102,7 +110,7 @@ export default function SettingsScreen() {
 
         {/* Private Forwarding Address Box */}
         <Text style={styles.sectionHeading}>Forwarding address</Text>
-        <View style={styles.forwardingCard}>
+        <View {...forwardingTarget} style={styles.forwardingCard}>
           <View style={styles.forwardingHeader}>
             <View style={styles.forwardingHeaderLeft}>
               <Mail size={17} color={colors.brandSecondary} />
@@ -167,6 +175,22 @@ export default function SettingsScreen() {
             </View>
             <ChevronRight size={18} color={colors.secondaryText} />
           </Pressable>
+
+          <View style={styles.rowDivider} />
+
+          <Pressable
+            style={styles.settingRow}
+            onPress={startTour}
+            accessibilityRole="button"
+          >
+            <View style={styles.settingLeft}>
+              <Sparkles size={19} color={colors.brandSecondary} />
+              <Text style={styles.settingLabel}>
+                Replay interactive app tour
+              </Text>
+            </View>
+            <ChevronRight size={18} color={colors.secondaryText} />
+          </Pressable>
         </View>
 
         {/* Replay Onboarding / Sign Out & Delete Account */}
@@ -194,7 +218,26 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: '#FBF8F1',
+    position: 'relative',
+  },
+  ambientBlobAmber: {
+    position: 'absolute',
+    top: -50,
+    right: -50,
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: 'rgba(245, 166, 35, 0.08)',
+  },
+  ambientBlobGreen: {
+    position: 'absolute',
+    top: 250,
+    left: -60,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: 'rgba(31, 93, 58, 0.05)',
   },
   container: {
     flex: 1,
@@ -202,7 +245,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 16,
     paddingTop: 10,
-    paddingBottom: 32,
+    paddingBottom: 96,
   },
   header: {
     marginBottom: 16,
@@ -212,6 +255,7 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 32,
     color: colors.primaryText,
+    letterSpacing: -0.3,
   },
   screenSubtitle: {
     fontFamily: fontFamilies.sans,
@@ -229,11 +273,12 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   cardGroup: {
-    backgroundColor: colors.cardBackground,
-    borderColor: colors.separator,
-    borderRadius: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderColor: '#EAE6DC',
+    borderRadius: 18,
     borderWidth: 1,
     marginBottom: 16,
+    overflow: 'hidden',
   },
   bankRow: {
     flexDirection: 'row',
@@ -288,9 +333,9 @@ const styles = StyleSheet.create({
     color: colors.brandSecondaryText,
   },
   forwardingCard: {
-    backgroundColor: colors.brandSecondaryTint,
-    borderColor: colors.separator,
-    borderRadius: 14,
+    backgroundColor: '#F5F9F6',
+    borderColor: '#D4EAD9',
+    borderRadius: 18,
     borderWidth: 1,
     padding: 16,
     marginBottom: 16,

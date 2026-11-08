@@ -19,8 +19,9 @@ import { useTheme } from '../theme/tokens'
 
 export default function RootLayout() {
   const theme = useTheme()
+  const [fontTimedOut, setFontTimedOut] = React.useState(false)
 
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     Lora_400Regular,
     Lora_500Medium,
     Lora_600SemiBold,
@@ -31,7 +32,18 @@ export default function RootLayout() {
     Inter_800ExtraBold,
   })
 
-  if (!fontsLoaded) {
+  // Safety timer: Never leave web or mobile users stuck on an infinite loading spinner
+  // if font loading is blocked by Brave Shields, ad-blockers, network latency, or offline mode.
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      setFontTimedOut(true)
+    }, 1200)
+    return () => clearTimeout(timer)
+  }, [])
+
+  const isReady = fontsLoaded || !!fontError || fontTimedOut
+
+  if (!isReady) {
     return (
       <View
         style={[

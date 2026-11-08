@@ -7,6 +7,7 @@ import {
   SafeAreaView,
   Pressable,
   StatusBar,
+  Modal,
 } from 'react-native'
 import { useRouter } from 'expo-router'
 import {
@@ -15,31 +16,213 @@ import {
   ChevronRight,
   Receipt,
   AlertCircle,
+  X,
+  ArrowUpRight,
+  ArrowDownLeft,
+  Sparkles,
+  Calendar,
 } from 'lucide-react-native'
 import { colors, categoryColours, fontFamilies } from '../../theme/tokens'
+import FocusBackdrop from '../../components/FocusBackdrop'
+import { useTourTarget } from '../../components/tour/AppTour'
 
 interface MonthBarData {
   month: string
+  fullName: string
   topEmpty: number
   incomeHeight: number
   expenseHeight: number
   incomeValue: string
   expenseValue: string
+  netValue: string
+  netPct: string
+  topExpenseCategory: string
+  topExpenseAmount: string
+  inflowCount: number
+  outflowCount: number
 }
 
 const CASHFLOW_MONTHS: MonthBarData[] = [
-  { month: 'Jan', topEmpty: 48, incomeHeight: 56, expenseHeight: 44, incomeValue: '₦210,000', expenseValue: '₦138,000' },
-  { month: 'Feb', topEmpty: 42, incomeHeight: 62, expenseHeight: 44, incomeValue: '₦220,000', expenseValue: '₦142,000' },
-  { month: 'Mar', topEmpty: 44, incomeHeight: 60, expenseHeight: 44, incomeValue: '₦215,000', expenseValue: '₦149,000' },
-  { month: 'Apr', topEmpty: 38, incomeHeight: 66, expenseHeight: 44, incomeValue: '₦225,000', expenseValue: '₦135,000' },
-  { month: 'May', topEmpty: 34, incomeHeight: 70, expenseHeight: 44, incomeValue: '₦230,000', expenseValue: '₦151,000' },
-  { month: 'Jun', topEmpty: 36, incomeHeight: 68, expenseHeight: 44, incomeValue: '₦228,000', expenseValue: '₦144,000' },
-  { month: 'Jul', topEmpty: 30, incomeHeight: 74, expenseHeight: 44, incomeValue: '₦235,000', expenseValue: '₦140,000' },
-  { month: 'Aug', topEmpty: 32, incomeHeight: 72, expenseHeight: 44, incomeValue: '₦232,000', expenseValue: '₦148,000' },
-  { month: 'Sep', topEmpty: 28, incomeHeight: 76, expenseHeight: 44, incomeValue: '₦240,000', expenseValue: '₦139,000' },
-  { month: 'Oct', topEmpty: 24, incomeHeight: 80, expenseHeight: 44, incomeValue: '₦220,000', expenseValue: '₦134,200' },
-  { month: 'Nov', topEmpty: 18, incomeHeight: 86, expenseHeight: 44, incomeValue: '₦250,000', expenseValue: '₦120,000' },
-  { month: 'Dec', topEmpty: 22, incomeHeight: 82, expenseHeight: 44, incomeValue: '₦245,000', expenseValue: '₦130,000' },
+  {
+    month: 'Jan',
+    fullName: 'January',
+    topEmpty: 48,
+    incomeHeight: 56,
+    expenseHeight: 44,
+    incomeValue: '₦210,000',
+    expenseValue: '₦138,000',
+    netValue: '+₦72,000',
+    netPct: '34%',
+    topExpenseCategory: 'Food & Groceries',
+    topExpenseAmount: '₦48,000',
+    inflowCount: 2,
+    outflowCount: 18,
+  },
+  {
+    month: 'Feb',
+    fullName: 'February',
+    topEmpty: 42,
+    incomeHeight: 62,
+    expenseHeight: 44,
+    incomeValue: '₦220,000',
+    expenseValue: '₦142,000',
+    netValue: '+₦78,000',
+    netPct: '35%',
+    topExpenseCategory: 'Food & Groceries',
+    topExpenseAmount: '₦51,000',
+    inflowCount: 2,
+    outflowCount: 16,
+  },
+  {
+    month: 'Mar',
+    fullName: 'March',
+    topEmpty: 44,
+    incomeHeight: 60,
+    expenseHeight: 44,
+    incomeValue: '₦215,000',
+    expenseValue: '₦149,000',
+    netValue: '+₦66,000',
+    netPct: '31%',
+    topExpenseCategory: 'Power & Fuel',
+    topExpenseAmount: '₦38,000',
+    inflowCount: 3,
+    outflowCount: 21,
+  },
+  {
+    month: 'Apr',
+    fullName: 'April',
+    topEmpty: 38,
+    incomeHeight: 66,
+    expenseHeight: 44,
+    incomeValue: '₦225,000',
+    expenseValue: '₦135,000',
+    netValue: '+₦90,000',
+    netPct: '40%',
+    topExpenseCategory: 'Food & Groceries',
+    topExpenseAmount: '₦46,000',
+    inflowCount: 2,
+    outflowCount: 19,
+  },
+  {
+    month: 'May',
+    fullName: 'May',
+    topEmpty: 34,
+    incomeHeight: 70,
+    expenseHeight: 44,
+    incomeValue: '₦230,000',
+    expenseValue: '₦151,000',
+    netValue: '+₦79,000',
+    netPct: '34%',
+    topExpenseCategory: 'Eating Out & Snacks',
+    topExpenseAmount: '₦35,000',
+    inflowCount: 2,
+    outflowCount: 24,
+  },
+  {
+    month: 'Jun',
+    fullName: 'June',
+    topEmpty: 36,
+    incomeHeight: 68,
+    expenseHeight: 44,
+    incomeValue: '₦228,000',
+    expenseValue: '₦144,000',
+    netValue: '+₦84,000',
+    netPct: '37%',
+    topExpenseCategory: 'Food & Groceries',
+    topExpenseAmount: '₦49,500',
+    inflowCount: 2,
+    outflowCount: 17,
+  },
+  {
+    month: 'Jul',
+    fullName: 'July',
+    topEmpty: 30,
+    incomeHeight: 74,
+    expenseHeight: 44,
+    incomeValue: '₦235,000',
+    expenseValue: '₦140,000',
+    netValue: '+₦95,000',
+    netPct: '40%',
+    topExpenseCategory: 'Transport & Fuel',
+    topExpenseAmount: '₦36,000',
+    inflowCount: 3,
+    outflowCount: 20,
+  },
+  {
+    month: 'Aug',
+    fullName: 'August',
+    topEmpty: 32,
+    incomeHeight: 72,
+    expenseHeight: 44,
+    incomeValue: '₦232,000',
+    expenseValue: '₦148,000',
+    netValue: '+₦84,000',
+    netPct: '36%',
+    topExpenseCategory: 'Food & Groceries',
+    topExpenseAmount: '₦52,000',
+    inflowCount: 2,
+    outflowCount: 22,
+  },
+  {
+    month: 'Sep',
+    fullName: 'September',
+    topEmpty: 28,
+    incomeHeight: 76,
+    expenseHeight: 44,
+    incomeValue: '₦240,000',
+    expenseValue: '₦139,000',
+    netValue: '+₦101,000',
+    netPct: '42%',
+    topExpenseCategory: 'Family & Upkeep',
+    topExpenseAmount: '₦30,000',
+    inflowCount: 2,
+    outflowCount: 19,
+  },
+  {
+    month: 'Oct',
+    fullName: 'October',
+    topEmpty: 24,
+    incomeHeight: 80,
+    expenseHeight: 44,
+    incomeValue: '₦220,000',
+    expenseValue: '₦134,200',
+    netValue: '+₦85,800',
+    netPct: '39%',
+    topExpenseCategory: 'Eating Out & Snacks',
+    topExpenseAmount: '₦21,500',
+    inflowCount: 2,
+    outflowCount: 18,
+  },
+  {
+    month: 'Nov',
+    fullName: 'November',
+    topEmpty: 18,
+    incomeHeight: 86,
+    expenseHeight: 44,
+    incomeValue: '₦250,000',
+    expenseValue: '₦120,000',
+    netValue: '+₦130,000',
+    netPct: '52%',
+    topExpenseCategory: 'Food & Groceries',
+    topExpenseAmount: '₦45,200',
+    inflowCount: 2,
+    outflowCount: 15,
+  },
+  {
+    month: 'Dec',
+    fullName: 'December',
+    topEmpty: 22,
+    incomeHeight: 82,
+    expenseHeight: 44,
+    incomeValue: '₦245,000',
+    expenseValue: '₦130,000',
+    netValue: '+₦115,000',
+    netPct: '47%',
+    topExpenseCategory: 'Holiday & Detty Dec',
+    topExpenseAmount: '₦55,000',
+    inflowCount: 3,
+    outflowCount: 26,
+  },
 ]
 
 /**
@@ -67,15 +250,25 @@ const NIGERIAN_INSIGHT_CARDS = [
 ]
 
 export default function InsightsScreen() {
+  const chartTarget = useTourTarget('insights-chart')
   const router = useRouter()
   const [period, setPeriod] = useState<'Year' | 'Quarter' | 'Month'>('Month')
   const [selectedMonthIdx, setSelectedMonthIdx] = useState(10) // Nov default
+  const [longPressedMonthIdx, setLongPressedMonthIdx] = useState<number | null>(
+    null
+  )
 
   const selectedMonth = CASHFLOW_MONTHS[selectedMonthIdx]
+  const longPressedMonth =
+    longPressedMonthIdx !== null ? CASHFLOW_MONTHS[longPressedMonthIdx] : null
 
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
+
+      {/* Ambient background decoration */}
+      <View style={styles.ambientBlobAmber} pointerEvents="none" />
+      <View style={styles.ambientBlobGreen} pointerEvents="none" />
 
       <ScrollView
         style={styles.scroll}
@@ -91,7 +284,7 @@ export default function InsightsScreen() {
         </View>
 
         {/* Card 1: Cashflow (Video 12-month stacked capsule layout + DESIGN.md palette) */}
-        <View style={styles.card}>
+        <View {...chartTarget} style={styles.card}>
           {/* Top header */}
           <View style={styles.cardHeaderRow}>
             <View style={styles.cardHeaderLeft}>
@@ -163,25 +356,9 @@ export default function InsightsScreen() {
             </View>
           </View>
 
-          {/* 12-Month Vertical Stacked Capsule Chart + Floating Tooltip */}
+          {/* 12-Month Vertical Stacked Capsule Chart */}
           <View style={styles.chartStage}>
             <View style={styles.dashedReferenceLine} />
-
-            {/* Floating dark tooltip */}
-            <View style={styles.floatingTooltip}>
-              <View style={styles.tooltipHeaderRow}>
-                <View style={styles.tooltipDot} />
-                <Text style={styles.tooltipLabel}>
-                  {selectedMonth.month} Income
-                </Text>
-              </View>
-              <Text style={styles.tooltipAmount}>
-                {selectedMonth.incomeValue}
-              </Text>
-              <Text style={styles.tooltipSubAmount}>
-                Spent: {selectedMonth.expenseValue}
-              </Text>
-            </View>
 
             <View style={styles.barsContainer}>
               {CASHFLOW_MONTHS.map((item, idx) => {
@@ -190,7 +367,11 @@ export default function InsightsScreen() {
                   <Pressable
                     key={item.month}
                     onPress={() => setSelectedMonthIdx(idx)}
+                    onLongPress={() => setLongPressedMonthIdx(idx)}
+                    delayLongPress={220}
                     style={styles.monthColumn}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${item.fullName} cashflow. Press and hold to view details.`}
                   >
                     <View style={styles.capsulesStack}>
                       {/* Top light background capsule */}
@@ -236,6 +417,14 @@ export default function InsightsScreen() {
                   </Pressable>
                 )
               })}
+            </View>
+
+            {/* Spoon-fed tip under the chart */}
+            <View style={styles.chartTipRow}>
+              <Sparkles size={12} color={colors.secondaryText} />
+              <Text style={styles.chartTipText}>
+                Press and hold any month to view full interactive breakdown
+              </Text>
             </View>
           </View>
         </View>
@@ -395,6 +584,117 @@ export default function InsightsScreen() {
           </Text>
         </View>
       </ScrollView>
+
+      {/* Interactive Floating Cashflow Month Breakdown Modal */}
+      <Modal
+        visible={longPressedMonthIdx !== null}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setLongPressedMonthIdx(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <FocusBackdrop onPress={() => setLongPressedMonthIdx(null)} />
+          {longPressedMonth !== null && (
+            <Pressable
+              style={styles.floatingInteractiveCard}
+              onPress={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <View style={styles.modalHeaderRow}>
+                <View style={styles.modalTitleBlock}>
+                  <View style={styles.monthPill}>
+                    <Calendar size={13} color={colors.brandSecondaryText} />
+                    <Text style={styles.monthPillText}>
+                      {longPressedMonth.fullName} 2026
+                    </Text>
+                  </View>
+                  <Text style={styles.modalCardTitle}>Monthly Breakdown</Text>
+                </View>
+                <Pressable
+                  style={styles.modalCloseBtn}
+                  onPress={() => setLongPressedMonthIdx(null)}
+                  accessibilityRole="button"
+                >
+                  <X size={16} color={colors.primaryText} />
+                </Pressable>
+              </View>
+
+              {/* Net Cashflow Strip */}
+              <View style={styles.netStrip}>
+                <View>
+                  <Text style={styles.netStripLabel}>NET CASHFLOW</Text>
+                  <Text style={styles.netStripAmount}>
+                    {longPressedMonth.netValue}
+                  </Text>
+                </View>
+                <View style={styles.netSavedBadge}>
+                  <Text style={styles.netSavedBadgeText}>
+                    {longPressedMonth.netPct} saved
+                  </Text>
+                </View>
+              </View>
+
+              {/* Inflow vs Outflow Mini-Cards */}
+              <View style={styles.inflowOutflowRow}>
+                <View style={styles.inflowBox}>
+                  <View style={styles.boxLabelRow}>
+                    <ArrowDownLeft size={13} color="#1F5D3A" />
+                    <Text style={styles.inflowBoxLabel}>Total Inflow</Text>
+                  </View>
+                  <Text style={styles.inflowBoxValue}>
+                    {longPressedMonth.incomeValue}
+                  </Text>
+                  <Text style={styles.boxSubText}>
+                    {longPressedMonth.inflowCount} deposits
+                  </Text>
+                </View>
+
+                <View style={styles.outflowBox}>
+                  <View style={styles.boxLabelRow}>
+                    <ArrowUpRight size={13} color="#B35200" />
+                    <Text style={styles.outflowBoxLabel}>Total Outflow</Text>
+                  </View>
+                  <Text style={styles.outflowBoxValue}>
+                    {longPressedMonth.expenseValue}
+                  </Text>
+                  <Text style={styles.boxSubText}>
+                    {longPressedMonth.outflowCount} debits
+                  </Text>
+                </View>
+              </View>
+
+              {/* Top Expense Highlight */}
+              <View style={styles.topExpenseHighlight}>
+                <Text style={styles.topExpenseLabel}>LARGEST EXPENSE CATEGORY</Text>
+                <View style={styles.topExpenseRow}>
+                  <Text style={styles.topExpenseCategory}>
+                    {longPressedMonth.topExpenseCategory}
+                  </Text>
+                  <Text style={styles.topExpenseAmount}>
+                    {longPressedMonth.topExpenseAmount}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Action Button */}
+              <Pressable
+                style={styles.viewMonthTransactionsBtn}
+                onPress={() => {
+                  setLongPressedMonthIdx(null)
+                  router.push('/(tabs)/transactions')
+                }}
+                accessibilityRole="button"
+              >
+                <Text style={styles.viewMonthTransactionsText}>
+                  View {longPressedMonth.month} transactions
+                </Text>
+                <ChevronRight size={15} color="#FFFFFF" />
+              </Pressable>
+            </Pressable>
+          )}
+        </View>
+      </Modal>
     </SafeAreaView>
   )
 }
@@ -402,7 +702,26 @@ export default function InsightsScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: '#FBF8F1',
+    position: 'relative',
+  },
+  ambientBlobAmber: {
+    position: 'absolute',
+    top: -40,
+    right: -40,
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: 'rgba(245, 166, 35, 0.08)',
+  },
+  ambientBlobGreen: {
+    position: 'absolute',
+    top: 260,
+    left: -60,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: 'rgba(31, 93, 58, 0.05)',
   },
   scroll: {
     flex: 1,
@@ -410,31 +729,31 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 16,
     paddingTop: 10,
-    paddingBottom: 32,
+    paddingBottom: 96,
     gap: 14,
   },
   screenHeader: {
-    paddingHorizontal: 2,
+    marginBottom: 4,
   },
   screenTitle: {
     fontFamily: fontFamilies.serifSemiBold,
     fontSize: 26,
     lineHeight: 32,
     color: colors.primaryText,
+    letterSpacing: -0.3,
   },
   screenSubtitle: {
     fontFamily: fontFamilies.sans,
     fontSize: 13,
-    lineHeight: 18,
     color: colors.secondaryText,
     marginTop: 2,
   },
   card: {
-    backgroundColor: colors.cardBackground,
-    borderRadius: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: colors.separator,
+    borderColor: '#EAE6DC',
   },
   cardHeaderRow: {
     flexDirection: 'row',
@@ -470,11 +789,11 @@ const styles = StyleSheet.create({
   },
   segmentedControl: {
     flexDirection: 'row',
-    backgroundColor: colors.background,
+    backgroundColor: '#F7F3E9',
     borderRadius: 10,
     padding: 3,
     borderWidth: 1,
-    borderColor: colors.separator,
+    borderColor: '#EAE6DC',
   },
   segmentTab: {
     paddingHorizontal: 9,
@@ -482,7 +801,7 @@ const styles = StyleSheet.create({
     borderRadius: 7,
   },
   segmentTabActive: {
-    backgroundColor: colors.cardBackground,
+    backgroundColor: '#FFFFFF',
   },
   segmentTabText: {
     fontFamily: fontFamilies.sansMedium,
@@ -562,46 +881,8 @@ const styles = StyleSheet.create({
     right: 0,
     borderTopWidth: 1,
     borderStyle: 'dashed',
-    borderColor: colors.separator,
+    borderColor: '#EAE6DC',
     zIndex: 1,
-  },
-  floatingTooltip: {
-    position: 'absolute',
-    top: 6,
-    left: '22%',
-    backgroundColor: colors.primaryText,
-    borderRadius: 12,
-    paddingHorizontal: 13,
-    paddingVertical: 9,
-    zIndex: 10,
-  },
-  tooltipHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  tooltipDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.brandPrimary,
-  },
-  tooltipLabel: {
-    fontFamily: fontFamilies.sansMedium,
-    fontSize: 11,
-    color: '#D8DDD9',
-  },
-  tooltipAmount: {
-    fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 16,
-    color: '#FFFFFF',
-    marginTop: 2,
-  },
-  tooltipSubAmount: {
-    fontFamily: fontFamilies.sans,
-    fontSize: 11,
-    color: '#B8C2BA',
-    marginTop: 1,
   },
   barsContainer: {
     flexDirection: 'row',
@@ -611,6 +892,7 @@ const styles = StyleSheet.create({
   monthColumn: {
     alignItems: 'center',
     flex: 1,
+    paddingVertical: 4,
   },
   capsulesStack: {
     gap: 3,
@@ -621,7 +903,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   capsuleEmpty: {
-    backgroundColor: colors.brandSecondaryTint,
+    backgroundColor: '#EBE5D8',
   },
   capsuleIncome: {
     backgroundColor: colors.brandSecondary,
@@ -649,6 +931,21 @@ const styles = StyleSheet.create({
   monthLabelActive: {
     fontFamily: fontFamilies.sansSemiBold,
     color: colors.primaryText,
+  },
+  chartTipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 12,
+    paddingVertical: 5,
+    backgroundColor: '#FAF5EA',
+    borderRadius: 8,
+  },
+  chartTipText: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 11.5,
+    color: '#6F6551',
   },
   budgetSettingsBtn: {
     flexDirection: 'row',
@@ -685,12 +982,12 @@ const styles = StyleSheet.create({
   },
   avgPill: {
     marginTop: 6,
-    backgroundColor: colors.background,
+    backgroundColor: '#F7F3E9',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: colors.separator,
+    borderColor: '#EAE6DC',
   },
   avgPillLabel: {
     fontFamily: fontFamilies.sans,
@@ -729,10 +1026,10 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   emptyCategoryBlock: {
-    backgroundColor: colors.background,
+    backgroundColor: '#F7F3E9',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: colors.separator,
+    borderColor: '#EAE6DC',
   },
   filledCategoryBlock: {
     borderRadius: 12,
@@ -769,11 +1066,11 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   insightRuleCard: {
-    backgroundColor: colors.cardBackground,
-    borderRadius: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: colors.separator,
+    borderColor: '#EAE6DC',
     gap: 6,
   },
   insightRuleHeader: {
@@ -802,11 +1099,11 @@ const styles = StyleSheet.create({
     color: colors.secondaryText,
   },
   nativeAdCard: {
-    backgroundColor: colors.cardBackground,
-    borderRadius: 14,
-    padding: 14,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
+    padding: 16,
     borderWidth: 1,
-    borderColor: colors.separator,
+    borderColor: '#EAE6DC',
   },
   nativeAdTopRow: {
     flexDirection: 'row',
@@ -821,7 +1118,7 @@ const styles = StyleSheet.create({
     color: colors.secondaryText,
   },
   adPill: {
-    backgroundColor: colors.adLabelBg,
+    backgroundColor: '#EBE7DC',
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
@@ -844,5 +1141,195 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     color: colors.secondaryText,
     marginTop: 2,
+  },
+
+  /* Floating interactive cashflow modal */
+  modalBackdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  floatingInteractiveCard: {
+    width: '100%',
+    maxWidth: 380,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: '#EAE6DC',
+    gap: 14,
+  },
+  modalHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+  },
+  modalTitleBlock: {
+    gap: 4,
+  },
+  monthPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.brandSecondaryTint,
+    paddingHorizontal: 9,
+    paddingVertical: 3.5,
+    borderRadius: 999,
+    alignSelf: 'flex-start',
+  },
+  monthPillText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 11.5,
+    color: colors.brandSecondaryText,
+  },
+  modalCardTitle: {
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 20,
+    lineHeight: 26,
+    color: colors.primaryText,
+  },
+  modalCloseBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#F5F1E8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  netStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FBF8F1',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: '#EAE6DC',
+  },
+  netStripLabel: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 10,
+    letterSpacing: 0.6,
+    color: colors.secondaryText,
+  },
+  netStripAmount: {
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 22,
+    lineHeight: 28,
+    color: '#1F5D3A',
+    marginTop: 1,
+  },
+  netSavedBadge: {
+    backgroundColor: '#E7F5ED',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  netSavedBadgeText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 12,
+    color: '#1F5D3A',
+  },
+  inflowOutflowRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  inflowBox: {
+    flex: 1,
+    backgroundColor: '#F4FAF6',
+    borderRadius: 14,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#D4EAD9',
+  },
+  outflowBox: {
+    flex: 1,
+    backgroundColor: '#FDF6ED',
+    borderRadius: 14,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#F6DFBF',
+  },
+  boxLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  inflowBoxLabel: {
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 11.5,
+    color: '#1F5D3A',
+  },
+  outflowBoxLabel: {
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 11.5,
+    color: '#B35200',
+  },
+  inflowBoxValue: {
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 17,
+    lineHeight: 22,
+    color: colors.primaryText,
+    marginTop: 4,
+  },
+  outflowBoxValue: {
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 17,
+    lineHeight: 22,
+    color: colors.primaryText,
+    marginTop: 4,
+  },
+  boxSubText: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 11,
+    color: colors.secondaryText,
+    marginTop: 2,
+  },
+  topExpenseHighlight: {
+    backgroundColor: '#FBF8F1',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: '#EAE6DC',
+  },
+  topExpenseLabel: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 10,
+    letterSpacing: 0.6,
+    color: colors.secondaryText,
+    marginBottom: 3,
+  },
+  topExpenseRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  topExpenseCategory: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 13.5,
+    color: colors.primaryText,
+  },
+  topExpenseAmount: {
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 14,
+    color: colors.primaryText,
+  },
+  viewMonthTransactionsBtn: {
+    backgroundColor: colors.brandSecondary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginTop: 4,
+  },
+  viewMonthTransactionsText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 13.5,
+    color: '#FFFFFF',
   },
 })

@@ -8,6 +8,7 @@ import {
   Pressable,
   TextInput,
   StatusBar,
+  Linking,
   useWindowDimensions,
   NativeSyntheticEvent,
   NativeScrollEvent,
@@ -17,100 +18,32 @@ import Svg, { Rect, Path, Circle, Polygon } from 'react-native-svg'
 import { Feather } from '../../components/FeatherIcon'
 import { MASCOT } from '../../constants/mascot'
 import { colors, fontFamilies } from '../../theme/tokens'
+import { markTourPendingAfterLogin } from '../../components/tour/AppTour'
+import { BankLogo } from '../../components/BankLogo'
 import {
   OnboardingPosterLayout,
   ONBOARDING_PALETTES,
   OnboardingPalette,
   getThreeBarFills,
 } from '../../components/OnboardingPosterLayout'
+import { GmailSetupGuideModal } from '../../components/GmailSetupGuideModal'
 import { NIGERIAN_BANKS } from './banks'
 
 const SPARROW_FORWARD_ADDRESS = 'tunde-4829@track.sparrow.ng'
-const VERIFICATION_CODE = '847 291'
+/** Sparrow WhatsApp direct support contact */
+const SUPPORT_WHATSAPP = '2348000000000'
+/** Gmail forwarding settings url (opens in browser) */
+const GMAIL_FORWARDING_URL =
+  'https://mail.google.com/mail/u/0/#settings/fwdandpop'
+
+const LAST_PAGE = 4
 
 /**
- * Vector brand emblems for each Nigerian bank
+ * Official high-resolution brand emblems for each Nigerian bank
  */
 export function BankBrandEmblem({ id }: { id: string }) {
-  switch (id) {
-    case 'gtbank':
-      return (
-        <Svg width={42} height={42} viewBox="0 0 44 44">
-          <Rect x="2" y="2" width="40" height="40" rx="11" fill="#DD4F05" />
-          <Rect x="27" y="8" width="9" height="9" rx="1.5" fill="#FFFFFF" />
-        </Svg>
-      )
-    case 'access':
-      return (
-        <Svg width={42} height={42} viewBox="0 0 44 44">
-          <Rect x="2" y="2" width="40" height="40" rx="11" fill="#0F2C59" />
-          <Path
-            d="M22 9L33 20L29.5 23.5L22 16L14.5 23.5L11 20L22 9Z"
-            fill="#F37021"
-          />
-          <Path
-            d="M22 17L30 25L27 28L22 23L17 28L14 25L22 17Z"
-            fill="#F5A623"
-          />
-          <Polygon points="22,25 26,29 22,33 18,29" fill="#8CC63F" />
-        </Svg>
-      )
-    case 'zenith':
-      return (
-        <Svg width={42} height={42} viewBox="0 0 44 44">
-          <Rect x="2" y="2" width="40" height="40" rx="11" fill="#E30613" />
-          <Path
-            d="M12 13H32L19 29H32V33H12L25 17H12V13Z"
-            fill="#FFFFFF"
-          />
-        </Svg>
-      )
-    case 'firstbank':
-      return (
-        <Svg width={42} height={42} viewBox="0 0 44 44">
-          <Rect x="2" y="2" width="40" height="40" rx="11" fill="#002F6C" />
-          <Circle cx="22" cy="22" r="12" fill="#F2A900" />
-          <Path
-            d="M17 26V18C17 16.3 18.5 15 20.5 15H25C26.5 15 28 16.5 28 18.5C28 20 27 21 25.5 21.5L28 26H17Z"
-            fill="#002F6C"
-          />
-        </Svg>
-      )
-    case 'uba':
-      return (
-        <Svg width={42} height={42} viewBox="0 0 44 44">
-          <Rect x="2" y="2" width="40" height="40" rx="11" fill="#D61F26" />
-          <Path
-            d="M14 14V24C14 28.4 17.6 32 22 32C26.4 32 30 28.4 30 24V14H25.5V23.8C25.5 25.8 23.9 27.4 22 27.4C20.1 27.4 18.5 25.8 18.5 23.8V14H14Z"
-            fill="#FFFFFF"
-          />
-          <Circle cx="22" cy="18" r="2.6" fill="#FFFFFF" />
-        </Svg>
-      )
-    default:
-      return (
-        <Svg width={42} height={42} viewBox="0 0 44 44">
-          <Rect x="2" y="2" width="40" height="40" rx="11" fill="#40196D" />
-          <Path
-            d="M15 13H19.5V21L27 13H32L23.5 21.8L32.5 31H27.2L19.5 23V31H15V13Z"
-            fill="#48D38A"
-          />
-        </Svg>
-      )
-  }
+  return <BankLogo bankId={id} size={40} borderRadius={10} />
 }
-
-const PAGE_PALETTES: OnboardingPalette[] = [
-  ONBOARDING_PALETTES.pink, // 0: Welcome 1
-  ONBOARDING_PALETTES.lavender, // 1: Welcome 2
-  ONBOARDING_PALETTES.mint, // 2: Welcome 3
-  ONBOARDING_PALETTES.buttercup, // 3: Sign Up ("Ready to hatch your budget?")
-  ONBOARDING_PALETTES.sky, // 4: Select Banks
-  ONBOARDING_PALETTES.peach, // 5: Forwarding Step 1
-  ONBOARDING_PALETTES.lavender, // 6: Forwarding Step 2
-  ONBOARDING_PALETTES.mint, // 7: Forwarding Step 3
-  ONBOARDING_PALETTES.pink, // 8: Forwarding Step 4
-]
 
 export default function WelcomeOnboardingScreen({
   initialPageProp,
@@ -126,19 +59,19 @@ export default function WelcomeOnboardingScreen({
     if (typeof initialPageProp === 'number') return initialPageProp
     if (params.page) {
       const parsed = parseInt(params.page, 10)
-      if (!isNaN(parsed) && parsed >= 0 && parsed <= 8) return parsed
+      if (!isNaN(parsed) && parsed >= 0 && parsed <= LAST_PAGE) return parsed
     }
     return 0
   }, [initialPageProp, params.page])
 
   const [pageIndex, setPageIndex] = useState(startingPage)
 
-  // Sign Up state (Page 3)
+  // Sign Up state (Page 1)
   const [isAgeAndPrivacyChecked, setIsAgeAndPrivacyChecked] = useState(false)
   const [emailMode, setEmailMode] = useState(false)
   const [email, setEmail] = useState('')
 
-  // Select Banks state (Page 4)
+  // Banks state (Page 2)
   const [selectedBankIds, setSelectedBankIds] = useState<string[]>(() => {
     if (params.banks) {
       const ids = params.banks
@@ -150,8 +83,12 @@ export default function WelcomeOnboardingScreen({
     return ['gtbank', 'access']
   })
 
-  // Forwarding Setup copy feedback state (Pages 5..8)
+  // Connect state (Page 3)
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [howToVisible, setHowToVisible] = useState(false)
+
+  // Live Listening / Connected state (Page 4)
+  const [alertCaught, setAlertCaught] = useState(false)
 
   useEffect(() => {
     if (startingPage > 0 && screenWidth > 0) {
@@ -171,15 +108,8 @@ export default function WelcomeOnboardingScreen({
   }, [selectedBankIds])
 
   const senderFilterQuery = useMemo(() => {
-    if (selectedBanks.length === 1) {
-      return selectedBanks[0].senderEmail
-    }
+    if (selectedBanks.length === 1) return selectedBanks[0].senderEmail
     return selectedBanks.map((b) => b.senderEmail).join(' OR ')
-  }, [selectedBanks])
-
-  const banksSummaryLabel = useMemo(() => {
-    if (selectedBanks.length === 1) return selectedBanks[0].name
-    return `${selectedBanks.length} banks`
   }, [selectedBanks])
 
   const toggleBank = (id: string) => {
@@ -188,18 +118,29 @@ export default function WelcomeOnboardingScreen({
     )
   }
 
-  const handleCopy = (key: string) => {
+  const handleCopy = (key: string, value: string) => {
     setCopiedKey(key)
-    setTimeout(() => setCopiedKey(null), 1600)
+    setTimeout(() => setCopiedKey(null), 1800)
+  }
+
+  const handleCopyAndOpenGmail = () => {
+    handleCopy('open-gmail', SPARROW_FORWARD_ADDRESS)
+    Linking.openURL(GMAIL_FORWARDING_URL).catch(() => {})
+  }
+
+  const handleWhatsAppHelp = () => {
+    const text = encodeURIComponent(
+      'Hi Sparrow, help me connect my bank email alerts.'
+    )
+    Linking.openURL(`https://wa.me/${SUPPORT_WHATSAPP}?text=${text}`).catch(
+      () => {}
+    )
   }
 
   const goToPage = (targetIndex: number) => {
     if (targetIndex < 0) return
-    if (targetIndex > 8) {
-      router.push({
-        pathname: '/onboarding/waiting',
-        params: { banks: selectedBanks.map((b) => b.id).join(',') },
-      })
+    if (targetIndex > LAST_PAGE) {
+      (markTourPendingAfterLogin(), router.replace('/(tabs)'))
       return
     }
     setPageIndex(targetIndex)
@@ -211,31 +152,27 @@ export default function WelcomeOnboardingScreen({
 
   const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (screenWidth <= 0) return
-    const offsetX = e.nativeEvent.contentOffset.x
-    const nearest = Math.round(offsetX / screenWidth)
-    if (nearest >= 0 && nearest <= 8 && nearest !== pageIndex) {
+    const nearest = Math.round(e.nativeEvent.contentOffset.x / screenWidth)
+    if (nearest >= 0 && nearest <= LAST_PAGE && nearest !== pageIndex) {
       setPageIndex(nearest)
     }
   }
 
-  const activePalette = PAGE_PALETTES[pageIndex] || ONBOARDING_PALETTES.pink
+  const activePalette: OnboardingPalette = useMemo(() => {
+    if (pageIndex === 0) return ONBOARDING_PALETTES.pink
+    if (pageIndex === 1) return ONBOARDING_PALETTES.buttercup
+    if (pageIndex === 2) return ONBOARDING_PALETTES.sky
+    if (pageIndex === 3) return ONBOARDING_PALETTES.peach
+    return alertCaught ? ONBOARDING_PALETTES.mint : ONBOARDING_PALETTES.lavender
+  }, [pageIndex, alertCaught])
+
   const macroFills = getThreeBarFills(pageIndex)
 
-  const handleSkipPress = () => {
-    if (pageIndex < 3) {
-      goToPage(3)
-    } else {
-      router.replace('/(tabs)')
-    }
-  }
-
   return (
-    <SafeAreaView
-      style={[styles.safe, { backgroundColor: activePalette.bg }]}
-    >
+    <SafeAreaView style={[styles.safe, { backgroundColor: activePalette.bg }]}>
       <StatusBar barStyle="dark-content" backgroundColor={activePalette.bg} />
 
-      {/* 3-Bar Top Progress Header (First 3 screens | Next 2 screens | Last 4 screens) */}
+      {/* 3-Bar Top Progress Header */}
       <View style={styles.statusProgressRow}>
         {macroFills.map((fill, idx) => (
           <View
@@ -261,7 +198,7 @@ export default function WelcomeOnboardingScreen({
         ))}
       </View>
 
-      {/* Top Header with sequential Back button, sparrow. wordmark, and Skip */}
+      {/* Top Header with Back button, sparrow. wordmark, and prominent Stuck? WhatsApp us button */}
       <View style={styles.topHeader}>
         <View style={styles.topLeftRow}>
           {pageIndex > 0 ? (
@@ -279,33 +216,25 @@ export default function WelcomeOnboardingScreen({
             </Pressable>
           ) : null}
           <Text
-            style={[
-              styles.logoWordmark,
-              { color: activePalette.textPrimary },
-            ]}
+            style={[styles.logoWordmark, { color: activePalette.textPrimary }]}
           >
             sparrow<Text style={styles.logoDot}>.</Text>
           </Text>
         </View>
 
-        {pageIndex !== 3 ? (
-          <Pressable
-            onPress={handleSkipPress}
-            style={styles.skipBtn}
-            accessibilityRole="button"
-          >
-            <Text
-              style={[styles.skipText, { color: activePalette.textPrimary }]}
-            >
-              Skip
-            </Text>
-          </Pressable>
-        ) : (
-          <View style={styles.topPlaceholder} />
-        )}
+        {/* Replaced Try Demo with Stuck? WhatsApp us */}
+        <Pressable
+          onPress={handleWhatsAppHelp}
+          style={styles.topWhatsAppBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Stuck? WhatsApp us"
+        >
+          <Feather name="message-circle" size={13} color="#1F5D3A" />
+          <Text style={styles.topWhatsAppText}>Stuck? WhatsApp us</Text>
+        </Pressable>
       </View>
 
-      {/* Unified Horizontal Native Pager across all 9 Onboarding Pages */}
+      {/* Unified 5-Page Horizontal Native Pager */}
       <ScrollView
         ref={scrollRef}
         horizontal
@@ -317,153 +246,72 @@ export default function WelcomeOnboardingScreen({
         keyboardShouldPersistTaps="handled"
         style={styles.pager}
       >
-        {/* PAGE 0: Welcome 1 — Waving bird peeking from the right corner of the screen */}
+        {/* PAGE 0: Before/After Visual Picture — Single Primary CTA */}
         <View style={{ width: screenWidth, flex: 1 }}>
           <OnboardingPosterLayout
             embeddedInPager
             palette={ONBOARDING_PALETTES.pink}
             mascotSource={MASCOT.wave}
-            mascotSize={330}
+            mascotSize={265}
             mascotAlign="right-edge"
-            floatingTags={[
-              {
-                label: 'GTBank · -₦4,500',
-                icon: 'bell',
-                top: 14,
-                left: 14,
-                rotate: '-5deg',
-              },
-              {
-                label: 'Salary · +₦250,000',
-                icon: 'trending-up',
-                top: 64,
-                left: 20,
-                rotate: '4deg',
-              },
-              {
-                label: 'Auto-sorted',
-                icon: 'check-circle',
-                bottom: 18,
-                left: 18,
-                rotate: '-3deg',
-              },
-            ]}
-            eyebrow="AUTOMATIC TRACKING"
-            title={'See where your\nmoney really goes.'}
-            subtitle="Every GTBank, Access, Zenith, First Bank & UBA alert lands in one clean feed automatically."
-            totalDots={3}
-            activeDotIndex={0}
-            nextLabel="Next"
-            onNext={() => goToPage(1)}
-          />
+            speech="I sort your bank alerts"
+            title={'Bank alerts,\nmade simple.'}
+            hideBottomBar
+          >
+            <View style={styles.beforeAfterRow}>
+              {/* BEFORE: messy raw bank alert */}
+              <View style={styles.beforeCard}>
+                <View style={styles.beforeHeaderRow}>
+                  <Feather name="mail" size={11} color="#8A7F86" />
+                  <Text style={styles.beforeHeaderText}>Raw Alert</Text>
+                </View>
+                <Text style={styles.beforeBody} numberOfLines={3}>
+                  Acct:**4417 DR NGN4,500.00 POS/CHKN REP LEKKI…
+                </Text>
+              </View>
+
+              <View style={styles.arrowBubble}>
+                <Feather name="arrow-right" size={15} color="#FFFFFF" />
+              </View>
+
+              {/* AFTER: clean Sparrow card with icon badge (NO EMOJIS) */}
+              <View style={styles.afterCard}>
+                <View style={styles.afterIconCircle}>
+                  <Feather name="utensils" size={15} color="#D97706" />
+                </View>
+                <Text style={styles.afterTitle} numberOfLines={1}>
+                  Chicken Republic
+                </Text>
+                <View style={styles.afterMetaRow}>
+                  <Text style={styles.afterCategory}>Food</Text>
+                  <Text style={styles.afterAmount}>-₦4,500</Text>
+                </View>
+              </View>
+            </View>
+
+            {/* Single primary CTA on Screen 0 (Show me first removed) */}
+            <View style={styles.welcomeButtonsStack}>
+              <Pressable
+                style={styles.primaryDarkButton}
+                onPress={() => goToPage(1)}
+                accessibilityRole="button"
+              >
+                <Text style={styles.primaryDarkButtonText}>Get started</Text>
+                <Feather name="arrow-right" size={16} color="#FFFFFF" />
+              </Pressable>
+            </View>
+          </OnboardingPosterLayout>
         </View>
 
-        {/* PAGE 1: Welcome 2 — Zero Credentials (Full-body happy chick with feet hugging receipt) */}
-        <View style={{ width: screenWidth, flex: 1 }}>
-          <OnboardingPosterLayout
-            embeddedInPager
-            palette={ONBOARDING_PALETTES.lavender}
-            mascotSource={MASCOT.stickerLove}
-            mascotSize={300}
-            floatingTags={[
-              {
-                label: 'No bank login',
-                icon: 'lock',
-                top: 14,
-                left: 16,
-                rotate: '-5deg',
-              },
-              {
-                label: 'Read-only alerts',
-                icon: 'eye-off',
-                top: 20,
-                right: 14,
-                rotate: '5deg',
-              },
-              {
-                label: 'NDPA Protected',
-                icon: 'shield',
-                bottom: 16,
-                left: 20,
-                rotate: '4deg',
-              },
-            ]}
-            eyebrow="ZERO CREDENTIALS"
-            title={'No bank password.\nNo PIN. Ever.'}
-            subtitle="You simply forward your bank alert emails. Sparrow never asks for your bank login or BVN."
-            totalDots={3}
-            activeDotIndex={1}
-            nextLabel="Next"
-            onNext={() => goToPage(2)}
-          />
-        </View>
-
-        {/* PAGE 2: Welcome 3 — Built for Nigeria */}
-        <View style={{ width: screenWidth, flex: 1 }}>
-          <OnboardingPosterLayout
-            embeddedInPager
-            palette={ONBOARDING_PALETTES.mint}
-            mascotSource={MASCOT.music}
-            mascotSize={305}
-            floatingTags={[
-              {
-                label: '₦6,667 / day',
-                icon: 'calendar',
-                top: 14,
-                left: 16,
-                rotate: '-5deg',
-              },
-              {
-                label: 'Stamp duty · ₦350',
-                icon: 'file-text',
-                top: 22,
-                right: 14,
-                rotate: '5deg',
-              },
-              {
-                label: 'Safe to spend',
-                icon: 'check',
-                bottom: 18,
-                right: 18,
-                rotate: '-3deg',
-              },
-            ]}
-            eyebrow="BUILT FOR NIGERIA"
-            title={'Know what’s safe\nto spend today.'}
-            subtitle="Track your daily budget pace, stamp duty & bank charges, Ajo contributions, and cash spend."
-            totalDots={3}
-            activeDotIndex={2}
-            nextLabel="Get Started"
-            onNext={() => goToPage(3)}
-          />
-        </View>
-
-        {/* PAGE 3: Sign Up — "Ready to hatch your budget?" with Egg Hatching Asset */}
+        {/* PAGE 1: Sign Up — Egg Hatching Mascot + Fluid Speech Bubble */}
         <View style={{ width: screenWidth, flex: 1 }}>
           <OnboardingPosterLayout
             embeddedInPager
             palette={ONBOARDING_PALETTES.buttercup}
             mascotSource={MASCOT.hatching}
-            mascotSize={265}
-            floatingTags={[
-              {
-                label: '18+ · NDPA Compliant',
-                icon: 'shield',
-                top: 12,
-                left: 14,
-                rotate: '-4deg',
-              },
-              {
-                label: 'Delete anytime',
-                icon: 'trash-2',
-                top: 18,
-                right: 14,
-                rotate: '4deg',
-              },
-            ]}
-            eyebrow="CREATE ACCOUNT"
+            mascotSize={255}
+            speech="No bank password. Ever."
             title={'Ready to hatch\nyour budget?'}
-            subtitle="No bank password needed. No PIN. No token. Ever."
             hideBottomBar
           >
             <View style={styles.formStack}>
@@ -484,9 +332,8 @@ export default function WelcomeOnboardingScreen({
                   ) : null}
                 </View>
                 <Text style={styles.checkboxText}>
-                  I am <Text style={styles.checkboxBold}>18 or older</Text> and
-                  agree to forward bank alert emails under the NDPA Privacy
-                  Notice.
+                  I’m <Text style={styles.checkboxBold}>18+</Text> & accept the{' '}
+                  <Text style={styles.checkboxBold}>NDPA Privacy Notice</Text>
                 </Text>
               </Pressable>
 
@@ -494,25 +341,25 @@ export default function WelcomeOnboardingScreen({
                 <View style={styles.buttonsStack}>
                   <Pressable
                     style={[
-                      styles.googleButton,
+                      styles.primaryDarkButton,
                       !isAgeAndPrivacyChecked && styles.buttonDisabled,
                     ]}
                     disabled={!isAgeAndPrivacyChecked}
-                    onPress={() => goToPage(4)}
+                    onPress={() => goToPage(2)}
                     accessibilityRole="button"
                     accessibilityState={{ disabled: !isAgeAndPrivacyChecked }}
                   >
                     <View style={styles.googleBadge}>
                       <Text style={styles.googleG}>G</Text>
                     </View>
-                    <Text style={styles.googleButtonText}>
+                    <Text style={styles.primaryDarkButtonText}>
                       Continue with Google
                     </Text>
                   </Pressable>
 
                   <Pressable
                     style={[
-                      styles.emailButton,
+                      styles.ghostButton,
                       {
                         backgroundColor: ONBOARDING_PALETTES.buttercup.buttonBg,
                         borderColor: ONBOARDING_PALETTES.buttercup.buttonEdge,
@@ -525,10 +372,7 @@ export default function WelcomeOnboardingScreen({
                     accessibilityState={{ disabled: !isAgeAndPrivacyChecked }}
                   >
                     <Feather name="mail" size={17} color="#1E190E" />
-                    <Text style={styles.emailButtonText}>
-                      Continue with Email
-                    </Text>
-                    <Feather name="arrow-right" size={16} color="#1E190E" />
+                    <Text style={styles.ghostButtonText}>Use email</Text>
                   </Pressable>
                 </View>
               ) : (
@@ -556,9 +400,9 @@ export default function WelcomeOnboardingScreen({
                           styles.buttonDisabled,
                       ]}
                       disabled={!isAgeAndPrivacyChecked || !email.trim()}
-                      onPress={() => goToPage(4)}
+                      onPress={() => goToPage(2)}
                     >
-                      <Text style={styles.sendCodeText}>Create Account</Text>
+                      <Text style={styles.sendCodeText}>Continue</Text>
                       <Feather name="arrow-right" size={16} color="#FFFFFF" />
                     </Pressable>
                   </View>
@@ -568,45 +412,32 @@ export default function WelcomeOnboardingScreen({
           </OnboardingPosterLayout>
         </View>
 
-        {/* PAGE 4: Select Banks — Multi-bank icon grid */}
+        {/* PAGE 2: Pick Banks — Big Nigerian Bank Logos */}
         <View style={{ width: screenWidth, flex: 1 }}>
           <OnboardingPosterLayout
             embeddedInPager
             palette={ONBOARDING_PALETTES.sky}
             mascotSource={MASCOT.thoughtful}
-            mascotSize={235}
-            floatingTags={[
-              {
-                label: 'Tier 1 Nigerian Banks',
-                icon: 'credit-card',
-                top: 10,
-                left: 14,
-                rotate: '-4deg',
-              },
-              {
-                label: 'Multi-bank ready',
-                icon: 'layers',
-                top: 16,
-                right: 14,
-                rotate: '4deg',
-              },
-            ]}
-            eyebrow="SELECT YOUR BANKS"
-            title={'Which banks do\nyou use?'}
-            subtitle="Tap your bank icons below to connect transaction alerts."
+            mascotSize={140}
+            speech="Select your bank accounts"
+            title="Pick your banks"
+            subtitle="Scroll to view all 15 supported Nigerian banks."
             totalDots={2}
             activeDotIndex={1}
             nextLabel={
               selectedBankIds.length === 0
-                ? 'Select a bank'
-                : selectedBankIds.length === 1
-                ? 'Next'
-                : `Connect (${selectedBankIds.length})`
+                ? 'Pick a bank'
+                : `Next (${selectedBankIds.length})`
             }
             nextDisabled={selectedBankIds.length === 0}
-            onNext={() => goToPage(5)}
+            onNext={() => goToPage(3)}
           >
-            <View style={styles.iconGrid}>
+            <ScrollView
+              style={styles.gridScroll}
+              contentContainerStyle={styles.iconGrid}
+              showsVerticalScrollIndicator={false}
+              nestedScrollEnabled
+            >
               {NIGERIAN_BANKS.map((bank) => {
                 const isSelected = selectedBankIds.includes(bank.id)
                 return (
@@ -635,369 +466,183 @@ export default function WelcomeOnboardingScreen({
                   </Pressable>
                 )
               })}
-            </View>
+            </ScrollView>
           </OnboardingPosterLayout>
         </View>
 
-        {/* PAGE 5: Forwarding Setup Step 1 of 4 — Visual Demo of Gmail Forwarding Tab + Copy Address */}
+        {/* PAGE 3: Connect Email Alerts — "Show me where to tap" is the MAIN HERO FOCUS */}
         <View style={{ width: screenWidth, flex: 1 }}>
           <OnboardingPosterLayout
             embeddedInPager
             palette={ONBOARDING_PALETTES.peach}
             mascotSource={MASCOT.standingFront}
-            mascotSize={210}
-            floatingTags={[
-              {
-                label: 'Gmail Desktop Site',
-                icon: 'mail',
-                top: 10,
-                left: 14,
-                rotate: '-4deg',
-              },
-              {
-                label: 'One-time setup',
-                icon: 'zap',
-                top: 14,
-                right: 14,
-                rotate: '4deg',
-              },
-            ]}
-            eyebrow="STEP 1 OF 4 · ADD FORWARDING ADDRESS"
-            title={'Add your Sparrow\naddress in Gmail.'}
-            subtitle="In Gmail Settings → Forwarding and POP/IMAP, tap Add a forwarding address and paste this."
-            totalDots={4}
-            activeDotIndex={0}
-            nextLabel="Next"
-            onNext={() => goToPage(6)}
+            mascotSize={195}
+            speech="Forward bank email alerts"
+            title="Connect email alerts"
+            hideBottomBar
           >
-            <View style={styles.demoStack}>
-              {/* Visual Gmail Window Demo (from sparrow-forwarding-setup.html) */}
-              <View style={styles.gmailMockWin}>
-                <View style={styles.gmailTabRow}>
-                  <Text style={styles.gmailTabMuted}>General</Text>
-                  <Text style={styles.gmailTabMuted}>Labels</Text>
-                  <View style={styles.gmailTabHighlighted}>
-                    <Text style={styles.gmailTabHighlightedText}>
-                      Forwarding and POP/IMAP
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.gmailDialogBox}>
-                  <View style={styles.gmailDialogTopRow}>
-                    <Text style={styles.gmailDialogTitle}>
-                      Add a forwarding address
-                    </Text>
-                    <View style={styles.pointerTagGreen}>
-                      <Text style={styles.pointerTagText}>
-                        Paste here, then Next
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={styles.gmailSearchInputRow}>
-                    <View style={styles.gmailInputHighlighted}>
-                      <Text
-                        style={styles.gmailInputText}
-                        numberOfLines={1}
-                      >
-                        {SPARROW_FORWARD_ADDRESS}
-                      </Text>
-                    </View>
-                    <View style={styles.gmailBtnHighlighted}>
-                      <Text style={styles.gmailBtnHighlightedText}>Next</Text>
-                    </View>
-                  </View>
-                </View>
-              </View>
-
-              {/* One-tap Copy Bar */}
+            <View style={styles.connectStack}>
+              {/* MAIN HERO FOCUS: Visual Walkthrough Card */}
               <Pressable
-                style={styles.copyCard}
-                onPress={() => handleCopy('inbox')}
+                style={styles.heroWatchCard}
+                onPress={() => setHowToVisible(true)}
                 accessibilityRole="button"
+                accessibilityLabel="Show me where to tap"
               >
-                <View style={styles.copyInfo}>
-                  <Text style={styles.copyLabel}>YOUR SPARROW ADDRESS</Text>
-                  <Text style={styles.copyValue} numberOfLines={1}>
-                    {SPARROW_FORWARD_ADDRESS}
-                  </Text>
-                </View>
-                <View style={styles.copyPill}>
-                  <Feather
-                    name={copiedKey === 'inbox' ? 'check' : 'copy'}
-                    size={12}
-                    color="#FFFFFF"
-                  />
-                  <Text style={styles.copyPillText}>
-                    {copiedKey === 'inbox' ? 'Copied' : 'Copy'}
-                  </Text>
-                </View>
-              </Pressable>
-            </View>
-          </OnboardingPosterLayout>
-        </View>
-
-        {/* PAGE 6: Forwarding Setup Step 2 of 4 — Visual Demo of Gmail Verify Code + Copy Code */}
-        <View style={{ width: screenWidth, flex: 1 }}>
-          <OnboardingPosterLayout
-            embeddedInPager
-            palette={ONBOARDING_PALETTES.lavender}
-            mascotSource={MASCOT.stickerStar}
-            mascotSize={210}
-            floatingTags={[
-              {
-                label: 'Code caught live',
-                icon: 'key',
-                top: 10,
-                left: 16,
-                rotate: '-5deg',
-              },
-              {
-                label: 'Auto-detected',
-                icon: 'check-circle',
-                top: 14,
-                right: 14,
-                rotate: '5deg',
-              },
-            ]}
-            eyebrow="STEP 2 OF 4 · CONFIRMATION CODE"
-            title={'Enter the code\nSparrow caught.'}
-            subtitle="Sparrow received Gmail’s confirmation email automatically. Paste this 6-digit code in Gmail and tap Verify."
-            totalDots={4}
-            activeDotIndex={1}
-            nextLabel="Next"
-            onNext={() => goToPage(7)}
-          >
-            <View style={styles.demoStack}>
-              {/* Visual Gmail Verify Demo (from sparrow-forwarding-setup.html) */}
-              <View style={styles.gmailMockWin}>
-                <View style={styles.gmailDialogTopRow}>
-                  <Text style={styles.gmailDialogTitle}>
-                    Forwarding confirmation
-                  </Text>
-                  <View style={styles.pointerTagGreen}>
-                    <Text style={styles.pointerTagText}>
-                      Type code, then Verify
+                <View style={styles.heroWatchTopRow}>
+                  <View style={styles.heroWatchPlayCircle}>
+                    <Feather name="play" size={16} color="#FFFFFF" />
+                  </View>
+                  <View style={styles.heroWatchStepsPill}>
+                    <Text style={styles.heroWatchStepsText}>
+                      4 visual steps
                     </Text>
                   </View>
                 </View>
-                <Text style={styles.gmailSubText}>
-                  A confirmation code was sent to verify permission:
+
+                <Text style={styles.heroWatchTitle}>Show me where to tap</Text>
+                <Text style={styles.heroWatchSub}>
+                  Realistic step-by-step guide for phone browser and laptop. We
+                  auto-confirm the Google code.
                 </Text>
-                <View style={styles.gmailSearchInputRow}>
-                  <View style={styles.gmailCodeBoxHighlighted}>
-                    <Text style={styles.gmailCodeBoxText}>
-                      {VERIFICATION_CODE}
-                    </Text>
+
+                <View style={styles.heroWatchBottomBar}>
+                  <View style={styles.deviceIndicator}>
+                    <Feather name="smartphone" size={13} color="#A8431F" />
+                    <Text style={styles.deviceIndicatorText}>Phone</Text>
                   </View>
-                  <View style={styles.gmailBtnHighlighted}>
-                    <Text style={styles.gmailBtnHighlightedText}>Verify</Text>
+                  <View style={styles.deviceIndicatorDivider} />
+                  <View style={styles.deviceIndicator}>
+                    <Feather name="laptop" size={13} color="#A8431F" />
+                    <Text style={styles.deviceIndicatorText}>Laptop</Text>
+                  </View>
+                  <View style={styles.openGuideActionRow}>
+                    <Text style={styles.openGuideActionText}>Open guide</Text>
+                    <Feather name="arrow-right" size={13} color="#A8431F" />
                   </View>
                 </View>
-              </View>
+              </Pressable>
 
-              {/* One-tap Copy Code Bar */}
+              {/* Clean Primary Action: Copy address & Open Gmail */}
               <Pressable
-                style={styles.copyCard}
-                onPress={() => handleCopy('code')}
+                style={styles.primaryDarkButton}
+                onPress={handleCopyAndOpenGmail}
                 accessibilityRole="button"
               >
-                <View style={styles.copyInfo}>
-                  <Text style={styles.copyLabel}>GMAIL CONFIRMATION CODE</Text>
-                  <Text style={styles.codeDigits}>{VERIFICATION_CODE}</Text>
-                </View>
-                <View style={styles.copyPill}>
-                  <Feather
-                    name={copiedKey === 'code' ? 'check' : 'copy'}
-                    size={12}
-                    color="#FFFFFF"
-                  />
-                  <Text style={styles.copyPillText}>
-                    {copiedKey === 'code' ? 'Copied' : 'Copy code'}
-                  </Text>
-                </View>
+                <Feather
+                  name={copiedKey === 'open-gmail' ? 'check' : 'copy'}
+                  size={16}
+                  color="#FFFFFF"
+                />
+                <Text style={styles.primaryDarkButtonText}>
+                  {copiedKey === 'open-gmail'
+                    ? 'Address copied! Opening Gmail…'
+                    : 'Copy address & open Gmail'}
+                </Text>
               </Pressable>
             </View>
           </OnboardingPosterLayout>
         </View>
 
-        {/* PAGE 7: Forwarding Setup Step 3 of 4 — Studious Chick (No Angry Mascot!) + Visual Filter Demo */}
+        {/* PAGE 4: Live Listening -> Immediate Celebration (ZERO EMOJIS) */}
         <View style={{ width: screenWidth, flex: 1 }}>
           <OnboardingPosterLayout
             embeddedInPager
-            palette={ONBOARDING_PALETTES.mint}
-            mascotSource={MASCOT.peekDesk}
-            mascotSize={210}
-            floatingTags={[
-              {
-                label: 'Only bank alerts',
-                icon: 'filter',
-                top: 10,
-                left: 14,
-                rotate: '-4deg',
-              },
-              {
-                label: 'Inbox stays private',
-                icon: 'lock',
-                top: 14,
-                right: 14,
-                rotate: '4deg',
-              },
-            ]}
-            eyebrow="STEP 3 OF 4 · CREATE BANK FILTER"
-            title={`Filter ${banksSummaryLabel}\nalerts only.`}
-            subtitle='Open "Filters and Blocked Addresses" → "Create a new filter" and paste this in From.'
-            totalDots={4}
-            activeDotIndex={2}
-            nextLabel="Next"
-            onNext={() => goToPage(8)}
+            palette={
+              alertCaught
+                ? ONBOARDING_PALETTES.mint
+                : ONBOARDING_PALETTES.lavender
+            }
+            mascotSource={alertCaught ? MASCOT.celebrate : MASCOT.sleepy}
+            mascotSize={245}
+            speech={
+              alertCaught
+                ? 'GTBank connected successfully'
+                : 'Waiting for your first alert'
+            }
+            title={
+              alertCaught
+                ? 'GTBank connected!'
+                : 'Listening for alerts…'
+            }
+            hideBottomBar
           >
-            <View style={styles.demoStack}>
-              {/* Visual Gmail Filter From Demo (from sparrow-forwarding-setup.html) */}
-              <View style={styles.gmailMockWin}>
-                <View style={styles.gmailTabRow}>
-                  <Text style={styles.gmailTabMuted}>Labels</Text>
-                  <View style={styles.gmailTabHighlighted}>
-                    <Text style={styles.gmailTabHighlightedText}>
-                      Filters and Blocked Addresses
+            {!alertCaught ? (
+              <View style={styles.listeningStack}>
+                <Pressable
+                  style={styles.simulateAlertCard}
+                  onPress={() => setAlertCaught(true)}
+                  accessibilityRole="button"
+                >
+                  <View style={styles.pulseDotWrap}>
+                    <Feather name="zap" size={16} color="#6E56B8" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.simulateTitle}>
+                      Tap to test a sample GTBank alert
+                    </Text>
+                    <Text style={styles.simulateSub}>
+                      Or go straight to your dashboard now
                     </Text>
                   </View>
-                </View>
+                  <Feather name="arrow-right" size={16} color="#171420" />
+                </Pressable>
 
-                <View style={styles.gmailDialogBox}>
-                  <View style={styles.gmailDialogTopRow}>
-                    <Text style={styles.gmailDialogTitle}>
-                      Create a new filter
-                    </Text>
-                    <View style={styles.pointerTagGreen}>
-                      <Text style={styles.pointerTagText}>Paste in From</Text>
-                    </View>
-                  </View>
-                  <View style={styles.gmailSearchInputRow}>
-                    <Text style={styles.gmailFieldLabel}>From</Text>
-                    <View style={styles.gmailInputHighlighted}>
-                      <Text
-                        style={styles.gmailInputText}
-                        numberOfLines={1}
-                      >
-                        {senderFilterQuery}
-                      </Text>
-                    </View>
-                    <View style={styles.gmailBtnHighlighted}>
-                      <Text style={styles.gmailBtnHighlightedText}>
-                        Create filter
-                      </Text>
-                    </View>
-                  </View>
-                </View>
+                <Pressable
+                  style={styles.primaryDarkButton}
+                  onPress={() => (markTourPendingAfterLogin(), router.replace('/(tabs)'))}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.primaryDarkButtonText}>
+                    Open my dashboard
+                  </Text>
+                  <Feather name="arrow-right" size={16} color="#FFFFFF" />
+                </Pressable>
               </View>
-
-              {/* One-tap Copy Filter Bar */}
-              <Pressable
-                style={styles.copyCard}
-                onPress={() => handleCopy('filter')}
-                accessibilityRole="button"
-              >
-                <View style={styles.copyInfo}>
-                  <Text style={styles.copyLabel}>
-                    FROM FIELD ({banksSummaryLabel.toUpperCase()})
-                  </Text>
-                  <Text style={styles.copyValue} numberOfLines={1}>
-                    {senderFilterQuery}
-                  </Text>
-                </View>
-                <View style={styles.copyPill}>
-                  <Feather
-                    name={copiedKey === 'filter' ? 'check' : 'copy'}
-                    size={12}
-                    color="#FFFFFF"
-                  />
-                  <Text style={styles.copyPillText}>
-                    {copiedKey === 'filter' ? 'Copied' : 'Copy'}
-                  </Text>
-                </View>
-              </Pressable>
-            </View>
-          </OnboardingPosterLayout>
-        </View>
-
-        {/* PAGE 8: Forwarding Setup Step 4 of 4 — Visual Demo of "Forward it to" Checklist */}
-        <View style={{ width: screenWidth, flex: 1 }}>
-          <OnboardingPosterLayout
-            embeddedInPager
-            palette={ONBOARDING_PALETTES.pink}
-            mascotSource={MASCOT.stickerDance}
-            mascotSize={215}
-            floatingTags={[
-              {
-                label: 'Forward to Sparrow',
-                icon: 'send',
-                top: 10,
-                left: 14,
-                rotate: '-4deg',
-              },
-              {
-                label: 'Almost done!',
-                icon: 'award',
-                top: 14,
-                right: 16,
-                rotate: '5deg',
-              },
-            ]}
-            eyebrow="STEP 4 OF 4 · ACTIVATE FILTER"
-            title={'Tick "Forward it"\n& create filter!'}
-            subtitle="Tick Forward it to, choose your Sparrow address, and tap Create filter."
-            totalDots={4}
-            activeDotIndex={3}
-            nextLabel="I’ve done this"
-            onNext={() => goToPage(9)}
-          >
-            <View style={styles.demoStack}>
-              {/* Visual Gmail Forward-To Checklist Demo (from sparrow-forwarding-setup.html) */}
-              <View style={styles.gmailMockWin}>
-                <View style={styles.gmailDialogTopRow}>
-                  <Text style={styles.gmailDialogTitle}>
-                    When a message matches:
-                  </Text>
-                  <View style={styles.pointerTagGreen}>
-                    <Text style={styles.pointerTagText}>
-                      Tick Forward it to
+            ) : (
+              <View style={styles.listeningStack}>
+                <View style={styles.caughtAlertCard}>
+                  <View style={styles.afterIconCircle}>
+                    <Feather name="utensils" size={15} color="#D97706" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.caughtMerchant}>Chicken Republic</Text>
+                    <Text style={styles.caughtSub}>
+                      Food · GTBank alert sorted automatically
                     </Text>
                   </View>
+                  <Text style={styles.caughtAmount}>-₦4,500</Text>
                 </View>
 
-                <View style={styles.gmailCheckRowMuted}>
-                  <View style={styles.gmailCheckBoxEmpty} />
-                  <Text style={styles.gmailCheckTextMuted}>Skip the Inbox</Text>
-                </View>
-
-                <View style={styles.gmailCheckRowHighlighted}>
-                  <View style={styles.gmailCheckBoxChecked}>
-                    <Feather name="check" size={10} color="#FFFFFF" />
-                  </View>
-                  <Text style={styles.gmailCheckTextBold}>Forward it to</Text>
-                  <View style={styles.gmailAddressSelectChip}>
-                    <Text
-                      style={styles.gmailAddressSelectText}
-                      numberOfLines={1}
-                    >
-                      {SPARROW_FORWARD_ADDRESS}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.gmailBottomActionRow}>
-                  <View style={styles.gmailBtnHighlighted}>
-                    <Text style={styles.gmailBtnHighlightedText}>
-                      Create filter
-                    </Text>
-                  </View>
-                </View>
+                <Pressable
+                  style={styles.primaryDarkButton}
+                  onPress={() => (markTourPendingAfterLogin(), router.replace('/(tabs)'))}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.primaryDarkButtonText}>
+                    Go to Dashboard
+                  </Text>
+                  <Feather name="arrow-right" size={16} color="#FFFFFF" />
+                </Pressable>
               </View>
-            </View>
+            )}
           </OnboardingPosterLayout>
         </View>
       </ScrollView>
+
+      {/* Realistic Interactive Gmail Guide Modal */}
+      <GmailSetupGuideModal
+        visible={howToVisible}
+        onClose={() => setHowToVisible(false)}
+        onFinish={() => {
+          setHowToVisible(false)
+          goToPage(4)
+        }}
+        sparrowAddress={SPARROW_FORWARD_ADDRESS}
+        bankFilterQuery={senderFilterQuery}
+        copiedKey={copiedKey}
+        onCopy={handleCopy}
+      />
     </SafeAreaView>
   )
 }
@@ -1062,21 +707,142 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  topPlaceholder: {
-    width: 34,
-    height: 34,
-  },
-  skipBtn: {
-    paddingHorizontal: 13,
+  topWhatsAppBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 11,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.46)',
+    backgroundColor: 'rgba(255, 255, 255, 0.65)',
+    borderWidth: 1,
+    borderColor: 'rgba(31, 93, 58, 0.22)',
   },
-  skipText: {
+  topWhatsAppText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 13,
+    fontSize: 11.5,
+    color: '#1F5D3A',
   },
-  // Sign Up styles
+  // Shared buttons
+  primaryDarkButton: {
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: '#1E190E',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  primaryDarkButtonText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 15.5,
+    color: '#FFFFFF',
+  },
+  ghostButton: {
+    height: 46,
+    borderRadius: 14,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  ghostButtonText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 15,
+    color: '#1E190E',
+  },
+  buttonDisabled: {
+    opacity: 0.36,
+  },
+  // Page 0: Before / After
+  beforeAfterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  beforeCard: {
+    flex: 1,
+    backgroundColor: 'rgba(255,255,255,0.46)',
+    borderRadius: 14,
+    padding: 10,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: 'rgba(26, 19, 23, 0.25)',
+    minHeight: 88,
+  },
+  beforeHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 4,
+  },
+  beforeHeaderText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 10,
+    color: '#8A7F86',
+  },
+  beforeBody: {
+    fontFamily: 'Courier',
+    fontSize: 10.5,
+    lineHeight: 14,
+    color: '#6B5F66',
+  },
+  arrowBubble: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#C83E8B',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  afterCard: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    padding: 10,
+    minHeight: 88,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  afterIconCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#FFF7ED',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  afterTitle: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 12.5,
+    color: '#1A1317',
+  },
+  afterMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 3,
+  },
+  afterCategory: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 11,
+    color: '#6E7872',
+  },
+  afterAmount: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 12,
+    color: '#1A1317',
+  },
+  welcomeButtonsStack: {
+    gap: 8,
+    marginTop: 12,
+  },
+  // Page 1: Sign Up
   formStack: {
     gap: 10,
   },
@@ -1086,7 +852,7 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: 'rgba(255, 255, 255, 0.58)',
     paddingHorizontal: 13,
-    paddingVertical: 9,
+    paddingVertical: 10,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: 'rgba(223, 183, 83, 0.65)',
@@ -1108,8 +874,8 @@ const styles = StyleSheet.create({
   checkboxText: {
     flex: 1,
     fontFamily: fontFamilies.sans,
-    fontSize: 12.5,
-    lineHeight: 17,
+    fontSize: 13.5,
+    lineHeight: 18,
     color: '#3A3220',
   },
   checkboxBold: {
@@ -1118,15 +884,6 @@ const styles = StyleSheet.create({
   },
   buttonsStack: {
     gap: 8,
-  },
-  googleButton: {
-    height: 46,
-    borderRadius: 14,
-    backgroundColor: '#1E190E',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
   },
   googleBadge: {
     width: 22,
@@ -1141,30 +898,8 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#1E190E',
   },
-  googleButtonText: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 15,
-    color: '#FFFFFF',
-  },
-  emailButton: {
-    height: 46,
-    borderRadius: 14,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  emailButtonText: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 15,
-    color: '#1E190E',
-  },
-  buttonDisabled: {
-    opacity: 0.36,
-  },
   emailInput: {
-    height: 44,
+    height: 46,
     borderRadius: 13,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 14,
@@ -1179,7 +914,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   backToOptionsBtn: {
-    height: 44,
+    height: 46,
     paddingHorizontal: 18,
     borderRadius: 13,
     backgroundColor: 'rgba(255,255,255,0.68)',
@@ -1193,7 +928,7 @@ const styles = StyleSheet.create({
   },
   sendCodeBtn: {
     flex: 1,
-    height: 44,
+    height: 46,
     borderRadius: 13,
     backgroundColor: '#1E190E',
     flexDirection: 'row',
@@ -1206,19 +941,23 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#FFFFFF',
   },
-  // Bank grid styles
+  // Page 2: Bank grid
+  gridScroll: {
+    maxHeight: 275,
+  },
   iconGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     rowGap: 8,
+    paddingBottom: 8,
   },
   bankIconTile: {
     width: '31.2%',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.56)',
-    paddingVertical: 8,
+    backgroundColor: 'rgba(255,255,255,0.64)',
+    paddingVertical: 9,
     paddingHorizontal: 6,
     borderRadius: 15,
     borderWidth: 1.5,
@@ -1250,237 +989,154 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#121C24',
   },
-  // Visual Demo Mockups (from sparrow-forwarding-setup.html)
-  demoStack: {
-    gap: 8,
+  // Page 3: Connect
+  connectStack: {
+    gap: 11,
   },
-  gmailMockWin: {
+  heroWatchCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 13,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(24, 34, 28, 0.14)',
-    gap: 6,
-  },
-  gmailTabRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E1D6',
-    paddingBottom: 5,
-  },
-  gmailTabMuted: {
-    fontFamily: fontFamilies.sansMedium,
-    fontSize: 10.5,
-    color: '#6E7872',
-  },
-  gmailTabHighlighted: {
-    backgroundColor: '#FDF0D5',
+    borderRadius: 18,
+    padding: 14,
     borderWidth: 1.5,
-    borderColor: '#F5A623',
-    borderRadius: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    borderColor: 'rgba(227, 142, 110, 0.7)',
+    gap: 8,
+    shadowColor: '#211510',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 4,
   },
-  gmailTabHighlightedText: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 10.5,
-    color: '#18221C',
-  },
-  gmailDialogBox: {
-    backgroundColor: '#F7F6F0',
-    borderRadius: 9,
-    padding: 8,
-    gap: 6,
-  },
-  gmailDialogTopRow: {
+  heroWatchTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 6,
   },
-  gmailDialogTitle: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 11.5,
-    color: '#18221C',
+  heroWatchPlayCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#A8431F',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingLeft: 2,
   },
-  pointerTagGreen: {
-    backgroundColor: '#1F5D3A',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+  heroWatchStepsPill: {
+    backgroundColor: 'rgba(168, 67, 31, 0.12)',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
     borderRadius: 999,
   },
-  pointerTagText: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 9.5,
-    color: '#FFFFFF',
-  },
-  gmailSubText: {
-    fontFamily: fontFamilies.sans,
-    fontSize: 11,
-    color: '#4F5B54',
-  },
-  gmailSearchInputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  gmailFieldLabel: {
+  heroWatchStepsText: {
     fontFamily: fontFamilies.sansSemiBold,
     fontSize: 11,
-    color: '#4F5B54',
+    color: '#A8431F',
   },
-  gmailInputHighlighted: {
-    flex: 1,
-    backgroundColor: '#FDF0D5',
-    borderWidth: 1.5,
-    borderColor: '#F5A623',
-    borderRadius: 7,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-  },
-  gmailInputText: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 11,
-    color: '#18221C',
-  },
-  gmailCodeBoxHighlighted: {
-    backgroundColor: '#FDF0D5',
-    borderWidth: 1.5,
-    borderColor: '#F5A623',
-    borderRadius: 7,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-  },
-  gmailCodeBoxText: {
+  heroWatchTitle: {
     fontFamily: fontFamilies.serifBold,
-    fontSize: 14,
-    letterSpacing: 2,
-    color: '#18221C',
+    fontSize: 17,
+    color: '#211510',
   },
-  gmailBtnHighlighted: {
-    backgroundColor: '#FDF0D5',
-    borderWidth: 1.5,
-    borderColor: '#F5A623',
-    borderRadius: 7,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  gmailBtnHighlightedText: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 11,
-    color: '#18221C',
-  },
-  gmailCheckRowMuted: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    paddingHorizontal: 4,
-    paddingVertical: 2,
-  },
-  gmailCheckBoxEmpty: {
-    width: 14,
-    height: 14,
-    borderRadius: 3,
-    borderWidth: 1.5,
-    borderColor: '#A8B0AA',
-    backgroundColor: '#FFFFFF',
-  },
-  gmailCheckTextMuted: {
+  heroWatchSub: {
     fontFamily: fontFamilies.sans,
-    fontSize: 11,
-    color: '#6E7872',
+    fontSize: 12.5,
+    lineHeight: 17,
+    color: '#5E5149',
   },
-  gmailCheckRowHighlighted: {
+  heroWatchBottomBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FDF0D5',
-    borderWidth: 1.5,
-    borderColor: '#F5A623',
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
+    backgroundColor: '#FAF5EE',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    gap: 8,
+    marginTop: 2,
   },
-  gmailCheckBoxChecked: {
-    width: 15,
-    height: 15,
-    borderRadius: 3.5,
-    backgroundColor: '#1F5D3A',
+  deviceIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  deviceIndicatorDivider: {
+    width: 1,
+    height: 12,
+    backgroundColor: '#E2D9CC',
+  },
+  deviceIndicatorText: {
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 11,
+    color: '#6E6258',
+  },
+  openGuideActionRow: {
+    marginLeft: 'auto',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  openGuideActionText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 12,
+    color: '#A8431F',
+  },
+  // Page 4: Listening / Caught
+  listeningStack: {
+    gap: 10,
+  },
+  simulateAlertCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+    backgroundColor: 'rgba(255,255,255,0.68)',
+    borderRadius: 15,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    borderWidth: 1,
+    borderColor: 'rgba(176, 160, 222, 0.6)',
+  },
+  pulseDotWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: 'rgba(196, 183, 232, 0.5)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  gmailCheckTextBold: {
+  simulateTitle: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 11,
-    color: '#18221C',
+    fontSize: 13.5,
+    color: '#171420',
   },
-  gmailAddressSelectChip: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 5,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderWidth: 1,
-    borderColor: '#D6D1C4',
-  },
-  gmailAddressSelectText: {
-    fontFamily: fontFamilies.sansMedium,
-    fontSize: 10,
-    color: '#18221C',
-  },
-  gmailBottomActionRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginTop: 2,
-  },
-  // Copy Card styles
-  copyCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: 'rgba(255,255,255,0.68)',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.08)',
-    gap: 8,
-  },
-  copyInfo: {
-    flex: 1,
-  },
-  copyLabel: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 9.5,
-    letterSpacing: 0.6,
-    color: '#52525B',
-    marginBottom: 1,
-  },
-  copyValue: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 12.5,
-    color: '#18181B',
-  },
-  codeDigits: {
-    fontFamily: fontFamilies.serifBold,
-    fontSize: 18,
-    letterSpacing: 2,
-    color: '#18181B',
-  },
-  copyPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#18181B',
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: 9,
-  },
-  copyPillText: {
-    fontFamily: fontFamilies.sansSemiBold,
+  simulateSub: {
+    fontFamily: fontFamilies.sans,
     fontSize: 11.5,
-    color: '#FFFFFF',
+    color: '#38334A',
+    marginTop: 1,
+  },
+  caughtAlertCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 15,
+    paddingHorizontal: 13,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: '#8BCBAA',
+  },
+  caughtMerchant: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 14.5,
+    color: '#142019',
+  },
+  caughtSub: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 12,
+    color: '#2E4538',
+    marginTop: 1,
+  },
+  caughtAmount: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 15,
+    color: '#142019',
   },
 })
