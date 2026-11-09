@@ -42,23 +42,53 @@ export default function RootLayout() {
   }, [])
 
   // Keep all React Native Web <Modal> portals centered inside the 430px mobile frame
+  // and ensure the browser tab favicon always uses the Sparrow app icon.
   React.useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return
-    if (document.getElementById('sparrow-mobile-modal-constraint')) return
-    const style = document.createElement('style')
-    style.id = 'sparrow-mobile-modal-constraint'
-    style.textContent = `
-      html, body { background-color: #111A15; }
-      div[aria-modal="true"] {
-        max-width: 430px !important;
-        width: 100% !important;
-        margin: 0 auto !important;
-        left: 0 !important;
-        right: 0 !important;
-        overflow: hidden !important;
-      }
-    `
-    document.head.appendChild(style)
+    if (!document.getElementById('sparrow-mobile-modal-constraint')) {
+      const style = document.createElement('style')
+      style.id = 'sparrow-mobile-modal-constraint'
+      style.textContent = `
+        html, body { background-color: #111A15; }
+        div[aria-modal="true"] {
+          max-width: 430px !important;
+          width: 100% !important;
+          margin: 0 auto !important;
+          left: 0 !important;
+          right: 0 !important;
+          overflow: hidden !important;
+        }
+      `
+      document.head.appendChild(style)
+    }
+
+    if (!document.getElementById('sparrow-web-favicon')) {
+      const faviconAsset = require('../../assets/favicon.png') as
+        | string
+        | { uri?: string }
+        | number
+      const faviconHref =
+        typeof faviconAsset === 'string'
+          ? faviconAsset
+          : typeof faviconAsset === 'object' && faviconAsset?.uri
+          ? faviconAsset.uri
+          : '/sparrow-favicon.png?v=sparrow2'
+
+      document
+        .querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]')
+        .forEach((node) => {
+          if (node.getAttribute('href') === '/favicon.ico') {
+            node.parentNode?.removeChild(node)
+          }
+        })
+
+      const iconLink = document.createElement('link')
+      iconLink.id = 'sparrow-web-favicon'
+      iconLink.rel = 'icon'
+      iconLink.type = 'image/png'
+      iconLink.href = faviconHref
+      document.head.appendChild(iconLink)
+    }
   }, [])
 
   // On Web, fonts load non-blockingly via standard CSS preconnect + display:swap.

@@ -10,13 +10,21 @@ if (!fs.existsSync(distIndex)) {
 
 let html = fs.readFileSync(distIndex, 'utf8');
 
+// Replace any default Expo <link rel="icon"> so browsers fetch the Sparrow app icon instead of cached /favicon.ico
+html = html.replace(/<link[^>]*rel=["'](?:shortcut\s+)?icon["'][^>]*>\s*/gi, '');
+
 const assetsDir = path.join(__dirname, '..', 'assets');
-['favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'].forEach((file) => {
+['favicon.png', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'].forEach((file) => {
   const src = path.join(assetsDir, file);
   if (fs.existsSync(src)) {
     fs.copyFileSync(src, path.join(distDir, file));
   }
 });
+
+const faviconSrc = path.join(assetsDir, 'favicon.png');
+if (fs.existsSync(faviconSrc)) {
+  fs.copyFileSync(faviconSrc, path.join(distDir, 'sparrow-favicon.png'));
+}
 
 const seoMeta = `
 <meta name="description" content="Sparrow 2.0 — Automatic Income & Expense Tracker for Nigeria. Forward bank alerts once, track every naira with zero bank passwords.">
@@ -32,8 +40,10 @@ const iosMeta = `
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Sparrow">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">`;
+<link rel="icon" type="image/png" sizes="96x96" href="/sparrow-favicon.png?v=sparrow2">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=sparrow2">
+<link rel="shortcut icon" href="/favicon.ico?v=sparrow2">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=sparrow2">`;
 
 const manifestLink = `<link rel="manifest" href="/manifest.json">`;
 
