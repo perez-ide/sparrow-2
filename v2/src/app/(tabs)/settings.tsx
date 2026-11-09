@@ -14,6 +14,7 @@ import {
   SafeAreaView,
   Pressable,
   StatusBar,
+  Image,
 } from 'react-native'
 import {
   Mail,
@@ -209,6 +210,24 @@ export default function SettingsScreen() {
             <Trash2 size={18} color={colors.destructive} />
             <Text style={styles.deleteText}>Delete my account & data</Text>
           </Pressable>
+        </View>
+
+        {/* Brand Footer with Sparrow App Icon */}
+        <View style={styles.brandFooter}>
+          <Image
+            source={require('../../../assets/app-icon.webp')}
+            style={styles.brandFooterIcon}
+            resizeMode="cover"
+            accessibilityLabel="Sparrow app icon"
+          />
+          <View>
+            <Text style={styles.brandFooterName}>
+              sparrow<Text style={styles.brandFooterDot}>.</Text>
+            </Text>
+            <Text style={styles.brandFooterSub}>
+              Version 2.0 · Zero-password alert tracking
+            </Text>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -439,5 +458,33 @@ const styles = StyleSheet.create({
     fontFamily: fontFamilies.sansSemiBold,
     fontSize: 14.5,
     color: colors.destructive,
+  },
+  brandFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    marginTop: 24,
+    paddingVertical: 12,
+  },
+  brandFooterIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 11,
+  },
+  brandFooterName: {
+    fontFamily: fontFamilies.sansExtraBold,
+    fontSize: 16,
+    color: colors.primaryText,
+    letterSpacing: -0.3,
+  },
+  brandFooterDot: {
+    color: colors.brandPrimary,
+  },
+  brandFooterSub: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 12,
+    color: colors.secondaryText,
+    marginTop: 1,
   },
 })

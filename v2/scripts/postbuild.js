@@ -10,17 +10,30 @@ if (!fs.existsSync(distIndex)) {
 
 let html = fs.readFileSync(distIndex, 'utf8');
 
+const assetsDir = path.join(__dirname, '..', 'assets');
+['favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'].forEach((file) => {
+  const src = path.join(assetsDir, file);
+  if (fs.existsSync(src)) {
+    fs.copyFileSync(src, path.join(distDir, file));
+  }
+});
+
 const seoMeta = `
 <meta name="description" content="Sparrow 2.0 — Automatic Income & Expense Tracker for Nigeria. Forward bank alerts once, track every naira with zero bank passwords.">
 <meta property="og:title" content="Sparrow — Automatic Income & Expense Tracker">
 <meta property="og:description" content="Track every naira across GTBank, Access, Zenith, First Bank & UBA automatically with zero bank passwords.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://sparrow-budget.vercel.app/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://sparrow-budget.vercel.app/icon-512.png">
 <meta name="theme-color" content="#1F5D3A">`;
 
 const iosMeta = `
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Sparrow">`;
+<meta name="apple-mobile-web-app-title" content="Sparrow">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">`;
 
 const manifestLink = `<link rel="manifest" href="/manifest.json">`;
 
@@ -61,6 +74,20 @@ const manifest = {
   display: 'standalone',
   background_color: '#F7F6F0',
   theme_color: '#1F5D3A',
+  icons: [
+    {
+      src: '/icon-192.png',
+      sizes: '192x192',
+      type: 'image/png',
+      purpose: 'any maskable',
+    },
+    {
+      src: '/icon-512.png',
+      sizes: '512x512',
+      type: 'image/png',
+      purpose: 'any maskable',
+    },
+  ],
 };
 
 fs.writeFileSync(
