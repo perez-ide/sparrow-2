@@ -24,6 +24,7 @@ import {
   Easing,
   Image,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -266,7 +267,9 @@ function TourOverlay({
   onFinish: () => void
 }) {
   const router = useRouter()
-  const { width: W, height: H } = useWindowDimensions()
+  const { width: rawW, height: H } = useWindowDimensions()
+  const W = Platform.OS === 'web' ? Math.min(rawW, 430) : rawW
+  const webOffsetX = Platform.OS === 'web' ? Math.max(0, (rawW - 430) / 2) : 0
   const step = TOUR_STEPS[stepIdx]
   const isLast = stepIdx === TOUR_STEPS.length - 1
   const isIntro = !step.targetId
@@ -320,7 +323,7 @@ function TourOverlay({
         const maxBottom = H - 90
         const clampedHeight = Math.min(height, Math.max(48, maxBottom - y))
         show({
-          x: x - SPOT_PADDING,
+          x: x - webOffsetX - SPOT_PADDING,
           y: y - SPOT_PADDING,
           width: width + SPOT_PADDING * 2,
           height: clampedHeight + SPOT_PADDING * 2,

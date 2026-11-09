@@ -58,11 +58,20 @@ if (!html.includes('manifest.json')) {
   html = html.replace('</head>', manifestLink + '\n</head>');
 }
 
-if (!html.includes('background-color: #F7F6F0')) {
-  html = html.replace(
-    'body {',
-    'body { background-color: #F7F6F0; '
-  );
+if (!html.includes('sparrow-mobile-modal-constraint')) {
+  const modalConstraintCss = `
+<style id="sparrow-mobile-modal-constraint">
+  html, body { background-color: #111A15 !important; }
+  div[aria-modal="true"] {
+    max-width: 430px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    overflow: hidden !important;
+  }
+</style>`;
+  html = html.replace('</head>', modalConstraintCss + '\n</head>');
 }
 
 fs.writeFileSync(distIndex, html);

@@ -41,6 +41,26 @@ export default function RootLayout() {
     return () => clearTimeout(timer)
   }, [])
 
+  // Keep all React Native Web <Modal> portals centered inside the 430px mobile frame
+  React.useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return
+    if (document.getElementById('sparrow-mobile-modal-constraint')) return
+    const style = document.createElement('style')
+    style.id = 'sparrow-mobile-modal-constraint'
+    style.textContent = `
+      html, body { background-color: #111A15; }
+      div[aria-modal="true"] {
+        max-width: 430px !important;
+        width: 100% !important;
+        margin: 0 auto !important;
+        left: 0 !important;
+        right: 0 !important;
+        overflow: hidden !important;
+      }
+    `
+    document.head.appendChild(style)
+  }, [])
+
   // On Web, fonts load non-blockingly via standard CSS preconnect + display:swap.
   // Rendering is never gated on font promises on web, eliminating blank/spinner freezes.
   const isReady = Platform.OS === 'web' || fontsLoaded || !!fontError || fontTimedOut

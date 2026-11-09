@@ -11,6 +11,7 @@ import {
   Image,
   Modal,
   StatusBar,
+  Platform,
   ImageSourcePropType,
 } from 'react-native'
 import {
@@ -684,17 +685,23 @@ const styles = StyleSheet.create({
   modalRoot: {
     flex: 1,
     backgroundColor: '#FAF7F0',
+    width: '100%',
+    maxWidth: Platform.OS === 'web' ? 430 : undefined,
+    alignSelf: 'center',
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    gap: 8,
+    paddingHorizontal: 14,
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#EAE4D7',
   },
   topTitleRow: {
+    flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -715,8 +722,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   topTitleText: {
+    flexShrink: 1,
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 14.5,
+    fontSize: 13.5,
     color: '#17201A',
   },
   closeBtn: {
