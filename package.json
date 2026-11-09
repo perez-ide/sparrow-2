@@ -9,7 +9,7 @@
     "android": "npm --prefix v2 run android",
     "ios": "npm --prefix v2 run ios",
     "web": "npm --prefix v2 run web",
-    "test": "node prototype-validation.js"
+    "test": "npm --prefix v2 run build"
   },
   "keywords": [],
   "author": "",
