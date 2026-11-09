@@ -9,6 +9,7 @@ import {
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg'
 import { useRouter } from 'expo-router'
 import { MASCOT } from '../constants/mascot'
+import { preloadCoreAssets } from '../constants/preloadAssets'
 import { SparrowWordmark } from '../components/SparrowWordmark'
 
 /**
@@ -25,6 +26,7 @@ export default function SplashScreen() {
   const router = useRouter()
 
   useEffect(() => {
+    preloadCoreAssets()
     const timer = setTimeout(() => {
       router.replace('/onboarding/welcome')
     }, 1400)

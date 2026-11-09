@@ -68,4 +68,58 @@ fs.writeFileSync(
   JSON.stringify(manifest, null, 2)
 );
 
+const distVercelConfig = {
+  buildCommand: '',
+  installCommand: '',
+  outputDirectory: '.',
+  framework: null,
+  headers: [
+    {
+      source: '/assets/(.*)',
+      headers: [
+        { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+      ],
+    },
+    {
+      source: '/_expo/(.*)',
+      headers: [
+        { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+      ],
+    },
+    {
+      source: '/(.*)',
+      headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'X-Frame-Options', value: 'DENY' },
+        { key: 'X-XSS-Protection', value: '1; mode=block' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      ],
+    },
+  ],
+  rewrites: [
+    {
+      source: '/(.*)',
+      destination: '/index.html',
+    },
+  ],
+};
+
+fs.writeFileSync(
+  path.join(distDir, 'vercel.json'),
+  JSON.stringify(distVercelConfig, null, 2)
+);
+
+const vercelDir = path.join(distDir, '.vercel');
+if (!fs.existsSync(vercelDir)) {
+  fs.mkdirSync(vercelDir, { recursive: true });
+}
+fs.writeFileSync(
+  path.join(vercelDir, 'project.json'),
+  JSON.stringify({
+    projectId: 'prj_q6tiPDZuBuAT4dkjOrOKrfN2j4Pk',
+    orgId: 'team_LgZs4Qb55h5hDSCJv21o3G4t',
+    projectName: 'sparrow',
+  })
+);
+
 console.log('Post-build complete: Injected SEO meta, PWA manifest, and Sparrow theme.');

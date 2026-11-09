@@ -59,24 +59,37 @@ export default function RootLayout() {
   }
 
   return (
-    <>
-      <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: theme.colors.background },
-          animation: 'none',
-        }}
-      >
-        <Stack.Screen name="index" />
-        <Stack.Screen name="onboarding" />
-        <Stack.Screen name="(tabs)" />
-      </Stack>
-    </>
+    <View style={styles.webBackdrop}>
+      <View style={styles.mobileViewport}>
+        <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: theme.colors.background },
+            animation: 'none',
+          }}
+        >
+          <Stack.Screen name="index" />
+          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="(tabs)" />
+        </Stack>
+      </View>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
+  webBackdrop: {
+    flex: 1,
+    backgroundColor: Platform.OS === 'web' ? '#111A15' : undefined,
+  },
+  mobileViewport: {
+    flex: 1,
+    width: '100%',
+    maxWidth: Platform.OS === 'web' ? 430 : undefined,
+    alignSelf: 'center',
+    overflow: 'hidden',
+  },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',

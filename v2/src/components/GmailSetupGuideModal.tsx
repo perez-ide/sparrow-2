@@ -25,6 +25,7 @@ import {
   ArrowRight,
   ShieldCheck,
 } from 'lucide-react-native'
+import { Asset } from 'expo-asset'
 import { fontFamilies } from '../theme/tokens'
 
 interface GmailSetupGuideModalProps {
@@ -57,7 +58,7 @@ interface VideoStep {
 const GMAIL_VIDEO_STEPS: VideoStep[] = [
   {
     stepNumber: 1,
-    image: require('../../assets/gmail-steps/1.jpg'),
+    image: require('../../assets/gmail-steps/1.webp'),
     title: '1. Tap the Settings gear icon',
     subtitle:
       'Open mail.google.com in your browser (on phone, request Desktop site) and click the Settings gear at the top right.',
@@ -69,7 +70,7 @@ const GMAIL_VIDEO_STEPS: VideoStep[] = [
   },
   {
     stepNumber: 2,
-    image: require('../../assets/gmail-steps/2.jpg'),
+    image: require('../../assets/gmail-steps/2.webp'),
     title: '2. Click "See all settings"',
     subtitle:
       'In the Quick settings panel on the right, click "See all settings".',
@@ -81,7 +82,7 @@ const GMAIL_VIDEO_STEPS: VideoStep[] = [
   },
   {
     stepNumber: 3,
-    image: require('../../assets/gmail-steps/3.jpg'),
+    image: require('../../assets/gmail-steps/3.webp'),
     title: '3. Open "Forwarding and POP/IMAP"',
     subtitle:
       'In the top Settings tab bar, select "Forwarding and POP/IMAP".',
@@ -93,7 +94,7 @@ const GMAIL_VIDEO_STEPS: VideoStep[] = [
   },
   {
     stepNumber: 4,
-    image: require('../../assets/gmail-steps/4.jpg'),
+    image: require('../../assets/gmail-steps/4.webp'),
     title: '4. Click "Add a forwarding address"',
     subtitle:
       'Under the Forwarding section, click the "Add a forwarding address" button.',
@@ -105,7 +106,7 @@ const GMAIL_VIDEO_STEPS: VideoStep[] = [
   },
   {
     stepNumber: 5,
-    image: require('../../assets/gmail-steps/5.jpg'),
+    image: require('../../assets/gmail-steps/5.webp'),
     title: '5. Paste your Sparrow address & click Next',
     subtitle:
       'Paste your private Sparrow address into the popup input box and click "Next".',
@@ -119,7 +120,7 @@ const GMAIL_VIDEO_STEPS: VideoStep[] = [
   },
   {
     stepNumber: 6,
-    image: require('../../assets/gmail-steps/6.jpg'),
+    image: require('../../assets/gmail-steps/6.webp'),
     title: '6. Click "Proceed" to confirm',
     subtitle:
       'Click "Proceed". Sparrow\'s backend automatically opens the confirmation email from Google and clicks Confirm for you.',
@@ -132,7 +133,7 @@ const GMAIL_VIDEO_STEPS: VideoStep[] = [
   },
   {
     stepNumber: 7,
-    image: require('../../assets/gmail-steps/7.jpg'),
+    image: require('../../assets/gmail-steps/7.webp'),
     title: '7. Address verified — click "creating a filter!"',
     subtitle:
       'Refresh Gmail Settings and your Sparrow address is active. Click "creating a filter!" so only bank alerts are forwarded.',
@@ -144,7 +145,7 @@ const GMAIL_VIDEO_STEPS: VideoStep[] = [
   },
   {
     stepNumber: 8,
-    image: require('../../assets/gmail-steps/8.jpg'),
+    image: require('../../assets/gmail-steps/8.webp'),
     title: '8. Enter your bank sender & click "Create filter"',
     subtitle:
       'Paste your bank alert email (e.g. GeNS@gtbank.com) into the "From" field and click "Create filter".',
@@ -158,7 +159,7 @@ const GMAIL_VIDEO_STEPS: VideoStep[] = [
   },
   {
     stepNumber: 9,
-    image: require('../../assets/gmail-steps/9.jpg'),
+    image: require('../../assets/gmail-steps/9.webp'),
     title: '9. Tick "Forward it to" & click "Create filter"',
     subtitle:
       'Check "Forward it to", select your Sparrow address, and click the blue "Create filter" button.',
@@ -170,7 +171,7 @@ const GMAIL_VIDEO_STEPS: VideoStep[] = [
   },
   {
     stepNumber: 10,
-    image: require('../../assets/gmail-steps/10.jpg'),
+    image: require('../../assets/gmail-steps/10.webp'),
     title: '10. Click "Save Changes" — all done',
     subtitle:
       'Click "Save Changes" at the bottom of Settings. Every future bank alert now flows into Sparrow automatically.',
@@ -281,6 +282,14 @@ export function GmailSetupGuideModal({
     }, 600)
     return () => clearTimeout(startTimer)
   }, [visible, stepIdx, step.typingText])
+
+  // Eagerly prefetch all 10 walkthrough screenshots when opened
+  useEffect(() => {
+    if (!visible) return
+    Asset.loadAsync(GMAIL_VIDEO_STEPS.map((s) => s.image as number)).catch(
+      () => {}
+    )
+  }, [visible])
 
   // Auto-advance timer while playing (5.4s per step = ~54s + intro/outro = 1 min)
   useEffect(() => {

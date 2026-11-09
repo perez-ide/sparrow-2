@@ -9,6 +9,7 @@ import {
   TextInput,
   StatusBar,
   Linking,
+  Platform,
   useWindowDimensions,
   NativeSyntheticEvent,
   NativeScrollEvent,
@@ -17,6 +18,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router'
 import Svg, { Rect, Path, Circle, Polygon } from 'react-native-svg'
 import { Feather } from '../../components/FeatherIcon'
 import { MASCOT } from '../../constants/mascot'
+import { preloadCoreAssets } from '../../constants/preloadAssets'
 import { colors, fontFamilies } from '../../theme/tokens'
 import { markTourPendingAfterLogin } from '../../components/tour/AppTour'
 import { BankLogo } from '../../components/BankLogo'
@@ -52,8 +54,18 @@ export default function WelcomeOnboardingScreen({
 }) {
   const router = useRouter()
   const params = useLocalSearchParams<{ page?: string; banks?: string }>()
-  const { width: screenWidth } = useWindowDimensions()
+  const { width: rawScreenWidth } = useWindowDimensions()
+  const screenWidth =
+    Platform.OS === 'web' ? Math.min(rawScreenWidth, 430) : rawScreenWidth
   const scrollRef = useRef<ScrollView>(null)
+
+  const getSlideStyle = (idx: number) => ({
+    width: screenWidth,
+    flex: 1,
+    display: (Platform.OS === 'web' && pageIndex !== idx ? 'none' : 'flex') as
+      | 'none'
+      | 'flex',
+  })
 
   const startingPage = useMemo(() => {
     if (typeof initialPageProp === 'number') return initialPageProp
@@ -89,6 +101,10 @@ export default function WelcomeOnboardingScreen({
 
   // Live Listening / Connected state (Page 4)
   const [alertCaught, setAlertCaught] = useState(false)
+
+  useEffect(() => {
+    preloadCoreAssets()
+  }, [])
 
   useEffect(() => {
     if (startingPage > 0 && screenWidth > 0) {
@@ -240,6 +256,7 @@ export default function WelcomeOnboardingScreen({
         horizontal
         pagingEnabled
         bounces={false}
+        scrollEnabled={Platform.OS !== 'web'}
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={16}
         onScroll={handleScroll}
@@ -247,7 +264,7 @@ export default function WelcomeOnboardingScreen({
         style={styles.pager}
       >
         {/* PAGE 0: Before/After Visual Picture — Single Primary CTA */}
-        <View style={{ width: screenWidth, flex: 1 }}>
+        <View style={getSlideStyle(0)}>
           <OnboardingPosterLayout
             embeddedInPager
             palette={ONBOARDING_PALETTES.pink}
@@ -304,7 +321,7 @@ export default function WelcomeOnboardingScreen({
         </View>
 
         {/* PAGE 1: Sign Up — Egg Hatching Mascot + Fluid Speech Bubble */}
-        <View style={{ width: screenWidth, flex: 1 }}>
+        <View style={getSlideStyle(1)}>
           <OnboardingPosterLayout
             embeddedInPager
             palette={ONBOARDING_PALETTES.buttercup}
@@ -413,7 +430,7 @@ export default function WelcomeOnboardingScreen({
         </View>
 
         {/* PAGE 2: Pick Banks — Big Nigerian Bank Logos */}
-        <View style={{ width: screenWidth, flex: 1 }}>
+        <View style={getSlideStyle(2)}>
           <OnboardingPosterLayout
             embeddedInPager
             palette={ONBOARDING_PALETTES.sky}
@@ -471,7 +488,7 @@ export default function WelcomeOnboardingScreen({
         </View>
 
         {/* PAGE 3: Connect Email Alerts — "Show me where to tap" is the MAIN HERO FOCUS */}
-        <View style={{ width: screenWidth, flex: 1 }}>
+        <View style={getSlideStyle(3)}>
           <OnboardingPosterLayout
             embeddedInPager
             palette={ONBOARDING_PALETTES.peach}
@@ -540,12 +557,30 @@ export default function WelcomeOnboardingScreen({
                     : 'Copy address & open Gmail'}
                 </Text>
               </Pressable>
+
+              {/* Secondary Demo Progression Action */}
+              <Pressable
+                style={[
+                  styles.ghostButton,
+                  {
+                    backgroundColor: ONBOARDING_PALETTES.peach.buttonBg,
+                    borderColor: ONBOARDING_PALETTES.peach.buttonEdge,
+                  },
+                ]}
+                onPress={() => goToPage(4)}
+                accessibilityRole="button"
+              >
+                <Text style={styles.ghostButtonText}>
+                  I’ve connected it · Continue
+                </Text>
+                <Feather name="arrow-right" size={16} color="#211510" />
+              </Pressable>
             </View>
           </OnboardingPosterLayout>
         </View>
 
         {/* PAGE 4: Live Listening -> Immediate Celebration (ZERO EMOJIS) */}
-        <View style={{ width: screenWidth, flex: 1 }}>
+        <View style={getSlideStyle(4)}>
           <OnboardingPosterLayout
             embeddedInPager
             palette={

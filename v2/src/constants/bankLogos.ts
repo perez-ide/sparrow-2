@@ -12,21 +12,21 @@ export interface BankMetadata {
 }
 
 export const BANK_LOGOS: Record<string, ImageSourcePropType> = {
-  gtbank: require('../../assets/banks/gtbank.png'),
-  access: require('../../assets/banks/access.png'),
-  zenith: require('../../assets/banks/zenith.png'),
-  firstbank: require('../../assets/banks/firstbank.png'),
-  uba: require('../../assets/banks/uba.png'),
-  kuda: require('../../assets/banks/kuda.png'),
-  opay: require('../../assets/banks/opay.png'),
-  moniepoint: require('../../assets/banks/moniepoint.png'),
-  stanbic: require('../../assets/banks/stanbic.png'),
-  fidelity: require('../../assets/banks/fidelity.png'),
-  fcmb: require('../../assets/banks/fcmb.png'),
-  wema: require('../../assets/banks/wema.png'),
-  alat: require('../../assets/banks/alat.png'),
-  sterling: require('../../assets/banks/sterling.png'),
-  palmpay: require('../../assets/banks/palmpay.png'),
+  gtbank: require('../../assets/banks/gtbank.webp'),
+  access: require('../../assets/banks/access.webp'),
+  zenith: require('../../assets/banks/zenith.webp'),
+  firstbank: require('../../assets/banks/firstbank.webp'),
+  uba: require('../../assets/banks/uba.webp'),
+  kuda: require('../../assets/banks/kuda.webp'),
+  opay: require('../../assets/banks/opay.webp'),
+  moniepoint: require('../../assets/banks/moniepoint.webp'),
+  stanbic: require('../../assets/banks/stanbic.webp'),
+  fidelity: require('../../assets/banks/fidelity.webp'),
+  fcmb: require('../../assets/banks/fcmb.webp'),
+  wema: require('../../assets/banks/wema.webp'),
+  alat: require('../../assets/banks/alat.webp'),
+  sterling: require('../../assets/banks/sterling.webp'),
+  palmpay: require('../../assets/banks/palmpay.webp'),
 }
 
 export const SUPPORTED_NIGERIAN_BANKS: BankMetadata[] = [
