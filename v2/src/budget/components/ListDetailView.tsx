@@ -34,7 +34,7 @@ import {
   X,
 } from 'lucide-react-native'
 import FocusBackdrop from '../../components/FocusBackdrop'
-import { useTheme } from '../../theme/tokens'
+import { categoryColours, colors, fontFamilies } from '../../theme/tokens'
 import MoneyText from '../MoneyText'
 import {
   ACCENT_OPTIONS,
@@ -94,8 +94,6 @@ export function ListDetailView({
   onToggleSubListCollapse,
   onDeleteSubList,
 }: ListDetailViewProps) {
-  const { colors, categoryColors, fontFamilies, radii } = useTheme()
-
   const [search, setSearch] = useState('')
   const [reorderMode, setReorderMode] = useState(false)
   const [completedOpen, setCompletedOpen] = useState(false)
@@ -143,7 +141,7 @@ export function ListDetailView({
   const progressColor =
     totals.isOverBudget || totals.percent >= 100
       ? colors.destructive
-      : totals.percent >= 80
+      : totals.percent >= 85
       ? colors.brandPrimary
       : colors.brandSecondary
 
@@ -170,17 +168,7 @@ export function ListDetailView({
       item.checked && item.subListId ? subListNameMap.get(item.subListId) : null
 
     return (
-      <View
-        key={item.id}
-        style={[
-          styles.itemRow,
-          {
-            backgroundColor: colors.cardBackground,
-            borderBottomColor: colors.separator,
-          },
-        ]}
-      >
-        {/* 24x24 Checkbox inside 44x44 touch target */}
+      <View key={item.id} style={styles.itemRow}>
         <Pressable
           onPress={() => onToggleItem(list.id, item.id)}
           style={styles.checkboxHitTarget}
@@ -193,24 +181,15 @@ export function ListDetailView({
           <View
             style={[
               styles.checkboxSquare,
-              {
-                borderColor: item.checked
-                  ? colors.brandSecondary
-                  : colors.borderStrong,
-                backgroundColor: item.checked
-                  ? colors.brandSecondary
-                  : 'transparent',
-                borderRadius: radii.radius8,
-              },
+              item.checked && styles.checkboxSquareChecked,
             ]}
           >
             {item.checked ? (
-              <Check size={15} color="#FFFFFF" strokeWidth={2.6} />
+              <Check size={12} color="#FFFFFF" strokeWidth={2.6} />
             ) : null}
           </View>
         </Pressable>
 
-        {/* Item Name & Price Summary (tap to edit) */}
         <Pressable
           onPress={() => onEditItem(item)}
           style={styles.itemBodyPressable}
@@ -220,11 +199,7 @@ export function ListDetailView({
           <Text
             style={[
               styles.itemName,
-              {
-                fontFamily: fontFamilies.sans,
-                color: item.checked ? colors.secondaryText : colors.primaryText,
-                textDecorationLine: item.checked ? 'line-through' : 'none',
-              },
+              item.checked && styles.itemNameChecked,
             ]}
             numberOfLines={2}
           >
@@ -233,12 +208,7 @@ export function ListDetailView({
           {item.quantity > 1 || subTag ? (
             <View style={styles.itemMetaRow}>
               {item.quantity > 1 ? (
-                <Text
-                  style={[
-                    styles.itemMetaText,
-                    { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                  ]}
-                >
+                <Text style={styles.itemMetaText}>
                   {item.quantity} {'\u00D7'}{' '}
                   <MoneyText
                     kobo={item.unitPriceKobo}
@@ -248,21 +218,11 @@ export function ListDetailView({
                   />
                 </Text>
               ) : null}
-              {subTag ? (
-                <Text
-                  style={[
-                    styles.itemMetaText,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                  ]}
-                >
-                  {subTag}
-                </Text>
-              ) : null}
+              {subTag ? <Text style={styles.itemMetaText}>{subTag}</Text> : null}
             </View>
           ) : null}
         </Pressable>
 
-        {/* Line Total + Reorder / Delete Controls */}
         <View style={styles.itemRightGroup}>
           <Pressable
             onPress={() => onEditItem(item)}
@@ -271,7 +231,8 @@ export function ListDetailView({
           >
             <MoneyText
               kobo={lineKobo}
-              fontSize={15}
+              fontSize={14}
+              weight="500"
               color={item.checked ? colors.secondaryText : colors.primaryText}
               strikethrough={item.checked}
             />
@@ -288,7 +249,7 @@ export function ListDetailView({
                 accessibilityRole="button"
                 accessibilityLabel={`Move ${item.name} up`}
               >
-                <ArrowUp size={16} color={colors.primaryText} />
+                <ArrowUp size={15} color={colors.primaryText} />
               </Pressable>
               <Pressable
                 onPress={() =>
@@ -302,7 +263,7 @@ export function ListDetailView({
                 accessibilityRole="button"
                 accessibilityLabel={`Move ${item.name} down`}
               >
-                <ArrowDown size={16} color={colors.primaryText} />
+                <ArrowDown size={15} color={colors.primaryText} />
               </Pressable>
             </View>
           ) : (
@@ -312,7 +273,7 @@ export function ListDetailView({
               accessibilityRole="button"
               accessibilityLabel={`Delete ${item.name}`}
             >
-              <Trash2 size={16} color={colors.secondaryText} />
+              <Trash2 size={15} color={colors.secondaryText} />
             </Pressable>
           )}
         </View>
@@ -321,60 +282,40 @@ export function ListDetailView({
   }
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={styles.safeArea}>
+      {/* Subtle ambient decoration matching budgets.tsx */}
+      <View style={styles.ambientBlobAmber} pointerEvents="none" />
+      <View style={styles.ambientBlobGreen} pointerEvents="none" />
+
       {/* Top Bar */}
-      <View
-        style={[
-          styles.topBar,
-          {
-            backgroundColor: colors.background,
-            borderBottomColor: colors.separator,
-          },
-        ]}
-      >
+      <View style={styles.topBar}>
         <Pressable
           onPress={onBack}
           style={styles.topIconBtn}
           accessibilityRole="button"
           accessibilityLabel="Back to all budgets"
         >
-          <ArrowLeft size={22} color={colors.primaryText} />
+          <ArrowLeft size={21} color={colors.primaryText} />
         </Pressable>
 
         <View style={styles.titleCol}>
           <View style={styles.titleWithDot}>
             <View
               style={[
-                styles.accentSquare,
-                { backgroundColor: categoryColors[list.accentColor] },
+                styles.accentDot,
+                { backgroundColor: categoryColours[list.accentColor] },
               ]}
             />
-            <Text
-              style={[
-                styles.topTitle,
-                { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-              ]}
-              numberOfLines={1}
-            >
+            <Text style={styles.topTitle} numberOfLines={1}>
               {list.name}
             </Text>
           </View>
           <View style={styles.subtitleRow}>
-            <Text
-              style={[
-                styles.topSubtitle,
-                { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-              ]}
-              numberOfLines={1}
-            >
+            <Text style={styles.topSubtitle} numberOfLines={1}>
               {getPeriodLabel(list.period)}
               {list.dueDate ? ` · Due ${formatShortDate(list.dueDate)}` : ''}
             </Text>
-            {dueSoon ? (
-              <View
-                style={[styles.dueSoonDot, { backgroundColor: colors.brandPrimary }]}
-              />
-            ) : null}
+            {dueSoon ? <View style={styles.dueSoonDot} /> : null}
           </View>
         </View>
 
@@ -385,7 +326,7 @@ export function ListDetailView({
             accessibilityRole="button"
             accessibilityLabel="Open split calculator"
           >
-            <Users size={20} color={colors.primaryText} />
+            <Users size={19} color={colors.primaryText} />
           </Pressable>
           <Pressable
             onPress={() => setActionsVisible(true)}
@@ -393,12 +334,12 @@ export function ListDetailView({
             accessibilityRole="button"
             accessibilityLabel="List actions"
           >
-            <MoreHorizontal size={22} color={colors.primaryText} />
+            <MoreHorizontal size={21} color={colors.primaryText} />
           </Pressable>
         </View>
       </View>
 
-      {/* Main Content */}
+      {/* Main Scroll */}
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
@@ -406,26 +347,14 @@ export function ListDetailView({
         keyboardShouldPersistTaps="handled"
       >
         {/* Search Within List */}
-        <View
-          style={[
-            styles.searchBox,
-            {
-              backgroundColor: colors.cardBackground,
-              borderColor: colors.separator,
-              borderRadius: radii.radius8,
-            },
-          ]}
-        >
-          <Search size={18} color={colors.secondaryText} />
+        <View style={styles.searchBox}>
+          <Search size={16} color={colors.secondaryText} />
           <TextInput
             value={search}
             onChangeText={setSearch}
             placeholder="Search items in this list..."
             placeholderTextColor={colors.secondaryText}
-            style={[
-              styles.searchInput,
-              { fontFamily: fontFamilies.sans, color: colors.primaryText },
-            ]}
+            style={styles.searchInput}
             accessibilityLabel="Search items in list"
           />
           {search.length > 0 ? (
@@ -440,16 +369,9 @@ export function ListDetailView({
           ) : null}
         </View>
 
-        {/* Action Strip: Reorder & Add Sub-list */}
+        {/* Action Strip */}
         <View style={styles.toolbarStrip}>
-          <Text
-            style={[
-              styles.sectionLabel,
-              { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-            ]}
-          >
-            Planned items
-          </Text>
+          <Text style={styles.sectionLabel}>Planned items</Text>
 
           <View style={styles.toolbarBtns}>
             <Pressable
@@ -457,24 +379,11 @@ export function ListDetailView({
                 setSubListColor(list.accentColor)
                 setSubListModalVisible(true)
               }}
-              style={[
-                styles.toolPill,
-                {
-                  backgroundColor: colors.cardBackground,
-                  borderColor: colors.separator,
-                },
-              ]}
+              style={styles.toolPill}
               accessibilityRole="button"
             >
               <FolderPlus size={14} color={colors.brandSecondaryText} />
-              <Text
-                style={[
-                  styles.toolPillText,
-                  { fontFamily: fontFamilies.sansSemiBold, color: colors.brandSecondaryText },
-                ]}
-              >
-                Sub-list
-              </Text>
+              <Text style={styles.toolPillText}>Sub-list</Text>
             </Pressable>
 
             {hasAnyUnchecked ? (
@@ -482,31 +391,19 @@ export function ListDetailView({
                 onPress={() => setReorderMode((prev) => !prev)}
                 style={[
                   styles.toolPill,
-                  {
-                    backgroundColor: reorderMode
-                      ? colors.brandSecondary
-                      : colors.cardBackground,
-                    borderColor: reorderMode
-                      ? colors.brandSecondary
-                      : colors.separator,
-                  },
+                  reorderMode && styles.toolPillActive,
                 ]}
                 accessibilityRole="button"
                 accessibilityState={{ selected: reorderMode }}
               >
                 <ArrowUpDown
                   size={14}
-                  color={reorderMode ? colors.onBrandSecondary : colors.primaryText}
+                  color={reorderMode ? '#FFFFFF' : colors.primaryText}
                 />
                 <Text
                   style={[
                     styles.toolPillText,
-                    {
-                      fontFamily: fontFamilies.sansSemiBold,
-                      color: reorderMode
-                        ? colors.onBrandSecondary
-                        : colors.primaryText,
-                    },
+                    { color: reorderMode ? '#FFFFFF' : colors.primaryText },
                   ]}
                 >
                   {reorderMode ? 'Done' : 'Reorder'}
@@ -516,56 +413,27 @@ export function ListDetailView({
           </View>
         </View>
 
-        {/* Unchecked Top-Level Items Card */}
+        {/* Empty State */}
         {list.items.length === 0 && list.subLists.length === 0 ? (
-          <View
-            style={[
-              styles.emptyListBox,
-              {
-                backgroundColor: colors.cardBackground,
-                borderColor: colors.separator,
-                borderRadius: radii.radius12,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.emptyTitle,
-                { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-              ]}
-            >
-              No items in this list yet
-            </Text>
-            <Text
-              style={[
-                styles.emptyCaption,
-                { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-              ]}
-            >
+          <View style={styles.emptyListBox}>
+            <Text style={styles.emptyTitle}>No items in this list yet</Text>
+            <Text style={styles.emptyCaption}>
               Tap "+ Add item" below to plan costs, or add a sub-list to group
               items into sections.
             </Text>
           </View>
         ) : null}
 
+        {/* Top-Level Unchecked Items */}
         {uncheckedTopLevel.length > 0 ? (
-          <View
-            style={[
-              styles.groupCard,
-              {
-                backgroundColor: colors.cardBackground,
-                borderColor: colors.separator,
-                borderRadius: radii.radius12,
-              },
-            ]}
-          >
+          <View style={styles.groupCard}>
             {uncheckedTopLevel.map((item, idx) =>
               renderItemRow(item, null, idx, uncheckedTopLevel.length)
             )}
           </View>
         ) : null}
 
-        {/* Sub-Lists (2-level nesting per DESIGN.md §6.2) */}
+        {/* Sub-Lists */}
         {list.subLists.map((sub) => {
           const allSubItems = filteredItems.filter((i) => i.subListId === sub.id)
           const uncheckedSubItems = allSubItems.filter((i) => !i.checked)
@@ -579,17 +447,7 @@ export function ListDetailView({
           }
 
           return (
-            <View
-              key={sub.id}
-              style={[
-                styles.subListCard,
-                {
-                  backgroundColor: colors.cardBackground,
-                  borderColor: colors.separator,
-                  borderRadius: radii.radius12,
-                },
-              ]}
-            >
+            <View key={sub.id} style={styles.subListCard}>
               <View style={styles.subListHeader}>
                 <Pressable
                   onPress={() => onToggleSubListCollapse(list.id, sub.id)}
@@ -598,51 +456,33 @@ export function ListDetailView({
                   accessibilityState={{ expanded: !sub.collapsed }}
                 >
                   {sub.collapsed ? (
-                    <ChevronDown size={20} color={colors.secondaryText} />
+                    <ChevronDown size={18} color={colors.secondaryText} />
                   ) : (
-                    <ChevronUp size={20} color={colors.secondaryText} />
+                    <ChevronUp size={18} color={colors.secondaryText} />
                   )}
                   <View
                     style={[
                       styles.subDot,
-                      { backgroundColor: categoryColors[sub.accentColor] },
+                      { backgroundColor: categoryColours[sub.accentColor] },
                     ]}
                   />
-                  <Text
-                    style={[
-                      styles.subListTitle,
-                      { fontFamily: fontFamilies.sansSemiBold, color: colors.primaryText },
-                    ]}
-                    numberOfLines={1}
-                  >
+                  <Text style={styles.subListTitle} numberOfLines={1}>
                     {sub.name}
                   </Text>
-                  <View
-                    style={[
-                      styles.countChip,
-                      { backgroundColor: 'rgba(75, 94, 107, 0.12)' },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.countChipText,
-                        { fontFamily: fontFamilies.sansSemiBold, color: colors.primaryText },
-                      ]}
-                    >
-                      {subCount}
-                    </Text>
+                  <View style={styles.countChip}>
+                    <Text style={styles.countChipText}>{subCount}</Text>
                   </View>
                 </Pressable>
 
                 <View style={styles.subRightActions}>
-                  <MoneyText kobo={subTotalKobo} fontSize={14} />
+                  <MoneyText kobo={subTotalKobo} fontSize={13.5} />
                   <Pressable
                     onPress={() => onAddItem(sub.id)}
                     style={styles.subMiniBtn}
                     accessibilityRole="button"
                     accessibilityLabel={`Add item to ${sub.name}`}
                   >
-                    <Plus size={16} color={colors.brandSecondaryText} />
+                    <Plus size={15} color={colors.brandSecondaryText} />
                   </Pressable>
                   <Pressable
                     onPress={() => onDeleteSubList(list.id, sub.id)}
@@ -650,7 +490,7 @@ export function ListDetailView({
                     accessibilityRole="button"
                     accessibilityLabel={`Remove ${sub.name} sub-list`}
                   >
-                    <Trash2 size={15} color={colors.secondaryText} />
+                    <Trash2 size={14} color={colors.secondaryText} />
                   </Pressable>
                 </View>
               </View>
@@ -663,12 +503,7 @@ export function ListDetailView({
                       style={styles.emptySubPrompt}
                       accessibilityRole="button"
                     >
-                      <Text
-                        style={[
-                          styles.emptySubText,
-                          { fontFamily: fontFamilies.sansMedium, color: colors.brandSecondaryText },
-                        ]}
-                      >
+                      <Text style={styles.emptySubText}>
                         + Add item to {sub.name}
                       </Text>
                     </Pressable>
@@ -685,28 +520,14 @@ export function ListDetailView({
 
         {/* Collapsible Completed Section */}
         {checkedItems.length > 0 ? (
-          <View
-            style={[
-              styles.completedCard,
-              {
-                backgroundColor: colors.cardBackground,
-                borderColor: colors.separator,
-                borderRadius: radii.radius12,
-              },
-            ]}
-          >
+          <View style={styles.completedCard}>
             <Pressable
               onPress={() => setCompletedOpen((prev) => !prev)}
               style={styles.completedHeader}
               accessibilityRole="button"
               accessibilityState={{ expanded: completedOpen }}
             >
-              <Text
-                style={[
-                  styles.completedTitle,
-                  { fontFamily: fontFamilies.sansSemiBold, color: colors.secondaryText },
-                ]}
-              >
+              <Text style={styles.completedTitle}>
                 Completed ({checkedItems.length})
               </Text>
               <View style={styles.completedHeaderRight}>
@@ -715,13 +536,13 @@ export function ListDetailView({
                     (acc, item) => acc + getItemTotalKobo(item),
                     0
                   )}
-                  fontSize={14}
+                  fontSize={13.5}
                   color={colors.secondaryText}
                 />
                 {completedOpen ? (
-                  <ChevronUp size={18} color={colors.secondaryText} />
+                  <ChevronUp size={17} color={colors.secondaryText} />
                 ) : (
-                  <ChevronDown size={18} color={colors.secondaryText} />
+                  <ChevronDown size={17} color={colors.secondaryText} />
                 )}
               </View>
             </Pressable>
@@ -737,69 +558,30 @@ export function ListDetailView({
         ) : null}
       </ScrollView>
 
-      {/* Sticky Footer: Spent / Budget / Remaining + Primary Add CTA */}
-      <View
-        style={[
-          styles.stickyFooter,
-          {
-            backgroundColor: colors.cardBackground,
-            borderTopColor: colors.separator,
-          },
-        ]}
-      >
+      {/* Sticky Bottom Footer */}
+      <View style={styles.stickyFooter}>
         <View style={styles.footerStatsRow}>
           <View style={styles.footerStatCol}>
-            <Text
-              style={[
-                styles.footerStatLabel,
-                { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-              ]}
-            >
-              Spent
-            </Text>
+            <Text style={styles.footerStatLabel}>SPENT</Text>
             <MoneyText kobo={totals.spentKobo} fontSize={16} />
           </View>
 
           <View style={styles.footerStatCol}>
-            <Text
-              style={[
-                styles.footerStatLabel,
-                { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-              ]}
-            >
-              Budget
-            </Text>
+            <Text style={styles.footerStatLabel}>BUDGET</Text>
             {totals.effectiveCeilingKobo > 0 ? (
               <MoneyText kobo={totals.effectiveCeilingKobo} fontSize={16} />
             ) : (
-              <Text
-                style={[
-                  styles.openCeilingText,
-                  { fontFamily: fontFamilies.sansSemiBold, color: colors.secondaryText },
-                ]}
-              >
-                Open
-              </Text>
+              <Text style={styles.openCeilingText}>Open</Text>
             )}
           </View>
 
           <View style={[styles.footerStatCol, { alignItems: 'flex-end' }]}>
-            <Text
-              style={[
-                styles.footerStatLabel,
-                { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-              ]}
-            >
-              {totals.effectiveCeilingKobo > 0 ? 'Remaining' : 'Planned total'}
+            <Text style={styles.footerStatLabel}>
+              {totals.effectiveCeilingKobo > 0 ? 'REMAINING' : 'PLANNED'}
             </Text>
             {totals.effectiveCeilingKobo > 0 ? (
               totals.isOverBudget ? (
-                <Text
-                  style={[
-                    styles.remainingOverText,
-                    { fontFamily: fontFamilies.sansSemiBold, color: colors.destructive },
-                  ]}
-                >
+                <Text style={styles.remainingOverText}>
                   Over by{' '}
                   <MoneyText
                     kobo={Math.abs(totals.remainingKobo)}
@@ -823,12 +605,7 @@ export function ListDetailView({
 
         {totals.effectiveCeilingKobo > 0 ? (
           <View style={styles.progressRow}>
-            <View
-              style={[
-                styles.progressTrack,
-                { backgroundColor: colors.separator },
-              ]}
-            >
+            <View style={styles.progressTrack}>
               <View
                 style={[
                   styles.progressFill,
@@ -839,29 +616,21 @@ export function ListDetailView({
                 ]}
               />
             </View>
-            <Text
-              style={[
-                styles.percentLabel,
-                {
-                  fontFamily: fontFamilies.sansSemiBold,
-                  color: totals.isOverBudget
-                    ? colors.destructive
-                    : colors.primaryText,
-                },
-              ]}
-            >
-              {totals.percent}%
-            </Text>
+            <View style={styles.percentPill}>
+              <Text
+                style={[
+                  styles.percentLabel,
+                  totals.isOverBudget && { color: colors.destructive },
+                ]}
+              >
+                {totals.percent}%
+              </Text>
+            </View>
           </View>
         ) : null}
 
         {list.rolloverAmountKobo > 0 ? (
-          <Text
-            style={[
-              styles.rolloverNote,
-              { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-            ]}
-          >
+          <Text style={styles.rolloverNote}>
             Includes{' '}
             <MoneyText
               kobo={list.rolloverAmountKobo}
@@ -877,27 +646,17 @@ export function ListDetailView({
           onPress={() => onAddItem(null)}
           style={({ pressed }) => [
             styles.primaryAddBtn,
-            {
-              backgroundColor: pressed ? '#DB9015' : colors.brandPrimary,
-              borderRadius: radii.radius12,
-            },
+            pressed && { backgroundColor: '#17472C' },
           ]}
           accessibilityRole="button"
           accessibilityLabel="Add item to list"
         >
-          <Plus size={18} color={colors.onBrandPrimary} strokeWidth={2.5} />
-          <Text
-            style={[
-              styles.primaryAddText,
-              { fontFamily: fontFamilies.sansSemiBold, color: colors.onBrandPrimary },
-            ]}
-          >
-            Add item
-          </Text>
+          <Plus size={17} color="#FFFFFF" strokeWidth={2.4} />
+          <Text style={styles.primaryAddText}>Add item</Text>
         </Pressable>
       </View>
 
-      {/* Bottom Action Sheet (More Options) */}
+      {/* Bottom Action Sheet */}
       <Modal
         visible={actionsVisible}
         transparent
@@ -911,27 +670,11 @@ export function ListDetailView({
             accessibilityLabel="Close actions menu"
           />
           <Pressable
-            style={[
-              styles.actionSheet,
-              {
-                backgroundColor: colors.cardBackground,
-                borderColor: colors.separator,
-                borderTopLeftRadius: radii.radius16,
-                borderTopRightRadius: radii.radius16,
-              },
-            ]}
+            style={styles.actionSheet}
             onPress={(e) => e.stopPropagation()}
           >
-            <View
-              style={[styles.dragHandle, { backgroundColor: colors.separator }]}
-            />
-            <Text
-              style={[
-                styles.sheetTitle,
-                { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-              ]}
-              numberOfLines={1}
-            >
+            <View style={styles.dragHandle} />
+            <Text style={styles.sheetTitle} numberOfLines={1}>
               {list.name}
             </Text>
 
@@ -940,18 +683,11 @@ export function ListDetailView({
                 setActionsVisible(false)
                 onEditList(list)
               }}
-              style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+              style={styles.sheetRow}
               accessibilityRole="button"
             >
               <Pencil size={18} color={colors.primaryText} />
-              <Text
-                style={[
-                  styles.sheetRowText,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                ]}
-              >
-                Edit list details
-              </Text>
+              <Text style={styles.sheetRowText}>Edit list details</Text>
             </Pressable>
 
             <Pressable
@@ -960,18 +696,11 @@ export function ListDetailView({
                 setSubListColor(list.accentColor)
                 setSubListModalVisible(true)
               }}
-              style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+              style={styles.sheetRow}
               accessibilityRole="button"
             >
               <FolderPlus size={18} color={colors.primaryText} />
-              <Text
-                style={[
-                  styles.sheetRowText,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                ]}
-              >
-                Add sub-list section
-              </Text>
+              <Text style={styles.sheetRowText}>Add sub-list section</Text>
             </Pressable>
 
             <Pressable
@@ -979,18 +708,11 @@ export function ListDetailView({
                 setActionsVisible(false)
                 onDuplicateList(list.id)
               }}
-              style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+              style={styles.sheetRow}
               accessibilityRole="button"
             >
               <Copy size={18} color={colors.primaryText} />
-              <Text
-                style={[
-                  styles.sheetRowText,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                ]}
-              >
-                Duplicate list
-              </Text>
+              <Text style={styles.sheetRowText}>Duplicate list</Text>
             </Pressable>
 
             <Pressable
@@ -998,17 +720,14 @@ export function ListDetailView({
                 setActionsVisible(false)
                 onStartNewPeriod(list.id)
               }}
-              style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+              style={styles.sheetRow}
               accessibilityRole="button"
             >
               <RotateCcw size={18} color={colors.brandSecondaryText} />
               <Text
                 style={[
                   styles.sheetRowText,
-                  {
-                    fontFamily: fontFamilies.sansMedium,
-                    color: colors.brandSecondaryText,
-                  },
+                  { color: colors.brandSecondaryText },
                 ]}
               >
                 Start new cycle (archive & rollover)
@@ -1020,18 +739,11 @@ export function ListDetailView({
                 setActionsVisible(false)
                 onOpenExport(list.id)
               }}
-              style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+              style={styles.sheetRow}
               accessibilityRole="button"
             >
               <FileDown size={18} color={colors.primaryText} />
-              <Text
-                style={[
-                  styles.sheetRowText,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                ]}
-              >
-                Export this list (CSV)
-              </Text>
+              <Text style={styles.sheetRowText}>Export this list (CSV)</Text>
             </Pressable>
 
             <Pressable
@@ -1039,16 +751,11 @@ export function ListDetailView({
                 setActionsVisible(false)
                 onPinToggle(list.id)
               }}
-              style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+              style={styles.sheetRow}
               accessibilityRole="button"
             >
               <Pin size={18} color={colors.primaryText} />
-              <Text
-                style={[
-                  styles.sheetRowText,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                ]}
-              >
+              <Text style={styles.sheetRowText}>
                 {list.isPinned ? 'Unpin from top' : 'Pin to top'}
               </Text>
             </Pressable>
@@ -1058,18 +765,11 @@ export function ListDetailView({
                 setActionsVisible(false)
                 onArchiveList(list.id)
               }}
-              style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+              style={styles.sheetRow}
               accessibilityRole="button"
             >
               <Archive size={18} color={colors.primaryText} />
-              <Text
-                style={[
-                  styles.sheetRowText,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                ]}
-              >
-                Archive list
-              </Text>
+              <Text style={styles.sheetRowText}>Archive list</Text>
             </Pressable>
 
             <Pressable
@@ -1084,7 +784,10 @@ export function ListDetailView({
               <Text
                 style={[
                   styles.sheetRowText,
-                  { fontFamily: fontFamilies.sansSemiBold, color: colors.destructive },
+                  {
+                    fontFamily: fontFamilies.sansSemiBold,
+                    color: colors.destructive,
+                  },
                 ]}
               >
                 Delete list
@@ -1111,44 +814,23 @@ export function ListDetailView({
             accessibilityLabel="Close sub-list modal"
           />
           <Pressable
-            style={[
-              styles.subModalCard,
-              {
-                backgroundColor: colors.cardBackground,
-                borderColor: colors.separator,
-                borderRadius: radii.radius16,
-              },
-            ]}
+            style={styles.subModalCard}
             onPress={(e) => e.stopPropagation()}
           >
             <View style={styles.subModalHeader}>
-              <Text
-                style={[
-                  styles.sheetTitle,
-                  { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-                ]}
-              >
-                Add sub-list
-              </Text>
+              <Text style={styles.sheetTitle}>Add sub-list</Text>
               <Pressable
                 onPress={() => setSubListModalVisible(false)}
-                style={[styles.closeCircle, { backgroundColor: colors.background }]}
+                style={styles.closeCircle}
                 accessibilityRole="button"
                 accessibilityLabel="Close"
               >
-                <X size={18} color={colors.primaryText} />
+                <X size={16} color={colors.primaryText} />
               </Pressable>
             </View>
 
             <View style={styles.subField}>
-              <Text
-                style={[
-                  styles.subFieldLabel,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                ]}
-              >
-                Sub-list name
-              </Text>
+              <Text style={styles.subFieldLabel}>SUB-LIST NAME</Text>
               <TextInput
                 value={subListName}
                 onChangeText={(t) => {
@@ -1157,40 +839,16 @@ export function ListDetailView({
                 }}
                 placeholder="e.g. Fresh Produce, Toiletries"
                 placeholderTextColor={colors.secondaryText}
-                style={[
-                  styles.subInput,
-                  {
-                    fontFamily: fontFamilies.sans,
-                    color: colors.primaryText,
-                    backgroundColor: colors.background,
-                    borderColor: subListError
-                      ? colors.destructive
-                      : colors.borderStrong,
-                  },
-                ]}
+                style={[styles.subInput, subListError && styles.inputError]}
                 accessibilityLabel="Sub-list name"
               />
               {subListError ? (
-                <Text
-                  style={[
-                    styles.errorText,
-                    { fontFamily: fontFamilies.sans, color: colors.destructive },
-                  ]}
-                >
-                  {subListError}
-                </Text>
+                <Text style={styles.errorText}>{subListError}</Text>
               ) : null}
             </View>
 
             <View style={styles.subField}>
-              <Text
-                style={[
-                  styles.subFieldLabel,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                ]}
-              >
-                Section colour
-              </Text>
+              <Text style={styles.subFieldLabel}>SECTION COLOUR</Text>
               <View style={styles.swatchRow}>
                 {ACCENT_OPTIONS.map((opt) => {
                   const selected = subListColor === opt.token
@@ -1201,9 +859,9 @@ export function ListDetailView({
                       style={[
                         styles.swatchBtn,
                         {
-                          backgroundColor: categoryColors[opt.token],
+                          backgroundColor: categoryColours[opt.token],
                           borderWidth: selected ? 3 : 0,
-                          borderColor: colors.primaryText,
+                          borderColor: '#142019',
                         },
                       ]}
                       accessibilityRole="button"
@@ -1222,21 +880,11 @@ export function ListDetailView({
               onPress={handleCreateSubList}
               style={({ pressed }) => [
                 styles.primaryAddBtn,
-                {
-                  backgroundColor: pressed ? '#DB9015' : colors.brandPrimary,
-                  borderRadius: radii.radius12,
-                },
+                pressed && { backgroundColor: '#17472C' },
               ]}
               accessibilityRole="button"
             >
-              <Text
-                style={[
-                  styles.primaryAddText,
-                  { fontFamily: fontFamilies.sansSemiBold, color: colors.onBrandPrimary },
-                ]}
-              >
-                Create sub-list
-              </Text>
+              <Text style={styles.primaryAddText}>Create sub-list</Text>
             </Pressable>
           </Pressable>
         </KeyboardAvoidingView>
@@ -1248,13 +896,35 @@ export function ListDetailView({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    backgroundColor: '#FBF8F1',
+    position: 'relative',
+  },
+  ambientBlobAmber: {
+    position: 'absolute',
+    top: -50,
+    right: -50,
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: 'rgba(245, 166, 35, 0.08)',
+  },
+  ambientBlobGreen: {
+    position: 'absolute',
+    top: 240,
+    left: -60,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: 'rgba(31, 93, 58, 0.05)',
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: '#FBF8F1',
+    borderBottomWidth: 1,
+    borderBottomColor: '#EAE6DC',
     paddingHorizontal: 8,
     paddingVertical: 10,
-    borderBottomWidth: 1,
     gap: 4,
   },
   topIconBtn: {
@@ -1272,14 +942,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  accentSquare: {
+  accentDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
   },
   topTitle: {
+    fontFamily: fontFamilies.serifSemiBold,
     fontSize: 19,
     lineHeight: 24,
+    color: colors.primaryText,
     flex: 1,
   },
   subtitleRow: {
@@ -1288,13 +960,16 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   topSubtitle: {
-    fontSize: 12.5,
+    fontFamily: fontFamilies.sans,
+    fontSize: 12,
     lineHeight: 16,
+    color: colors.secondaryText,
   },
   dueSoonDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
+    backgroundColor: colors.brandPrimary,
   },
   topActions: {
     flexDirection: 'row',
@@ -1306,24 +981,29 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: 16,
     paddingBottom: 28,
-    gap: 14,
+    gap: 12,
   },
   searchBox: {
-    minHeight: 46,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderRadius: 14,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     paddingHorizontal: 12,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    fontFamily: fontFamilies.sans,
+    fontSize: 13.5,
+    color: colors.primaryText,
     paddingVertical: 8,
   },
   clearSearchBtn: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1332,10 +1012,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
+    marginTop: 2,
   },
   sectionLabel: {
+    fontFamily: fontFamilies.serifSemiBold,
     fontSize: 18,
     lineHeight: 24,
+    color: colors.primaryText,
   },
   toolbarBtns: {
     flexDirection: 'row',
@@ -1344,54 +1027,79 @@ const styles = StyleSheet.create({
   },
   toolPill: {
     minHeight: 36,
-    paddingHorizontal: 11,
+    paddingHorizontal: 12,
     borderRadius: 999,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
+    backgroundColor: '#FFFFFF',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
+  toolPillActive: {
+    backgroundColor: colors.brandSecondary,
+    borderColor: colors.brandSecondary,
+  },
   toolPillText: {
+    fontFamily: fontFamilies.sansSemiBold,
     fontSize: 12.5,
+    color: colors.brandSecondaryText,
   },
   emptyListBox: {
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     padding: 20,
     gap: 6,
   },
   emptyTitle: {
+    fontFamily: fontFamilies.serifSemiBold,
     fontSize: 17,
     lineHeight: 22,
+    color: colors.primaryText,
   },
   emptyCaption: {
-    fontSize: 14,
+    fontFamily: fontFamilies.sans,
+    fontSize: 13.5,
     lineHeight: 20,
+    color: colors.secondaryText,
   },
   groupCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     overflow: 'hidden',
   },
   itemRow: {
-    minHeight: 56,
+    minHeight: 54,
     paddingHorizontal: 10,
-    paddingVertical: 8,
+    paddingVertical: 7,
     borderBottomWidth: 1,
+    borderBottomColor: '#F0ECE1',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
   checkboxHitTarget: {
-    width: 40,
+    width: 38,
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxSquare: {
-    width: 24,
-    height: 24,
-    borderWidth: 2,
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: '#C6BEAF',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  checkboxSquareChecked: {
+    backgroundColor: colors.brandSecondary,
+    borderColor: colors.brandSecondary,
   },
   itemBodyPressable: {
     flex: 1,
@@ -1400,8 +1108,14 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   itemName: {
-    fontSize: 15,
+    fontFamily: fontFamilies.sans,
+    fontSize: 14,
     lineHeight: 20,
+    color: colors.primaryText,
+  },
+  itemNameChecked: {
+    textDecorationLine: 'line-through',
+    color: colors.secondaryText,
   },
   itemMetaRow: {
     flexDirection: 'row',
@@ -1409,8 +1123,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   itemMetaText: {
+    fontFamily: fontFamilies.sans,
     fontSize: 12,
     lineHeight: 16,
+    color: colors.secondaryText,
   },
   itemRightGroup: {
     flexDirection: 'row',
@@ -1432,11 +1148,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   subListCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     overflow: 'hidden',
   },
   subListHeader: {
-    minHeight: 50,
+    minHeight: 48,
     paddingLeft: 12,
     paddingRight: 8,
     paddingVertical: 8,
@@ -1450,24 +1169,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    minHeight: 40,
+    minHeight: 38,
   },
   subDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 9,
+    height: 9,
+    borderRadius: 4.5,
   },
   subListTitle: {
-    fontSize: 15,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 14.5,
+    color: colors.primaryText,
     flexShrink: 1,
   },
   countChip: {
-    paddingHorizontal: 8,
+    backgroundColor: '#F5F0E4',
+    paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 999,
+    borderRadius: 6,
   },
   countChipText: {
-    fontSize: 12,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 11,
+    color: colors.primaryText,
   },
   subRightActions: {
     flexDirection: 'row',
@@ -1482,6 +1206,8 @@ const styles = StyleSheet.create({
   },
   subBody: {
     paddingLeft: 14,
+    borderTopWidth: 1,
+    borderTopColor: '#F0ECE1',
   },
   emptySubPrompt: {
     minHeight: 44,
@@ -1489,10 +1215,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   emptySubText: {
-    fontSize: 13.5,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 12.5,
+    color: colors.brandSecondaryText,
   },
   completedCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     overflow: 'hidden',
   },
   completedHeader: {
@@ -1503,7 +1234,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   completedTitle: {
-    fontSize: 14,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 13.5,
+    color: colors.secondaryText,
   },
   completedHeaderRight: {
     flexDirection: 'row',
@@ -1511,7 +1244,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   stickyFooter: {
+    backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
+    borderTopColor: '#EAE6DC',
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 16,
@@ -1526,49 +1261,68 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   footerStatLabel: {
-    fontSize: 12,
-    lineHeight: 16,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 10.5,
+    letterSpacing: 0.6,
+    color: colors.secondaryText,
   },
   openCeilingText: {
+    fontFamily: fontFamilies.sansSemiBold,
     fontSize: 15,
     lineHeight: 20,
+    color: colors.secondaryText,
   },
   remainingOverText: {
-    fontSize: 15,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 14.5,
+    color: colors.destructive,
   },
   progressRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   progressTrack: {
     flex: 1,
-    height: 8,
+    height: 7,
     borderRadius: 999,
+    backgroundColor: '#EBE5D8',
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
     borderRadius: 999,
   },
+  percentPill: {
+    backgroundColor: '#F5F0E4',
+    paddingHorizontal: 7,
+    paddingVertical: 2.5,
+    borderRadius: 6,
+  },
   percentLabel: {
-    fontSize: 13,
-    minWidth: 36,
-    textAlign: 'right',
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 11,
+    color: colors.primaryText,
   },
   rolloverNote: {
+    fontFamily: fontFamilies.sans,
     fontSize: 12,
     lineHeight: 16,
+    color: colors.secondaryText,
   },
   primaryAddBtn: {
+    backgroundColor: colors.brandSecondary,
+    borderRadius: 12,
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 7,
   },
   primaryAddText: {
-    fontSize: 15,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 14.5,
+    color: '#FFFFFF',
   },
   actionBackdrop: {
     flex: 1,
@@ -1578,7 +1332,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 430,
     alignSelf: 'center',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
+    borderColor: '#EAE6DC',
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: 24,
@@ -1587,12 +1345,15 @@ const styles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 2,
+    backgroundColor: '#E6E4DA',
     alignSelf: 'center',
     marginBottom: 12,
   },
   sheetTitle: {
+    fontFamily: fontFamilies.serifSemiBold,
     fontSize: 19,
     lineHeight: 24,
+    color: colors.primaryText,
     marginBottom: 8,
   },
   sheetRow: {
@@ -1601,22 +1362,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     borderBottomWidth: 1,
+    borderBottomColor: '#F0ECE1',
   },
   sheetRowText: {
-    fontSize: 15,
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 14.5,
+    color: colors.primaryText,
   },
   centerBackdrop: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    padding: 20,
   },
   subModalCard: {
     width: '100%',
-    maxWidth: 398,
+    maxWidth: 380,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     padding: 20,
-    gap: 14,
+    gap: 12,
   },
   subModalHeader: {
     flexDirection: 'row',
@@ -1624,9 +1391,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   closeCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F5F1E8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1634,27 +1402,40 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   subFieldLabel: {
-    fontSize: 13,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 10.5,
+    letterSpacing: 0.7,
+    color: colors.secondaryText,
   },
   subInput: {
-    minHeight: 48,
-    borderRadius: 8,
+    minHeight: 46,
+    backgroundColor: '#FAF7EF',
+    borderRadius: 12,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    fontSize: 15,
+    borderColor: '#EAE6DC',
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    fontFamily: fontFamilies.sans,
+    fontSize: 14,
+    color: colors.primaryText,
+  },
+  inputError: {
+    borderColor: colors.destructive,
   },
   errorText: {
+    fontFamily: fontFamilies.sans,
     fontSize: 12,
+    color: colors.destructive,
   },
   swatchRow: {
     flexDirection: 'row',
     gap: 12,
-    paddingTop: 4,
+    paddingTop: 2,
   },
   swatchBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
   },

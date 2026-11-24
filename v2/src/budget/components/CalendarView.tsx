@@ -1,7 +1,11 @@
 import React, { useMemo, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react-native'
-import { useTheme } from '../../theme/tokens'
+import {
+  Calendar as CalendarIcon,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react-native'
+import { categoryColours, colors, fontFamilies } from '../../theme/tokens'
 import MoneyText from '../MoneyText'
 import {
   BudgetList,
@@ -21,7 +25,6 @@ interface CalendarViewProps {
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
-  const { colors, categoryColors, fontFamilies, radii } = useTheme()
   const todayYmd = getTodayYmd()
   const now = new Date()
 
@@ -31,7 +34,6 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
 
   const activeLists = useMemo(() => lists.filter((l) => !l.isArchived), [lists])
 
-  // Map YYYY-MM-DD -> lists due on that day + lists with checked items on that day
   const dayMap = useMemo(() => {
     const map = new Map<
       string,
@@ -143,17 +145,7 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
   return (
     <View style={styles.container}>
       {/* Month Calendar Card */}
-      <View
-        style={[
-          styles.calendarCard,
-          {
-            backgroundColor: colors.cardBackground,
-            borderColor: colors.separator,
-            borderRadius: radii.radius12,
-          },
-        ]}
-      >
-        {/* Header */}
+      <View style={styles.calendarCard}>
         <View style={styles.monthHeader}>
           <Pressable
             onPress={() => stepMonth(-1)}
@@ -161,7 +153,7 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
             accessibilityRole="button"
             accessibilityLabel="Previous month"
           >
-            <ChevronLeft size={20} color={colors.primaryText} />
+            <ChevronLeft size={19} color={colors.primaryText} />
           </Pressable>
 
           <Pressable
@@ -170,14 +162,7 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
             accessibilityRole="button"
             accessibilityLabel={`${monthTitle}. Tap to jump to today.`}
           >
-            <Text
-              style={[
-                styles.monthTitle,
-                { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-              ]}
-            >
-              {monthTitle}
-            </Text>
+            <Text style={styles.monthTitle}>{monthTitle}</Text>
           </Pressable>
 
           <Pressable
@@ -186,27 +171,18 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
             accessibilityRole="button"
             accessibilityLabel="Next month"
           >
-            <ChevronRight size={20} color={colors.primaryText} />
+            <ChevronRight size={19} color={colors.primaryText} />
           </Pressable>
         </View>
 
-        {/* Weekday Row */}
         <View style={styles.weekRow}>
           {WEEKDAYS.map((wd) => (
             <View key={wd} style={styles.weekCell}>
-              <Text
-                style={[
-                  styles.weekText,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                ]}
-              >
-                {wd}
-              </Text>
+              <Text style={styles.weekText}>{wd}</Text>
             </View>
           ))}
         </View>
 
-        {/* Day Grid */}
         <View style={styles.gridWrap}>
           {cells.map((cell, index) => {
             if (!cell.day || !cell.ymd) {
@@ -243,28 +219,24 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
                     styles.dayCircle,
                     {
                       backgroundColor: isSelected
-                        ? colors.brandPrimaryTint
+                        ? colors.brandSecondaryTint
                         : 'transparent',
-                      borderWidth: hasDue && !isSelected ? 1 : isToday && !isSelected ? 1 : 0,
-                      borderColor: hasDue
-                        ? colors.borderStrong
-                        : colors.brandSecondaryText,
+                      borderWidth:
+                        hasDue && !isSelected ? 1 : isToday && !isSelected ? 1 : 0,
+                      borderColor: isToday
+                        ? colors.brandSecondaryText
+                        : hasDue
+                        ? '#C6BEAF'
+                        : 'transparent',
                     },
                   ]}
                 >
                   <Text
                     style={[
                       styles.dayNumber,
-                      {
-                        fontFamily:
-                          isSelected || isToday
-                            ? fontFamilies.sansSemiBold
-                            : fontFamilies.sans,
-                        color: isSelected
-                          ? colors.brandPrimaryText
-                          : isToday
-                          ? colors.brandSecondaryText
-                          : colors.primaryText,
+                      (isSelected || isToday) && {
+                        fontFamily: fontFamilies.sansSemiBold,
+                        color: colors.brandSecondaryText,
                       },
                     ]}
                   >
@@ -278,19 +250,12 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
                       key={l.id}
                       style={[
                         styles.dot,
-                        { backgroundColor: categoryColors[l.accentColor] },
+                        { backgroundColor: categoryColours[l.accentColor] },
                       ]}
                     />
                   ))}
                   {extraCount > 0 ? (
-                    <Text
-                      style={[
-                        styles.extraDots,
-                        { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                      ]}
-                    >
-                      +{extraCount}
-                    </Text>
+                    <Text style={styles.extraDots}>+{extraCount}</Text>
                   ) : null}
                 </View>
               </Pressable>
@@ -301,33 +266,12 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
 
       {/* Selected Date Events */}
       <View style={styles.sectionBlock}>
-        <Text
-          style={[
-            styles.sectionHeading,
-            { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-          ]}
-        >
-          {selectedLabel}
-        </Text>
+        <Text style={styles.sectionHeading}>{selectedLabel}</Text>
 
         {selectedCombined.length === 0 ? (
-          <View
-            style={[
-              styles.emptyDayCard,
-              {
-                backgroundColor: colors.cardBackground,
-                borderColor: colors.separator,
-                borderRadius: radii.radius12,
-              },
-            ]}
-          >
-            <CalendarIcon size={18} color={colors.secondaryText} />
-            <Text
-              style={[
-                styles.emptyDayText,
-                { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-              ]}
-            >
+          <View style={styles.emptyDayCard}>
+            <CalendarIcon size={17} color={colors.secondaryText} />
+            <Text style={styles.emptyDayText}>
               No budgets due or checked items on this date.
             </Text>
           </View>
@@ -338,44 +282,26 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
               <Pressable
                 key={list.id}
                 onPress={() => onOpenList(list.id)}
-                style={[
-                  styles.eventCard,
-                  {
-                    backgroundColor: colors.cardBackground,
-                    borderColor: colors.separator,
-                    borderRadius: radii.radius12,
-                  },
-                ]}
+                style={styles.eventCard}
                 accessibilityRole="button"
               >
                 <View
                   style={[
-                    styles.accentBar,
-                    { backgroundColor: categoryColors[list.accentColor] },
+                    styles.listDotIndicator,
+                    { backgroundColor: categoryColours[list.accentColor] },
                   ]}
                 />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text
-                    style={[
-                      styles.eventTitle,
-                      { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-                    ]}
-                    numberOfLines={1}
-                  >
+                  <Text style={styles.eventTitle} numberOfLines={1}>
                     {list.name}
                   </Text>
-                  <Text
-                    style={[
-                      styles.eventCaption,
-                      { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                    ]}
-                  >
+                  <Text style={styles.eventCaption}>
                     {reason === 'due' ? 'Due date' : 'Items checked'} ·{' '}
                     {getPeriodLabel(list.period)}
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
-                  <MoneyText kobo={totals.spentKobo} fontSize={15} />
+                  <MoneyText kobo={totals.spentKobo} fontSize={14.5} />
                   {totals.effectiveCeilingKobo > 0 ? (
                     <MoneyText
                       kobo={totals.effectiveCeilingKobo}
@@ -394,59 +320,34 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
       {/* Upcoming Due Dates */}
       {upcomingDue.length > 0 ? (
         <View style={styles.sectionBlock}>
-          <Text
-            style={[
-              styles.sectionHeading,
-              { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-            ]}
-          >
-            Upcoming due dates
-          </Text>
+          <Text style={styles.sectionHeading}>Upcoming due dates</Text>
           {upcomingDue.map((list) => {
             const totals = getListTotals(list)
             return (
               <Pressable
                 key={list.id}
                 onPress={() => onOpenList(list.id)}
-                style={[
-                  styles.eventCard,
-                  {
-                    backgroundColor: colors.cardBackground,
-                    borderColor: colors.separator,
-                    borderRadius: radii.radius12,
-                  },
-                ]}
+                style={styles.eventCard}
                 accessibilityRole="button"
               >
                 <View
                   style={[
-                    styles.accentBar,
-                    { backgroundColor: categoryColors[list.accentColor] },
+                    styles.listDotIndicator,
+                    { backgroundColor: categoryColours[list.accentColor] },
                   ]}
                 />
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text
-                    style={[
-                      styles.eventTitle,
-                      { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-                    ]}
-                    numberOfLines={1}
-                  >
+                  <Text style={styles.eventTitle} numberOfLines={1}>
                     {list.name}
                   </Text>
-                  <Text
-                    style={[
-                      styles.eventCaption,
-                      { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                    ]}
-                  >
+                  <Text style={styles.eventCaption}>
                     Due {list.dueDate ? formatShortDate(list.dueDate) : ''} ·{' '}
                     {getPeriodLabel(list.period)}
                   </Text>
                 </View>
                 <MoneyText
                   kobo={totals.spentKobo}
-                  fontSize={15}
+                  fontSize={14.5}
                   color={colors.primaryText}
                 />
               </Pressable>
@@ -460,10 +361,13 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
 
 const styles = StyleSheet.create({
   container: {
-    gap: 18,
+    gap: 16,
   },
   calendarCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     padding: 14,
     gap: 10,
   },
@@ -473,20 +377,23 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   navBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FAF7EF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   monthTitleBtn: {
-    minHeight: 44,
+    minHeight: 40,
     paddingHorizontal: 10,
     justifyContent: 'center',
   },
   monthTitle: {
-    fontSize: 20,
-    lineHeight: 26,
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 19,
+    lineHeight: 24,
+    color: colors.primaryText,
   },
   weekRow: {
     flexDirection: 'row',
@@ -497,7 +404,9 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   weekText: {
-    fontSize: 12,
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 11.5,
+    color: colors.secondaryText,
   },
   gridWrap: {
     flexDirection: 'row',
@@ -518,7 +427,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dayNumber: {
-    fontSize: 14,
+    fontFamily: fontFamilies.sans,
+    fontSize: 13.5,
+    color: colors.primaryText,
   },
   dotsRow: {
     flexDirection: 'row',
@@ -532,46 +443,62 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   extraDots: {
+    fontFamily: fontFamilies.sansMedium,
     fontSize: 9,
     lineHeight: 10,
+    color: colors.secondaryText,
   },
   sectionBlock: {
     gap: 10,
   },
   sectionHeading: {
+    fontFamily: fontFamilies.serifSemiBold,
     fontSize: 18,
     lineHeight: 24,
+    color: colors.primaryText,
   },
   emptyDayCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
   emptyDayText: {
-    fontSize: 14,
+    fontFamily: fontFamilies.sans,
+    fontSize: 13.5,
+    color: colors.secondaryText,
     flex: 1,
   },
   eventCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
     borderWidth: 1,
-    padding: 14,
+    borderColor: '#EAE6DC',
+    padding: 15,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 11,
   },
-  accentBar: {
-    width: 6,
-    height: 36,
-    borderRadius: 3,
+  listDotIndicator: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
   },
   eventTitle: {
-    fontSize: 16,
-    lineHeight: 22,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 15,
+    lineHeight: 20,
+    color: colors.primaryText,
   },
   eventCaption: {
-    fontSize: 13,
-    lineHeight: 18,
+    fontFamily: fontFamilies.sans,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.secondaryText,
   },
 })
 

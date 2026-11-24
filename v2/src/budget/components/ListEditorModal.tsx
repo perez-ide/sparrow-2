@@ -12,7 +12,7 @@ import {
 } from 'react-native'
 import { Calendar, Check, X } from 'lucide-react-native'
 import FocusBackdrop from '../../components/FocusBackdrop'
-import { useTheme } from '../../theme/tokens'
+import { categoryColours, colors, fontFamilies } from '../../theme/tokens'
 import {
   ACCENT_OPTIONS,
   AccentToken,
@@ -46,8 +46,6 @@ export function ListEditorModal({
   onClose,
   onSave,
 }: ListEditorModalProps) {
-  const { colors, categoryColors, fontFamilies, radii } = useTheme()
-
   const [name, setName] = useState('')
   const [ceilingText, setCeilingText] = useState('')
   const [rolloverText, setRolloverText] = useState('')
@@ -183,33 +181,18 @@ export function ListEditorModal({
       >
         <FocusBackdrop onPress={onClose} accessibilityLabel="Close list editor" />
 
-        <Pressable
-          style={[
-            styles.sheetCard,
-            {
-              backgroundColor: colors.cardBackground,
-              borderColor: colors.separator,
-              borderRadius: radii.radius16,
-            },
-          ]}
-          onPress={(e) => e.stopPropagation()}
-        >
+        <Pressable style={styles.sheetCard} onPress={(e) => e.stopPropagation()}>
           <View style={styles.headerRow}>
-            <Text
-              style={[
-                styles.title,
-                { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-              ]}
-            >
+            <Text style={styles.title}>
               {initialList ? 'Edit budget list' : 'Create budget list'}
             </Text>
             <Pressable
               onPress={onClose}
-              style={[styles.closeBtn, { backgroundColor: colors.background }]}
+              style={styles.closeBtn}
               accessibilityRole="button"
               accessibilityLabel="Close"
             >
-              <X size={18} color={colors.primaryText} />
+              <X size={16} color={colors.primaryText} />
             </Pressable>
           </View>
 
@@ -220,54 +203,25 @@ export function ListEditorModal({
           >
             {/* List Name */}
             <View style={styles.fieldGroup}>
-              <Text
-                style={[
-                  styles.label,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                ]}
-              >
-                List name
-              </Text>
+              <Text style={styles.label}>LIST NAME</Text>
               <TextInput
                 value={name}
                 onChangeText={(t) => {
                   setName(t)
                   if (nameError) setNameError(null)
                 }}
-                placeholder="e.g. Weekly Market Run, December Travel"
+                placeholder="e.g. Weekly Market Run, Detty Dec"
                 placeholderTextColor={colors.secondaryText}
-                style={[
-                  styles.input,
-                  {
-                    fontFamily: fontFamilies.sans,
-                    color: colors.primaryText,
-                    backgroundColor: colors.background,
-                    borderColor: nameError ? colors.destructive : colors.borderStrong,
-                  },
-                ]}
+                style={[styles.input, nameError && styles.inputError]}
                 accessibilityLabel="Budget list name"
               />
-              {nameError ? (
-                <Text
-                  style={[
-                    styles.errorText,
-                    { fontFamily: fontFamilies.sans, color: colors.destructive },
-                  ]}
-                >
-                  {nameError}
-                </Text>
-              ) : null}
+              {nameError ? <Text style={styles.errorText}>{nameError}</Text> : null}
             </View>
 
             {/* Budget Ceiling */}
             <View style={styles.fieldGroup}>
-              <Text
-                style={[
-                  styles.label,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                ]}
-              >
-                Budget ceiling ({'\u20A6'}) — leave blank for open list
+              <Text style={styles.label}>
+                BUDGET CEILING ({'\u20A6'}) · OPTIONAL
               </Text>
               <TextInput
                 value={ceilingText}
@@ -275,46 +229,24 @@ export function ListEditorModal({
                   setCeilingText(t)
                   if (ceilingError) setCeilingError(null)
                 }}
-                placeholder="e.g. 50000"
+                placeholder="e.g. 50000 (blank for open list)"
                 placeholderTextColor={colors.secondaryText}
                 keyboardType="decimal-pad"
                 inputMode="decimal"
-                style={[
-                  styles.input,
-                  {
-                    fontFamily: fontFamilies.sans,
-                    color: colors.primaryText,
-                    backgroundColor: colors.background,
-                    borderColor: ceilingError ? colors.destructive : colors.borderStrong,
-                  },
-                ]}
+                style={[styles.input, ceilingError && styles.inputError]}
                 accessibilityLabel="Budget ceiling in naira"
               />
               {ceilingError ? (
-                <Text
-                  style={[
-                    styles.errorText,
-                    { fontFamily: fontFamilies.sans, color: colors.destructive },
-                  ]}
-                >
-                  {ceilingError}
-                </Text>
+                <Text style={styles.errorText}>{ceilingError}</Text>
               ) : null}
             </View>
 
             {/* Accent Colour Picker */}
             <View style={styles.fieldGroup}>
-              <Text
-                style={[
-                  styles.label,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                ]}
-              >
-                List colour
-              </Text>
+              <Text style={styles.label}>LIST COLOUR</Text>
               <View style={styles.swatchRow}>
                 {ACCENT_OPTIONS.map((opt) => {
-                  const swatchHex = categoryColors[opt.token]
+                  const swatchHex = categoryColours[opt.token]
                   const selected = accentColor === opt.token
                   return (
                     <Pressable
@@ -325,7 +257,7 @@ export function ListEditorModal({
                         {
                           backgroundColor: swatchHex,
                           borderWidth: selected ? 3 : 0,
-                          borderColor: colors.primaryText,
+                          borderColor: '#142019',
                         },
                       ]}
                       accessibilityRole="button"
@@ -343,14 +275,7 @@ export function ListEditorModal({
 
             {/* Budget Period */}
             <View style={styles.fieldGroup}>
-              <Text
-                style={[
-                  styles.label,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                ]}
-              >
-                Cycle period
-              </Text>
+              <Text style={styles.label}>CYCLE PERIOD</Text>
               <View style={styles.chipsWrap}>
                 {PERIOD_OPTIONS.map((opt) => {
                   const selected = period === opt.value
@@ -360,14 +285,7 @@ export function ListEditorModal({
                       onPress={() => setPeriod(opt.value)}
                       style={[
                         styles.chip,
-                        {
-                          backgroundColor: selected
-                            ? colors.brandSecondary
-                            : colors.background,
-                          borderColor: selected
-                            ? colors.brandSecondary
-                            : colors.separator,
-                        },
+                        selected && styles.chipSelected,
                       ]}
                       accessibilityRole="button"
                       accessibilityState={{ selected }}
@@ -375,12 +293,7 @@ export function ListEditorModal({
                       <Text
                         style={[
                           styles.chipText,
-                          {
-                            fontFamily: fontFamilies.sansMedium,
-                            color: selected
-                              ? colors.onBrandSecondary
-                              : colors.primaryText,
-                          },
+                          selected && styles.chipTextSelected,
                         ]}
                       >
                         {opt.label}
@@ -394,15 +307,8 @@ export function ListEditorModal({
             {/* Due Date */}
             <View style={styles.fieldGroup}>
               <View style={styles.labelRow}>
-                <Calendar size={14} color={colors.secondaryText} />
-                <Text
-                  style={[
-                    styles.label,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                  ]}
-                >
-                  Due date (optional, YYYY-MM-DD)
-                </Text>
+                <Calendar size={13} color={colors.secondaryText} />
+                <Text style={styles.label}>DUE DATE (OPTIONAL · YYYY-MM-DD)</Text>
               </View>
               <TextInput
                 value={dueDateText}
@@ -413,67 +319,49 @@ export function ListEditorModal({
                 placeholder="YYYY-MM-DD"
                 placeholderTextColor={colors.secondaryText}
                 autoCapitalize="none"
-                style={[
-                  styles.input,
-                  {
-                    fontFamily: fontFamilies.sans,
-                    color: colors.primaryText,
-                    backgroundColor: colors.background,
-                    borderColor: dateError ? colors.destructive : colors.borderStrong,
-                  },
-                ]}
+                style={[styles.input, dateError && styles.inputError]}
                 accessibilityLabel="Due date in YYYY-MM-DD format"
               />
               <View style={styles.chipsWrap}>
                 <Pressable
                   onPress={() => applyQuickDate('today')}
-                  style={[styles.smallChip, { borderColor: colors.separator }]}
+                  style={styles.smallChip}
                   accessibilityRole="button"
                 >
-                  <Text style={[styles.smallChipText, { fontFamily: fontFamilies.sansMedium, color: colors.primaryText }]}>
-                    Today
-                  </Text>
+                  <Text style={styles.smallChipText}>Today</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => applyQuickDate('week')}
-                  style={[styles.smallChip, { borderColor: colors.separator }]}
+                  style={styles.smallChip}
                   accessibilityRole="button"
                 >
-                  <Text style={[styles.smallChipText, { fontFamily: fontFamilies.sansMedium, color: colors.primaryText }]}>
-                    +7 days
-                  </Text>
+                  <Text style={styles.smallChipText}>+7 days</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => applyQuickDate('monthEnd')}
-                  style={[styles.smallChip, { borderColor: colors.separator }]}
+                  style={styles.smallChip}
                   accessibilityRole="button"
                 >
-                  <Text style={[styles.smallChipText, { fontFamily: fontFamilies.sansMedium, color: colors.primaryText }]}>
-                    End of month
-                  </Text>
+                  <Text style={styles.smallChipText}>End of month</Text>
                 </Pressable>
                 {dueDateText ? (
                   <Pressable
                     onPress={() => applyQuickDate('clear')}
-                    style={[styles.smallChip, { borderColor: colors.separator }]}
+                    style={styles.smallChip}
                     accessibilityRole="button"
                   >
-                    <Text style={[styles.smallChipText, { fontFamily: fontFamilies.sansMedium, color: colors.brandPrimaryText }]}>
+                    <Text
+                      style={[
+                        styles.smallChipText,
+                        { color: colors.brandSecondaryText },
+                      ]}
+                    >
                       Clear
                     </Text>
                   </Pressable>
                 ) : null}
               </View>
-              {dateError ? (
-                <Text
-                  style={[
-                    styles.errorText,
-                    { fontFamily: fontFamilies.sans, color: colors.destructive },
-                  ]}
-                >
-                  {dateError}
-                </Text>
-              ) : null}
+              {dateError ? <Text style={styles.errorText}>{dateError}</Text> : null}
             </View>
 
             {/* Rollover Amount */}
@@ -483,24 +371,14 @@ export function ListEditorModal({
                 style={styles.textLinkRow}
                 accessibilityRole="button"
               >
-                <Text
-                  style={[
-                    styles.textLink,
-                    { fontFamily: fontFamilies.sansSemiBold, color: colors.brandPrimaryText },
-                  ]}
-                >
+                <Text style={styles.textLink}>
                   + Add carried-over rollover balance
                 </Text>
               </Pressable>
             ) : (
               <View style={styles.fieldGroup}>
-                <Text
-                  style={[
-                    styles.label,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                  ]}
-                >
-                  Carried-over rollover ({'\u20A6'})
+                <Text style={styles.label}>
+                  CARRIED-OVER ROLLOVER ({'\u20A6'})
                 </Text>
                 <TextInput
                   value={rolloverText}
@@ -512,26 +390,11 @@ export function ListEditorModal({
                   placeholderTextColor={colors.secondaryText}
                   keyboardType="decimal-pad"
                   inputMode="decimal"
-                  style={[
-                    styles.input,
-                    {
-                      fontFamily: fontFamilies.sans,
-                      color: colors.primaryText,
-                      backgroundColor: colors.background,
-                      borderColor: rolloverError ? colors.destructive : colors.borderStrong,
-                    },
-                  ]}
+                  style={[styles.input, rolloverError && styles.inputError]}
                   accessibilityLabel="Rollover balance in naira"
                 />
                 {rolloverError ? (
-                  <Text
-                    style={[
-                      styles.errorText,
-                      { fontFamily: fontFamilies.sans, color: colors.destructive },
-                    ]}
-                  >
-                    {rolloverError}
-                  </Text>
+                  <Text style={styles.errorText}>{rolloverError}</Text>
                 ) : null}
               </View>
             )}
@@ -541,20 +404,12 @@ export function ListEditorModal({
             onPress={handleSubmit}
             style={({ pressed }) => [
               styles.primaryBtn,
-              {
-                backgroundColor: pressed ? '#DB9015' : colors.brandPrimary,
-                borderRadius: radii.radius12,
-              },
+              pressed && { backgroundColor: '#17472C' },
             ]}
             accessibilityRole="button"
             accessibilityLabel={initialList ? 'Save changes' : 'Create list'}
           >
-            <Text
-              style={[
-                styles.primaryBtnText,
-                { fontFamily: fontFamilies.sansSemiBold, color: colors.onBrandPrimary },
-              ]}
-            >
+            <Text style={styles.primaryBtnText}>
               {initialList ? 'Save changes' : 'Create list'}
             </Text>
           </Pressable>
@@ -569,35 +424,42 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    padding: 20,
   },
   sheetCard: {
     width: '100%',
-    maxWidth: 398,
+    maxWidth: 380,
     maxHeight: '88%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
     padding: 20,
     borderWidth: 1,
-    gap: 14,
+    borderColor: '#EAE6DC',
+    gap: 12,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginBottom: 2,
   },
   title: {
-    fontSize: 20,
-    lineHeight: 26,
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 19,
+    lineHeight: 24,
+    color: colors.primaryText,
   },
   closeBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F5F1E8',
     alignItems: 'center',
     justifyContent: 'center',
   },
   formBody: {
-    gap: 16,
-    paddingBottom: 6,
+    gap: 14,
+    paddingBottom: 4,
   },
   fieldGroup: {
     gap: 6,
@@ -605,22 +467,34 @@ const styles = StyleSheet.create({
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
   },
   label: {
-    fontSize: 13,
-    lineHeight: 18,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 10.5,
+    letterSpacing: 0.7,
+    color: colors.secondaryText,
   },
   input: {
-    minHeight: 48,
-    borderRadius: 8,
+    minHeight: 46,
+    backgroundColor: '#FAF7EF',
+    borderRadius: 12,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    fontSize: 15,
+    borderColor: '#EAE6DC',
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    fontFamily: fontFamilies.sans,
+    fontSize: 14,
+    color: colors.primaryText,
+  },
+  inputError: {
+    borderColor: colors.destructive,
   },
   errorText: {
+    fontFamily: fontFamilies.sans,
     fontSize: 12,
     lineHeight: 16,
+    color: colors.destructive,
   },
   swatchRow: {
     flexDirection: 'row',
@@ -629,9 +503,9 @@ const styles = StyleSheet.create({
     paddingTop: 2,
   },
   swatchBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -641,41 +515,64 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    minHeight: 44,
+    minHeight: 40,
     paddingHorizontal: 14,
     borderRadius: 999,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
+    backgroundColor: '#FAF7EF',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  chipSelected: {
+    backgroundColor: colors.brandSecondary,
+    borderColor: colors.brandSecondary,
+  },
   chipText: {
+    fontFamily: fontFamilies.sansMedium,
     fontSize: 13,
+    color: colors.primaryText,
+  },
+  chipTextSelected: {
+    color: '#FFFFFF',
+    fontFamily: fontFamilies.sansSemiBold,
   },
   smallChip: {
-    minHeight: 36,
+    minHeight: 34,
     paddingHorizontal: 11,
-    borderRadius: 8,
+    borderRadius: 999,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   smallChipText: {
+    fontFamily: fontFamilies.sansMedium,
     fontSize: 12,
+    color: colors.primaryText,
   },
   textLinkRow: {
-    minHeight: 44,
+    minHeight: 40,
     justifyContent: 'center',
   },
   textLink: {
-    fontSize: 14,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 13,
+    color: colors.brandSecondaryText,
   },
   primaryBtn: {
+    backgroundColor: colors.brandSecondary,
+    borderRadius: 12,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 4,
   },
   primaryBtnText: {
-    fontSize: 15,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 14.5,
+    color: '#FFFFFF',
   },
 })
 

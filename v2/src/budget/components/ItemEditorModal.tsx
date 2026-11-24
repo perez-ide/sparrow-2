@@ -12,7 +12,7 @@ import {
 } from 'react-native'
 import { Minus, Plus, X } from 'lucide-react-native'
 import FocusBackdrop from '../../components/FocusBackdrop'
-import { useTheme } from '../../theme/tokens'
+import { colors, fontFamilies } from '../../theme/tokens'
 import MoneyText from '../MoneyText'
 import {
   BudgetItem,
@@ -43,8 +43,6 @@ export function ItemEditorModal({
   onClose,
   onSave,
 }: ItemEditorModalProps) {
-  const { colors, fontFamilies, radii } = useTheme()
-
   const [name, setName] = useState('')
   const [qtyText, setQtyText] = useState('1')
   const [priceText, setPriceText] = useState('')
@@ -127,33 +125,18 @@ export function ItemEditorModal({
       >
         <FocusBackdrop onPress={onClose} accessibilityLabel="Close item editor" />
 
-        <Pressable
-          style={[
-            styles.sheetCard,
-            {
-              backgroundColor: colors.cardBackground,
-              borderColor: colors.separator,
-              borderRadius: radii.radius16,
-            },
-          ]}
-          onPress={(e) => e.stopPropagation()}
-        >
+        <Pressable style={styles.sheetCard} onPress={(e) => e.stopPropagation()}>
           <View style={styles.headerRow}>
-            <Text
-              style={[
-                styles.title,
-                { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-              ]}
-            >
-              {initialItem ? 'Edit item' : 'Add item'}
+            <Text style={styles.title}>
+              {initialItem ? 'Edit item' : 'Add item to list'}
             </Text>
             <Pressable
               onPress={onClose}
-              style={[styles.closeBtn, { backgroundColor: colors.background }]}
+              style={styles.closeBtn}
               accessibilityRole="button"
               accessibilityLabel="Close"
             >
-              <X size={18} color={colors.primaryText} />
+              <X size={16} color={colors.primaryText} />
             </Pressable>
           </View>
 
@@ -164,14 +147,7 @@ export function ItemEditorModal({
           >
             {/* Item Name */}
             <View style={styles.fieldGroup}>
-              <Text
-                style={[
-                  styles.label,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                ]}
-              >
-                Item name
-              </Text>
+              <Text style={styles.label}>ITEM NAME</Text>
               <TextInput
                 value={name}
                 onChangeText={(t) => {
@@ -180,56 +156,24 @@ export function ItemEditorModal({
                 }}
                 placeholder="e.g. Basket of Tomatoes, Petrol 20L"
                 placeholderTextColor={colors.secondaryText}
-                style={[
-                  styles.input,
-                  {
-                    fontFamily: fontFamilies.sans,
-                    color: colors.primaryText,
-                    backgroundColor: colors.background,
-                    borderColor: nameError ? colors.destructive : colors.borderStrong,
-                  },
-                ]}
+                style={[styles.input, nameError && styles.inputError]}
                 accessibilityLabel="Item name"
               />
-              {nameError ? (
-                <Text
-                  style={[
-                    styles.errorText,
-                    { fontFamily: fontFamilies.sans, color: colors.destructive },
-                  ]}
-                >
-                  {nameError}
-                </Text>
-              ) : null}
+              {nameError ? <Text style={styles.errorText}>{nameError}</Text> : null}
             </View>
 
             {/* Quantity & Unit Price */}
             <View style={styles.splitRow}>
               <View style={styles.qtyCol}>
-                <Text
-                  style={[
-                    styles.label,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                  ]}
-                >
-                  Qty
-                </Text>
-                <View
-                  style={[
-                    styles.stepperBox,
-                    {
-                      backgroundColor: colors.background,
-                      borderColor: colors.borderStrong,
-                    },
-                  ]}
-                >
+                <Text style={styles.label}>QTY</Text>
+                <View style={styles.stepperBox}>
                   <Pressable
                     onPress={() => stepQty(-1)}
                     style={styles.stepperBtn}
                     accessibilityRole="button"
                     accessibilityLabel="Decrease quantity"
                   >
-                    <Minus size={16} color={colors.primaryText} />
+                    <Minus size={15} color={colors.primaryText} />
                   </Pressable>
                   <TextInput
                     value={qtyText}
@@ -239,13 +183,7 @@ export function ItemEditorModal({
                     }}
                     keyboardType="number-pad"
                     inputMode="numeric"
-                    style={[
-                      styles.qtyInput,
-                      {
-                        fontFamily: fontFamilies.sansSemiBold,
-                        color: colors.primaryText,
-                      },
-                    ]}
+                    style={styles.qtyInput}
                     accessibilityLabel="Quantity"
                   />
                   <Pressable
@@ -254,71 +192,34 @@ export function ItemEditorModal({
                     accessibilityRole="button"
                     accessibilityLabel="Increase quantity"
                   >
-                    <Plus size={16} color={colors.primaryText} />
+                    <Plus size={15} color={colors.primaryText} />
                   </Pressable>
                 </View>
               </View>
 
               <View style={styles.priceCol}>
-                <Text
-                  style={[
-                    styles.label,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                  ]}
-                >
-                  Unit price ({'\u20A6'})
-                </Text>
+                <Text style={styles.label}>ESTIMATED COST ({'\u20A6'})</Text>
                 <TextInput
                   value={priceText}
                   onChangeText={(t) => {
                     setPriceText(t)
                     if (priceError) setPriceError(null)
                   }}
-                  placeholder="0"
+                  placeholder="e.g. 8500"
                   placeholderTextColor={colors.secondaryText}
                   keyboardType="decimal-pad"
                   inputMode="decimal"
-                  style={[
-                    styles.input,
-                    {
-                      fontFamily: fontFamilies.sans,
-                      color: colors.primaryText,
-                      backgroundColor: colors.background,
-                      borderColor: priceError ? colors.destructive : colors.borderStrong,
-                    },
-                  ]}
+                  style={[styles.input, priceError && styles.inputError]}
                   accessibilityLabel="Unit price in naira"
                 />
               </View>
             </View>
 
-            {priceError ? (
-              <Text
-                style={[
-                  styles.errorText,
-                  { fontFamily: fontFamilies.sans, color: colors.destructive },
-                ]}
-              >
-                {priceError}
-              </Text>
-            ) : null}
+            {priceError ? <Text style={styles.errorText}>{priceError}</Text> : null}
 
             {/* Live Computed Line Total */}
-            <View
-              style={[
-                styles.totalPreview,
-                {
-                  backgroundColor: colors.brandSecondaryTint,
-                  borderRadius: radii.radius12,
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.totalLabel,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.brandSecondaryText },
-                ]}
-              >
+            <View style={styles.totalPreview}>
+              <Text style={styles.totalLabel}>
                 Line total ({parsedQty} {'\u00D7'} unit price)
               </Text>
               <MoneyText
@@ -333,25 +234,13 @@ export function ItemEditorModal({
             {/* Sub-List Group Selector */}
             {subLists.length > 0 ? (
               <View style={styles.fieldGroup}>
-                <Text
-                  style={[
-                    styles.label,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                  ]}
-                >
-                  Sub-list section
-                </Text>
+                <Text style={styles.label}>SUB-LIST SECTION</Text>
                 <View style={styles.chipsWrap}>
                   <Pressable
                     onPress={() => setSubListId(null)}
                     style={[
                       styles.chip,
-                      {
-                        backgroundColor:
-                          subListId === null ? colors.brandSecondary : colors.background,
-                        borderColor:
-                          subListId === null ? colors.brandSecondary : colors.separator,
-                      },
+                      subListId === null && styles.chipSelected,
                     ]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: subListId === null }}
@@ -359,11 +248,7 @@ export function ItemEditorModal({
                     <Text
                       style={[
                         styles.chipText,
-                        {
-                          fontFamily: fontFamilies.sansMedium,
-                          color:
-                            subListId === null ? colors.onBrandSecondary : colors.primaryText,
-                        },
+                        subListId === null && styles.chipTextSelected,
                       ]}
                     >
                       Top level
@@ -375,29 +260,14 @@ export function ItemEditorModal({
                       <Pressable
                         key={sub.id}
                         onPress={() => setSubListId(sub.id)}
-                        style={[
-                          styles.chip,
-                          {
-                            backgroundColor: selected
-                              ? colors.brandSecondary
-                              : colors.background,
-                            borderColor: selected
-                              ? colors.brandSecondary
-                              : colors.separator,
-                          },
-                        ]}
+                        style={[styles.chip, selected && styles.chipSelected]}
                         accessibilityRole="button"
                         accessibilityState={{ selected }}
                       >
                         <Text
                           style={[
                             styles.chipText,
-                            {
-                              fontFamily: fontFamilies.sansMedium,
-                              color: selected
-                                ? colors.onBrandSecondary
-                                : colors.primaryText,
-                            },
+                            selected && styles.chipTextSelected,
                           ]}
                         >
                           {sub.name}
@@ -414,21 +284,13 @@ export function ItemEditorModal({
             onPress={handleSubmit}
             style={({ pressed }) => [
               styles.primaryBtn,
-              {
-                backgroundColor: pressed ? '#DB9015' : colors.brandPrimary,
-                borderRadius: radii.radius12,
-              },
+              pressed && { backgroundColor: '#17472C' },
             ]}
             accessibilityRole="button"
-            accessibilityLabel={initialItem ? 'Save item' : 'Add item'}
+            accessibilityLabel={initialItem ? 'Save item' : 'Save item'}
           >
-            <Text
-              style={[
-                styles.primaryBtnText,
-                { fontFamily: fontFamilies.sansSemiBold, color: colors.onBrandPrimary },
-              ]}
-            >
-              {initialItem ? 'Save item' : 'Add item'}
+            <Text style={styles.primaryBtnText}>
+              {initialItem ? 'Save item' : 'Save item'}
             </Text>
           </Pressable>
         </Pressable>
@@ -442,49 +304,66 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    padding: 20,
   },
   sheetCard: {
     width: '100%',
-    maxWidth: 398,
+    maxWidth: 380,
     maxHeight: '88%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
     padding: 20,
     borderWidth: 1,
-    gap: 14,
+    borderColor: '#EAE6DC',
+    gap: 12,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginBottom: 2,
   },
   title: {
-    fontSize: 20,
-    lineHeight: 26,
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 19,
+    lineHeight: 24,
+    color: colors.primaryText,
   },
   closeBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F5F1E8',
     alignItems: 'center',
     justifyContent: 'center',
   },
   formBody: {
-    gap: 16,
-    paddingBottom: 6,
+    gap: 14,
+    paddingBottom: 4,
   },
   fieldGroup: {
     gap: 6,
   },
   label: {
-    fontSize: 13,
-    lineHeight: 18,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 10.5,
+    letterSpacing: 0.7,
+    color: colors.secondaryText,
   },
   input: {
-    minHeight: 48,
-    borderRadius: 8,
+    minHeight: 46,
+    backgroundColor: '#FAF7EF',
+    borderRadius: 12,
     borderWidth: 1,
-    paddingHorizontal: 12,
-    fontSize: 15,
+    borderColor: '#EAE6DC',
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    fontFamily: fontFamilies.sans,
+    fontSize: 14,
+    color: colors.primaryText,
+  },
+  inputError: {
+    borderColor: colors.destructive,
   },
   splitRow: {
     flexDirection: 'row',
@@ -499,31 +378,39 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   stepperBox: {
-    minHeight: 48,
-    borderRadius: 8,
+    minHeight: 46,
+    backgroundColor: '#FAF7EF',
+    borderRadius: 12,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   stepperBtn: {
-    width: 44,
-    height: 46,
+    width: 42,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
   qtyInput: {
     flex: 1,
     textAlign: 'center',
-    fontSize: 15,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 14,
+    color: colors.primaryText,
     padding: 0,
     minWidth: 28,
   },
   errorText: {
+    fontFamily: fontFamilies.sans,
     fontSize: 12,
     lineHeight: 16,
+    color: colors.destructive,
   },
   totalPreview: {
+    backgroundColor: colors.brandSecondaryTint,
+    borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
     flexDirection: 'row',
@@ -531,7 +418,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   totalLabel: {
+    fontFamily: fontFamilies.sansMedium,
     fontSize: 13,
+    color: colors.brandSecondaryText,
   },
   chipsWrap: {
     flexDirection: 'row',
@@ -539,23 +428,40 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    minHeight: 44,
+    minHeight: 40,
     paddingHorizontal: 14,
     borderRadius: 999,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
+    backgroundColor: '#FAF7EF',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  chipSelected: {
+    backgroundColor: colors.brandSecondary,
+    borderColor: colors.brandSecondary,
+  },
   chipText: {
+    fontFamily: fontFamilies.sansMedium,
     fontSize: 13,
+    color: colors.primaryText,
+  },
+  chipTextSelected: {
+    color: '#FFFFFF',
+    fontFamily: fontFamilies.sansSemiBold,
   },
   primaryBtn: {
+    backgroundColor: colors.brandSecondary,
+    borderRadius: 12,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 4,
   },
   primaryBtnText: {
-    fontSize: 15,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 14.5,
+    color: '#FFFFFF',
   },
 })
 

@@ -29,9 +29,8 @@ import {
   X,
 } from 'lucide-react-native'
 import FocusBackdrop from '../components/FocusBackdrop'
-import { SparrowWordmark } from '../components/SparrowWordmark'
 import { MASCOT } from '../constants/mascot'
-import { useTheme } from '../theme/tokens'
+import { categoryColours, colors, fontFamilies } from '../theme/tokens'
 import MoneyText from '../budget/MoneyText'
 import {
   EMPTY_BUDGET_STATE,
@@ -72,8 +71,6 @@ interface SnackbarState {
 }
 
 export default function StandaloneBudgetScreen() {
-  const { mode, colors, categoryColors, fontFamilies, radii } = useTheme()
-
   const [budgetState, setBudgetState] = useState<BudgetState>(EMPTY_BUDGET_STATE)
   const [hasLoaded, setHasLoaded] = useState(false)
 
@@ -100,7 +97,6 @@ export default function StandaloneBudgetScreen() {
 
   const [cardMenuTarget, setCardMenuTarget] = useState<BudgetList | null>(null)
 
-  // Undo / notification snackbar
   const [snackbar, setSnackbar] = useState<SnackbarState | null>(null)
   const snackbarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -128,7 +124,7 @@ export default function StandaloneBudgetScreen() {
     saveBudgetState(budgetState)
   }, [budgetState, hasLoaded])
 
-  // Debounce search by 200ms per DESIGN.md §6.2
+  // Debounce search by 200ms
   useEffect(() => {
     const t = setTimeout(() => {
       setDebouncedSearch(searchInput.trim().toLowerCase())
@@ -178,7 +174,6 @@ export default function StandaloneBudgetScreen() {
     [budgetState.lists, splitListId]
   )
 
-  // Periods that have at least one active list due within 3 days
   const dueSoonPeriods = useMemo(() => {
     const set = new Set<BudgetPeriod>()
     for (const l of activeLists) {
@@ -787,15 +782,19 @@ export default function StandaloneBudgetScreen() {
   const overviewProgressColor =
     aggregateStats.isOverBudget || aggregateStats.percent >= 100
       ? colors.destructive
-      : aggregateStats.percent >= 80
+      : aggregateStats.percent >= 85
       ? colors.brandPrimary
       : colors.brandSecondary
 
   const historyCount = archivedLists.length + budgetState.history.length
 
   return (
-    <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]}>
-      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar style="dark" />
+
+      {/* Ambient background decoration matching built app */}
+      <View style={styles.ambientBlobAmber} pointerEvents="none" />
+      <View style={styles.ambientBlobGreen} pointerEvents="none" />
 
       {selectedList ? (
         <ListDetailView
@@ -834,25 +833,17 @@ export default function StandaloneBudgetScreen() {
         />
       ) : (
         <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.scrollContent}
+          style={styles.container}
+          contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Standalone Header */}
-          <View style={styles.headerRow}>
-            <View style={{ gap: 2 }}>
-              <SparrowWordmark
-                variant={mode === 'dark' ? 'light' : 'dark'}
-                size="sm"
-              />
-              <Text
-                style={[
-                  styles.screenTitle,
-                  { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-                ]}
-              >
-                Budgets
+          {/* Screen Header matching v2/src/app/(tabs)/budgets.tsx */}
+          <View style={styles.header}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.screenTitle}>Budgets</Text>
+              <Text style={styles.screenSubtitle}>
+                Personal planner · Saved on this device
               </Text>
             </View>
 
@@ -862,17 +853,11 @@ export default function StandaloneBudgetScreen() {
                   setExportDefaultIds(undefined)
                   setExportVisible(true)
                 }}
-                style={[
-                  styles.iconPillBtn,
-                  {
-                    backgroundColor: colors.cardBackground,
-                    borderColor: colors.separator,
-                  },
-                ]}
+                style={styles.exportCircleBtn}
                 accessibilityRole="button"
                 accessibilityLabel="Export budget lists as CSV"
               >
-                <FileDown size={19} color={colors.primaryText} />
+                <FileDown size={17} color={colors.primaryText} />
               </Pressable>
 
               <Pressable
@@ -881,66 +866,39 @@ export default function StandaloneBudgetScreen() {
                   setListEditorVisible(true)
                 }}
                 style={({ pressed }) => [
-                  styles.primaryHeaderBtn,
-                  {
-                    backgroundColor: pressed ? '#DB9015' : colors.brandPrimary,
-                    borderRadius: radii.radius12,
-                  },
+                  styles.primaryAddBtn,
+                  pressed && { backgroundColor: '#17472C' },
                 ]}
                 accessibilityRole="button"
                 accessibilityLabel="Create new budget list"
               >
-                <Plus size={17} color={colors.onBrandPrimary} strokeWidth={2.5} />
-                <Text
-                  style={[
-                    styles.primaryHeaderBtnText,
-                    { fontFamily: fontFamilies.sansSemiBold, color: colors.onBrandPrimary },
-                  ]}
-                >
-                  New list
-                </Text>
+                <Plus size={15} color="#FFFFFF" strokeWidth={2.4} />
+                <Text style={styles.primaryAddBtnText}>New list</Text>
               </Pressable>
             </View>
           </View>
 
-          {/* Top Segmented Switcher: Lists | Calendar | History */}
-          <View
-            style={[
-              styles.segmentContainer,
-              {
-                backgroundColor: colors.cardBackground,
-                borderColor: colors.separator,
-                borderRadius: radii.radius12,
-              },
-            ]}
-          >
+          {/* Warm Sand View Switcher matching budgets.tsx */}
+          <View style={styles.segmentContainer}>
             <Pressable
               onPress={() => setActiveTab('lists')}
               style={[
                 styles.segmentTab,
-                activeTab === 'lists' && { backgroundColor: colors.brandSecondary },
+                activeTab === 'lists' && styles.segmentTabActive,
               ]}
               accessibilityRole="button"
               accessibilityState={{ selected: activeTab === 'lists' }}
             >
               <Layers
-                size={15}
+                size={14}
                 color={
-                  activeTab === 'lists'
-                    ? colors.onBrandSecondary
-                    : colors.secondaryText
+                  activeTab === 'lists' ? '#142019' : colors.secondaryText
                 }
               />
               <Text
                 style={[
                   styles.segmentTabText,
-                  {
-                    fontFamily: fontFamilies.sansSemiBold,
-                    color:
-                      activeTab === 'lists'
-                        ? colors.onBrandSecondary
-                        : colors.secondaryText,
-                  },
+                  activeTab === 'lists' && styles.segmentTabTextActive,
                 ]}
               >
                 Lists ({activeLists.length})
@@ -951,31 +909,21 @@ export default function StandaloneBudgetScreen() {
               onPress={() => setActiveTab('calendar')}
               style={[
                 styles.segmentTab,
-                activeTab === 'calendar' && {
-                  backgroundColor: colors.brandSecondary,
-                },
+                activeTab === 'calendar' && styles.segmentTabActive,
               ]}
               accessibilityRole="button"
               accessibilityState={{ selected: activeTab === 'calendar' }}
             >
               <CalendarIcon
-                size={15}
+                size={14}
                 color={
-                  activeTab === 'calendar'
-                    ? colors.onBrandSecondary
-                    : colors.secondaryText
+                  activeTab === 'calendar' ? '#142019' : colors.secondaryText
                 }
               />
               <Text
                 style={[
                   styles.segmentTabText,
-                  {
-                    fontFamily: fontFamilies.sansSemiBold,
-                    color:
-                      activeTab === 'calendar'
-                        ? colors.onBrandSecondary
-                        : colors.secondaryText,
-                  },
+                  activeTab === 'calendar' && styles.segmentTabTextActive,
                 ]}
               >
                 Calendar
@@ -986,31 +934,21 @@ export default function StandaloneBudgetScreen() {
               onPress={() => setActiveTab('history')}
               style={[
                 styles.segmentTab,
-                activeTab === 'history' && {
-                  backgroundColor: colors.brandSecondary,
-                },
+                activeTab === 'history' && styles.segmentTabActive,
               ]}
               accessibilityRole="button"
               accessibilityState={{ selected: activeTab === 'history' }}
             >
               <History
-                size={15}
+                size={14}
                 color={
-                  activeTab === 'history'
-                    ? colors.onBrandSecondary
-                    : colors.secondaryText
+                  activeTab === 'history' ? '#142019' : colors.secondaryText
                 }
               />
               <Text
                 style={[
                   styles.segmentTabText,
-                  {
-                    fontFamily: fontFamilies.sansSemiBold,
-                    color:
-                      activeTab === 'history'
-                        ? colors.onBrandSecondary
-                        : colors.secondaryText,
-                  },
+                  activeTab === 'history' && styles.segmentTabTextActive,
                 ]}
               >
                 History ({historyCount})
@@ -1018,19 +956,10 @@ export default function StandaloneBudgetScreen() {
             </Pressable>
           </View>
 
-          {/* TAB 1: BUDGET LISTS */}
+          {/* TAB 1: PLANNED BUDGET LISTS */}
           {activeTab === 'lists' && hasLoaded ? (
             activeLists.length === 0 ? (
-              <View
-                style={[
-                  styles.emptyStateCard,
-                  {
-                    backgroundColor: colors.cardBackground,
-                    borderColor: colors.separator,
-                    borderRadius: radii.radius16,
-                  },
-                ]}
-              >
+              <View style={styles.emptyStateCard}>
                 <Image
                   source={MASCOT.sleepy}
                   style={styles.emptyMascot}
@@ -1038,23 +967,10 @@ export default function StandaloneBudgetScreen() {
                   accessibilityElementsHidden
                   importantForAccessibility="no"
                 />
-                <Text
-                  style={[
-                    styles.emptyTitle,
-                    { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-                  ]}
-                >
-                  Start your first budget
-                </Text>
-                <Text
-                  style={[
-                    styles.emptyBody,
-                    { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                  ]}
-                >
-                  Create custom lists with item checklists, prices, ceilings,
-                  sub-lists, and split sharing. Your lists save automatically on
-                  this phone browser.
+                <Text style={styles.emptyTitle}>Start your first budget</Text>
+                <Text style={styles.emptySubtitle}>
+                  Create lists with item checklists, prices, ceilings, sub-lists,
+                  and split sharing. Everything saves right on your device.
                 </Text>
 
                 <Pressable
@@ -1064,20 +980,12 @@ export default function StandaloneBudgetScreen() {
                   }}
                   style={({ pressed }) => [
                     styles.emptyPrimaryBtn,
-                    {
-                      backgroundColor: pressed ? '#DB9015' : colors.brandPrimary,
-                      borderRadius: radii.radius12,
-                    },
+                    pressed && { backgroundColor: '#17472C' },
                   ]}
                   accessibilityRole="button"
                 >
-                  <Plus size={18} color={colors.onBrandPrimary} strokeWidth={2.5} />
-                  <Text
-                    style={[
-                      styles.emptyPrimaryBtnText,
-                      { fontFamily: fontFamilies.sansSemiBold, color: colors.onBrandPrimary },
-                    ]}
-                  >
+                  <Plus size={16} color="#FFFFFF" strokeWidth={2.4} />
+                  <Text style={styles.emptyPrimaryBtnText}>
                     Create a budget list
                   </Text>
                 </Pressable>
@@ -1087,42 +995,18 @@ export default function StandaloneBudgetScreen() {
                   style={styles.emptySecondaryLink}
                   accessibilityRole="button"
                 >
-                  <Text
-                    style={[
-                      styles.emptySecondaryText,
-                      {
-                        fontFamily: fontFamilies.sansSemiBold,
-                        color: colors.brandPrimaryText,
-                      },
-                    ]}
-                  >
+                  <Text style={styles.emptySecondaryText}>
                     Load example lists
                   </Text>
                 </Pressable>
               </View>
             ) : (
               <View style={styles.listsTabContent}>
-                {/* Aggregate Overview Card */}
-                <View
-                  style={[
-                    styles.overviewCard,
-                    {
-                      backgroundColor: colors.cardBackground,
-                      borderColor: colors.separator,
-                      borderRadius: radii.radius12,
-                    },
-                  ]}
-                >
+                {/* Total Budget Overview Card (matching budgets.tsx) */}
+                <View style={styles.overviewCard}>
                   <View style={styles.overviewTopRow}>
-                    <View style={styles.overviewStat}>
-                      <Text
-                        style={[
-                          styles.microLabel,
-                          { fontFamily: fontFamilies.sansSemiBold, color: colors.secondaryText },
-                        ]}
-                      >
-                        TOTAL BUDGETED
-                      </Text>
+                    <View style={styles.overviewStatCol}>
+                      <Text style={styles.statLabel}>TOTAL BUDGETED</Text>
                       <MoneyText
                         kobo={aggregateStats.totalBudgetedKobo}
                         fontSize={22}
@@ -1131,15 +1015,8 @@ export default function StandaloneBudgetScreen() {
                       />
                     </View>
 
-                    <View style={[styles.overviewStat, { alignItems: 'flex-end' }]}>
-                      <Text
-                        style={[
-                          styles.microLabel,
-                          { fontFamily: fontFamilies.sansSemiBold, color: colors.secondaryText },
-                        ]}
-                      >
-                        SPENT (CHECKED)
-                      </Text>
+                    <View style={styles.overviewStatColRight}>
+                      <Text style={styles.statLabel}>SPENT SO FAR</Text>
                       <MoneyText
                         kobo={aggregateStats.totalSpentKobo}
                         fontSize={22}
@@ -1150,36 +1027,16 @@ export default function StandaloneBudgetScreen() {
                   </View>
 
                   {aggregateStats.totalBudgetedKobo > 0 ? (
-                    <View style={styles.progressRow}>
+                    <View style={styles.progressBarTrack}>
                       <View
                         style={[
-                          styles.progressTrack,
-                          { backgroundColor: colors.separator },
-                        ]}
-                      >
-                        <View
-                          style={[
-                            styles.progressFill,
-                            {
-                              width: `${Math.min(aggregateStats.percent, 100)}%`,
-                              backgroundColor: overviewProgressColor,
-                            },
-                          ]}
-                        />
-                      </View>
-                      <Text
-                        style={[
-                          styles.percentText,
+                          styles.progressBarFill,
                           {
-                            fontFamily: fontFamilies.sansSemiBold,
-                            color: aggregateStats.isOverBudget
-                              ? colors.destructive
-                              : colors.primaryText,
+                            width: `${Math.min(aggregateStats.percent, 100)}%`,
+                            backgroundColor: overviewProgressColor,
                           },
                         ]}
-                      >
-                        {aggregateStats.percent}%
-                      </Text>
+                      />
                     </View>
                   ) : null}
 
@@ -1187,83 +1044,45 @@ export default function StandaloneBudgetScreen() {
                     {aggregateStats.totalBudgetedKobo > 0 ? (
                       <View
                         style={[
-                          styles.statusPill,
-                          {
-                            backgroundColor: aggregateStats.isOverBudget
-                              ? 'rgba(179, 38, 30, 0.12)'
-                              : colors.brandSecondaryTint,
-                          },
+                          styles.remainingPill,
+                          aggregateStats.isOverBudget && styles.overBudgetPill,
                         ]}
                       >
                         {aggregateStats.isOverBudget ? (
-                          <Text
-                            style={[
-                              styles.statusPillText,
-                              {
-                                fontFamily: fontFamilies.sansSemiBold,
-                                color: colors.destructive,
-                              },
-                            ]}
-                          >
+                          <Text style={styles.overBudgetPillText}>
                             Over by{' '}
                             <MoneyText
                               kobo={Math.abs(aggregateStats.remainingKobo)}
-                              fontSize={12}
+                              fontSize={11.5}
                               color={colors.destructive}
                               showSign={false}
                             />
                           </Text>
                         ) : (
-                          <Text
-                            style={[
-                              styles.statusPillText,
-                              {
-                                fontFamily: fontFamilies.sansSemiBold,
-                                color: colors.positive,
-                              },
-                            ]}
-                          >
+                          <Text style={styles.remainingPillText}>
                             <MoneyText
                               kobo={aggregateStats.remainingKobo}
-                              fontSize={12}
-                              color={colors.positive}
+                              fontSize={11.5}
+                              color={colors.brandSecondaryText}
                             />{' '}
-                            left
+                            remaining
                           </Text>
                         )}
                       </View>
                     ) : (
-                      <View
-                        style={[
-                          styles.statusPill,
-                          { backgroundColor: colors.brandSecondaryTint },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.statusPillText,
-                            {
-                              fontFamily: fontFamilies.sansSemiBold,
-                              color: colors.brandSecondaryText,
-                            },
-                          ]}
-                        >
+                      <View style={styles.remainingPill}>
+                        <Text style={styles.remainingPillText}>
                           Planned:{' '}
                           <MoneyText
                             kobo={aggregateStats.totalPlannedKobo}
-                            fontSize={12}
+                            fontSize={11.5}
                             color={colors.brandSecondaryText}
                           />
                         </Text>
                       </View>
                     )}
 
-                    <Text
-                      style={[
-                        styles.footerMeta,
-                        { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                      ]}
-                    >
+                    <Text style={styles.cycleMetaText}>
                       {activeLists.length}{' '}
                       {activeLists.length === 1 ? 'list' : 'lists'} ·{' '}
                       {aggregateStats.checkedItems}/{aggregateStats.totalItems}{' '}
@@ -1272,27 +1091,15 @@ export default function StandaloneBudgetScreen() {
                   </View>
                 </View>
 
-                {/* Debounced Search Bar */}
-                <View
-                  style={[
-                    styles.searchBox,
-                    {
-                      backgroundColor: colors.cardBackground,
-                      borderColor: colors.separator,
-                      borderRadius: radii.radius8,
-                    },
-                  ]}
-                >
-                  <Search size={18} color={colors.secondaryText} />
+                {/* Search bar */}
+                <View style={styles.searchContainer}>
+                  <Search size={16} color={colors.secondaryText} />
                   <TextInput
                     value={searchInput}
                     onChangeText={setSearchInput}
-                    placeholder="Search lists, sub-lists, or items..."
+                    placeholder="Search lists, sub-lists or items..."
                     placeholderTextColor={colors.secondaryText}
-                    style={[
-                      styles.searchInput,
-                      { fontFamily: fontFamilies.sans, color: colors.primaryText },
-                    ]}
+                    style={styles.searchInput}
                     accessibilityLabel="Search budget lists and items"
                   />
                   {searchInput.length > 0 ? (
@@ -1307,7 +1114,7 @@ export default function StandaloneBudgetScreen() {
                   ) : null}
                 </View>
 
-                {/* Period Filter Chip Bar (DESIGN.md §6.2) */}
+                {/* Period Filter Chip Bar */}
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -1317,16 +1124,7 @@ export default function StandaloneBudgetScreen() {
                     onPress={() => setPeriodFilter('all')}
                     style={[
                       styles.periodChip,
-                      {
-                        backgroundColor:
-                          periodFilter === 'all'
-                            ? colors.brandSecondary
-                            : colors.cardBackground,
-                        borderColor:
-                          periodFilter === 'all'
-                            ? colors.brandSecondary
-                            : colors.separator,
-                      },
+                      periodFilter === 'all' && styles.periodChipActive,
                     ]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: periodFilter === 'all' }}
@@ -1334,13 +1132,7 @@ export default function StandaloneBudgetScreen() {
                     <Text
                       style={[
                         styles.periodChipText,
-                        {
-                          fontFamily: fontFamilies.sansMedium,
-                          color:
-                            periodFilter === 'all'
-                              ? colors.onBrandSecondary
-                              : colors.secondaryText,
-                        },
+                        periodFilter === 'all' && styles.periodChipTextActive,
                       ]}
                     >
                       All
@@ -1356,14 +1148,7 @@ export default function StandaloneBudgetScreen() {
                         onPress={() => setPeriodFilter(opt.value)}
                         style={[
                           styles.periodChip,
-                          {
-                            backgroundColor: selected
-                              ? colors.brandSecondary
-                              : colors.cardBackground,
-                            borderColor: selected
-                              ? colors.brandSecondary
-                              : colors.separator,
-                          },
+                          selected && styles.periodChipActive,
                         ]}
                         accessibilityRole="button"
                         accessibilityState={{ selected }}
@@ -1371,24 +1156,12 @@ export default function StandaloneBudgetScreen() {
                         <Text
                           style={[
                             styles.periodChipText,
-                            {
-                              fontFamily: fontFamilies.sansMedium,
-                              color: selected
-                                ? colors.onBrandSecondary
-                                : colors.secondaryText,
-                            },
+                            selected && styles.periodChipTextActive,
                           ]}
                         >
                           {opt.label}
                         </Text>
-                        {hasDueSoon ? (
-                          <View
-                            style={[
-                              styles.amberDot,
-                              { backgroundColor: colors.brandPrimary },
-                            ]}
-                          />
-                        ) : null}
+                        {hasDueSoon ? <View style={styles.amberDot} /> : null}
                       </Pressable>
                     )
                   })}
@@ -1396,30 +1169,9 @@ export default function StandaloneBudgetScreen() {
 
                 {/* List Cards */}
                 {filteredLists.length === 0 ? (
-                  <View
-                    style={[
-                      styles.noMatchCard,
-                      {
-                        backgroundColor: colors.cardBackground,
-                        borderColor: colors.separator,
-                        borderRadius: radii.radius12,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.noMatchTitle,
-                        { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-                      ]}
-                    >
-                      No matching budget lists
-                    </Text>
-                    <Text
-                      style={[
-                        styles.noMatchSub,
-                        { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                      ]}
-                    >
+                  <View style={styles.emptyCard}>
+                    <Text style={styles.emptyTitle}>No matching budget lists</Text>
+                    <Text style={styles.emptySubtitle}>
                       Try clearing your search or switching period filter.
                     </Text>
                   </View>
@@ -1427,212 +1179,174 @@ export default function StandaloneBudgetScreen() {
                   filteredLists.map((list) => {
                     const t = getListTotals(list)
                     const dueSoon = isDueSoon(list.dueDate)
-                    const accentHex = categoryColors[list.accentColor]
+                    const accentHex = categoryColours[list.accentColor]
                     const barColor =
                       t.isOverBudget || t.percent >= 100
                         ? colors.destructive
-                        : t.percent >= 80
-                        ? colors.brandPrimary
-                        : colors.brandSecondary
+                        : accentHex
 
                     return (
                       <Pressable
                         key={list.id}
                         onPress={() => setSelectedListId(list.id)}
-                        style={[
-                          styles.listCard,
-                          {
-                            backgroundColor: colors.cardBackground,
-                            borderColor: colors.separator,
-                            borderRadius: radii.radius12,
-                          },
-                        ]}
+                        style={styles.listCard}
                         accessibilityRole="button"
                         accessibilityLabel={`Open ${list.name}`}
                       >
-                        <View style={styles.listCardTop}>
-                          <View
-                            style={[
-                              styles.verticalAccent,
-                              { backgroundColor: accentHex },
-                            ]}
-                          />
-
-                          <View style={styles.listCardCenter}>
-                            <View style={styles.listTitleRow}>
-                              <Text
-                                style={[
-                                  styles.listCardTitle,
-                                  {
-                                    fontFamily: fontFamilies.serifSemiBold,
-                                    color: colors.primaryText,
-                                  },
-                                ]}
-                                numberOfLines={1}
-                              >
-                                {list.name}
-                              </Text>
-                              {list.isPinned ? (
-                                <Pin
-                                  size={14}
-                                  color={colors.brandPrimaryText}
-                                  fill={colors.brandPrimary}
-                                />
-                              ) : null}
-                            </View>
-
-                            <View style={styles.listMetaRow}>
-                              <Text
-                                style={[
-                                  styles.listCardCaption,
-                                  {
-                                    fontFamily: fontFamilies.sans,
-                                    color: colors.secondaryText,
-                                  },
-                                ]}
-                                numberOfLines={1}
-                              >
-                                {getPeriodLabel(list.period)} · {t.totalCount}{' '}
-                                {t.totalCount === 1 ? 'item' : 'items'}
-                                {list.dueDate
-                                  ? ` · Due ${formatShortDate(list.dueDate)}`
-                                  : ''}
-                              </Text>
-                              {dueSoon ? (
-                                <View
-                                  style={[
-                                    styles.amberDot,
-                                    { backgroundColor: colors.brandPrimary },
-                                  ]}
-                                />
-                              ) : null}
-                            </View>
-                          </View>
-
-                          <View style={styles.listCardRight}>
-                            <MoneyText kobo={t.spentKobo} fontSize={15} />
-                            {t.effectiveCeilingKobo > 0 ? (
-                              <Text
-                                style={[
-                                  styles.ofCeilingText,
-                                  {
-                                    fontFamily: fontFamilies.sans,
-                                    color: colors.secondaryText,
-                                  },
-                                ]}
-                              >
-                                of{' '}
-                                <MoneyText
-                                  kobo={t.effectiveCeilingKobo}
-                                  fontSize={12}
-                                  weight="400"
-                                  color={colors.secondaryText}
-                                />
-                              </Text>
-                            ) : null}
-                          </View>
-
-                          <Pressable
-                            onPress={(e) => {
-                              e.stopPropagation()
-                              setCardMenuTarget(list)
-                            }}
-                            style={styles.cardMoreBtn}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Actions for ${list.name}`}
-                          >
-                            <MoreHorizontal
-                              size={18}
-                              color={colors.secondaryText}
+                        <View style={styles.listCardHeader}>
+                          <View style={styles.listHeaderLeft}>
+                            <View
+                              style={[
+                                styles.listDotIndicator,
+                                { backgroundColor: accentHex },
+                              ]}
                             />
-                          </Pressable>
+                            <View style={{ flex: 1 }}>
+                              <View style={styles.listTitleRow}>
+                                <Text
+                                  style={styles.listNameText}
+                                  numberOfLines={1}
+                                >
+                                  {list.name}
+                                </Text>
+                                {list.isPinned ? (
+                                  <View style={styles.pinnedBadge}>
+                                    <Pin
+                                      size={10}
+                                      color="#FF9500"
+                                      fill="#FF9500"
+                                    />
+                                  </View>
+                                ) : null}
+                              </View>
+
+                              <View style={styles.listMetaRow}>
+                                <Text
+                                  style={styles.listSubText}
+                                  numberOfLines={1}
+                                >
+                                  {t.effectiveCeilingKobo > 0 ? (
+                                    <>
+                                      <MoneyText
+                                        kobo={t.spentKobo}
+                                        fontSize={12}
+                                        weight="400"
+                                        color={colors.secondaryText}
+                                      />{' '}
+                                      of{' '}
+                                      <MoneyText
+                                        kobo={t.effectiveCeilingKobo}
+                                        fontSize={12}
+                                        weight="400"
+                                        color={colors.secondaryText}
+                                      />{' '}
+                                      ·{' '}
+                                      {t.isOverBudget ? (
+                                        <Text style={{ color: colors.destructive }}>
+                                          Over by{' '}
+                                          <MoneyText
+                                            kobo={Math.abs(t.remainingKobo)}
+                                            fontSize={12}
+                                            weight="500"
+                                            color={colors.destructive}
+                                            showSign={false}
+                                          />
+                                        </Text>
+                                      ) : (
+                                        <>
+                                          <MoneyText
+                                            kobo={t.remainingKobo}
+                                            fontSize={12}
+                                            weight="400"
+                                            color={colors.secondaryText}
+                                          />{' '}
+                                          left
+                                        </>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <>
+                                      Planned:{' '}
+                                      <MoneyText
+                                        kobo={t.plannedKobo}
+                                        fontSize={12}
+                                        weight="400"
+                                        color={colors.secondaryText}
+                                      />{' '}
+                                      · Open list
+                                    </>
+                                  )}
+                                </Text>
+                              </View>
+
+                              <View style={styles.listMetaRow}>
+                                <Text
+                                  style={styles.listSubMeta}
+                                  numberOfLines={1}
+                                >
+                                  {getPeriodLabel(list.period)} · {t.totalCount}{' '}
+                                  {t.totalCount === 1 ? 'item' : 'items'}
+                                  {list.dueDate
+                                    ? ` · Due ${formatShortDate(list.dueDate)}`
+                                    : ''}
+                                </Text>
+                                {dueSoon ? <View style={styles.amberDot} /> : null}
+                              </View>
+                            </View>
+                          </View>
+
+                          <View style={styles.listHeaderRight}>
+                            {t.effectiveCeilingKobo > 0 ? (
+                              <View
+                                style={[
+                                  styles.listProgressPill,
+                                  t.isOverBudget && {
+                                    backgroundColor: 'rgba(179, 38, 30, 0.12)',
+                                  },
+                                ]}
+                              >
+                                <Text
+                                  style={[
+                                    styles.listProgressText,
+                                    t.isOverBudget && {
+                                      color: colors.destructive,
+                                    },
+                                  ]}
+                                >
+                                  {t.percent}%
+                                </Text>
+                              </View>
+                            ) : null}
+                            <Pressable
+                              onPress={(e) => {
+                                e.stopPropagation()
+                                setCardMenuTarget(list)
+                              }}
+                              style={styles.cardMoreBtn}
+                              accessibilityRole="button"
+                              accessibilityLabel={`Actions for ${list.name}`}
+                            >
+                              <MoreHorizontal
+                                size={17}
+                                color={colors.secondaryText}
+                              />
+                            </Pressable>
+                          </View>
                         </View>
 
                         {t.effectiveCeilingKobo > 0 ? (
-                          <View style={styles.cardProgressWrap}>
-                            <View style={styles.progressRow}>
-                              <View
-                                style={[
-                                  styles.progressTrack,
-                                  { backgroundColor: colors.separator },
-                                ]}
-                              >
-                                <View
-                                  style={[
-                                    styles.progressFill,
-                                    {
-                                      width: `${Math.min(t.percent, 100)}%`,
-                                      backgroundColor: barColor,
-                                    },
-                                  ]}
-                                />
-                              </View>
-                              <Text
-                                style={[
-                                  styles.percentText,
-                                  {
-                                    fontFamily: fontFamilies.sansSemiBold,
-                                    color: t.isOverBudget
-                                      ? colors.destructive
-                                      : colors.primaryText,
-                                  },
-                                ]}
-                              >
-                                {t.percent}%
-                              </Text>
-                            </View>
-                            <Text
+                          <View style={styles.listProgressTrack}>
+                            <View
                               style={[
-                                styles.remainingCardLine,
+                                styles.listProgressFill,
                                 {
-                                  fontFamily: fontFamilies.sansMedium,
-                                  color: t.isOverBudget
-                                    ? colors.destructive
-                                    : colors.positive,
+                                  width: `${Math.min(t.percent, 100)}%`,
+                                  backgroundColor: barColor,
                                 },
                               ]}
-                            >
-                              {t.isOverBudget ? (
-                                <>
-                                  Over budget by{' '}
-                                  <MoneyText
-                                    kobo={Math.abs(t.remainingKobo)}
-                                    fontSize={12.5}
-                                    color={colors.destructive}
-                                    showSign={false}
-                                  />
-                                </>
-                              ) : (
-                                <>
-                                  <MoneyText
-                                    kobo={t.remainingKobo}
-                                    fontSize={12.5}
-                                    color={colors.positive}
-                                  />{' '}
-                                  remaining
-                                </>
-                              )}
-                            </Text>
+                            />
                           </View>
-                        ) : (
-                          <Text
-                            style={[
-                              styles.openListCaption,
-                              {
-                                fontFamily: fontFamilies.sans,
-                                color: colors.secondaryText,
-                              },
-                            ]}
-                          >
-                            Planned total:{' '}
-                            <MoneyText
-                              kobo={t.plannedKobo}
-                              fontSize={13}
-                              color={colors.primaryText}
-                            />{' '}
-                            · No ceiling set
-                          </Text>
-                        )}
+                        ) : null}
                       </Pressable>
                     )
                   })
@@ -1680,27 +1394,11 @@ export default function StandaloneBudgetScreen() {
               accessibilityLabel="Close list actions"
             />
             <Pressable
-              style={[
-                styles.actionSheet,
-                {
-                  backgroundColor: colors.cardBackground,
-                  borderColor: colors.separator,
-                  borderTopLeftRadius: radii.radius16,
-                  borderTopRightRadius: radii.radius16,
-                },
-              ]}
+              style={styles.actionSheet}
               onPress={(e) => e.stopPropagation()}
             >
-              <View
-                style={[styles.dragHandle, { backgroundColor: colors.separator }]}
-              />
-              <Text
-                style={[
-                  styles.sheetTitle,
-                  { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-                ]}
-                numberOfLines={1}
-              >
+              <View style={styles.dragHandle} />
+              <Text style={styles.sheetTitle} numberOfLines={1}>
                 {cardMenuTarget.name}
               </Text>
 
@@ -1711,18 +1409,11 @@ export default function StandaloneBudgetScreen() {
                   setEditingList(target)
                   setListEditorVisible(true)
                 }}
-                style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+                style={styles.sheetRow}
                 accessibilityRole="button"
               >
                 <Pencil size={18} color={colors.primaryText} />
-                <Text
-                  style={[
-                    styles.sheetRowText,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                  ]}
-                >
-                  Edit list details
-                </Text>
+                <Text style={styles.sheetRowText}>Edit list details</Text>
               </Pressable>
 
               <Pressable
@@ -1731,18 +1422,11 @@ export default function StandaloneBudgetScreen() {
                   setCardMenuTarget(null)
                   setSplitListId(id)
                 }}
-                style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+                style={styles.sheetRow}
                 accessibilityRole="button"
               >
                 <Users size={18} color={colors.primaryText} />
-                <Text
-                  style={[
-                    styles.sheetRowText,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                  ]}
-                >
-                  Split calculator
-                </Text>
+                <Text style={styles.sheetRowText}>Split calculator</Text>
               </Pressable>
 
               <Pressable
@@ -1751,18 +1435,11 @@ export default function StandaloneBudgetScreen() {
                   setCardMenuTarget(null)
                   handleDuplicateList(id)
                 }}
-                style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+                style={styles.sheetRow}
                 accessibilityRole="button"
               >
                 <Copy size={18} color={colors.primaryText} />
-                <Text
-                  style={[
-                    styles.sheetRowText,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                  ]}
-                >
-                  Duplicate list
-                </Text>
+                <Text style={styles.sheetRowText}>Duplicate list</Text>
               </Pressable>
 
               <Pressable
@@ -1771,16 +1448,11 @@ export default function StandaloneBudgetScreen() {
                   setCardMenuTarget(null)
                   handlePinToggle(id)
                 }}
-                style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+                style={styles.sheetRow}
                 accessibilityRole="button"
               >
                 <Pin size={18} color={colors.primaryText} />
-                <Text
-                  style={[
-                    styles.sheetRowText,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                  ]}
-                >
+                <Text style={styles.sheetRowText}>
                   {cardMenuTarget.isPinned ? 'Unpin from top' : 'Pin to top'}
                 </Text>
               </Pressable>
@@ -1792,18 +1464,11 @@ export default function StandaloneBudgetScreen() {
                   setExportDefaultIds([id])
                   setExportVisible(true)
                 }}
-                style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+                style={styles.sheetRow}
                 accessibilityRole="button"
               >
                 <FileDown size={18} color={colors.primaryText} />
-                <Text
-                  style={[
-                    styles.sheetRowText,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                  ]}
-                >
-                  Export CSV
-                </Text>
+                <Text style={styles.sheetRowText}>Export CSV</Text>
               </Pressable>
 
               <Pressable
@@ -1812,18 +1477,11 @@ export default function StandaloneBudgetScreen() {
                   setCardMenuTarget(null)
                   handleArchiveList(id)
                 }}
-                style={[styles.sheetRow, { borderBottomColor: colors.separator }]}
+                style={styles.sheetRow}
                 accessibilityRole="button"
               >
                 <Archive size={18} color={colors.primaryText} />
-                <Text
-                  style={[
-                    styles.sheetRowText,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                  ]}
-                >
-                  Archive list
-                </Text>
+                <Text style={styles.sheetRowText}>Archive list</Text>
               </Pressable>
 
               <Pressable
@@ -1839,7 +1497,10 @@ export default function StandaloneBudgetScreen() {
                 <Text
                   style={[
                     styles.sheetRowText,
-                    { fontFamily: fontFamilies.sansSemiBold, color: colors.destructive },
+                    {
+                      fontFamily: fontFamilies.sansSemiBold,
+                      color: colors.destructive,
+                    },
                   ]}
                 >
                   Delete list
@@ -1889,28 +1550,11 @@ export default function StandaloneBudgetScreen() {
         onDone={(msg) => showSnackbar({ message: msg })}
       />
 
-      {/* 5-Second Undo Snackbar (DESIGN.md §6.1) */}
+      {/* 5-Second Undo Snackbar */}
       {snackbar ? (
-        <View
-          pointerEvents="box-none"
-          style={styles.snackbarWrap}
-        >
-          <View
-            style={[
-              styles.snackbarCard,
-              {
-                backgroundColor: colors.primaryText,
-                borderRadius: radii.radius12,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.snackbarText,
-                { fontFamily: fontFamilies.sansMedium, color: colors.background },
-              ]}
-              numberOfLines={2}
-            >
+        <View pointerEvents="box-none" style={styles.snackbarWrap}>
+          <View style={styles.snackbarCard}>
+            <Text style={styles.snackbarText} numberOfLines={2}>
               {snackbar.message}
             </Text>
             {snackbar.undoLabel && snackbar.onUndo ? (
@@ -1919,12 +1563,7 @@ export default function StandaloneBudgetScreen() {
                 style={styles.snackbarUndoBtn}
                 accessibilityRole="button"
               >
-                <Text
-                  style={[
-                    styles.snackbarUndoText,
-                    { fontFamily: fontFamilies.sansSemiBold, color: colors.brandPrimary },
-                  ]}
-                >
+                <Text style={styles.snackbarUndoText}>
                   {snackbar.undoLabel}
                 </Text>
               </Pressable>
@@ -1937,116 +1576,187 @@ export default function StandaloneBudgetScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: {
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#FBF8F1',
+    position: 'relative',
+  },
+  ambientBlobAmber: {
+    position: 'absolute',
+    top: -50,
+    right: -50,
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: 'rgba(245, 166, 35, 0.08)',
+  },
+  ambientBlobGreen: {
+    position: 'absolute',
+    top: 240,
+    left: -60,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: 'rgba(31, 93, 58, 0.05)',
+  },
+  container: {
     flex: 1,
   },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
+  content: {
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 92,
     gap: 14,
   },
-  headerRow: {
+  header: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 2,
   },
   screenTitle: {
+    fontFamily: fontFamilies.serifSemiBold,
     fontSize: 26,
     lineHeight: 32,
+    color: colors.primaryText,
+    letterSpacing: -0.3,
+  },
+  screenSubtitle: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 13,
+    color: colors.secondaryText,
+    marginTop: 2,
   },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  iconPillBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
+  exportCircleBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primaryHeaderBtn: {
-    minHeight: 44,
-    paddingHorizontal: 14,
+  primaryAddBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    backgroundColor: colors.brandSecondary,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    minHeight: 40,
+    borderRadius: 999,
   },
-  primaryHeaderBtnText: {
-    fontSize: 14,
+  primaryAddBtnText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 12.5,
+    color: '#FFFFFF',
   },
+
+  /* View Switcher (matching budgets.tsx) */
   segmentContainer: {
     flexDirection: 'row',
-    padding: 4,
+    backgroundColor: '#F5F0E4',
+    borderRadius: 12,
+    padding: 3,
     borderWidth: 1,
-    gap: 4,
+    borderColor: '#EAE6DC',
   },
   segmentTab: {
     flex: 1,
-    minHeight: 40,
-    borderRadius: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 5,
+    paddingVertical: 8,
+    borderRadius: 9,
+  },
+  segmentTabActive: {
+    backgroundColor: '#FFFFFF',
   },
   segmentTabText: {
-    fontSize: 13,
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 12,
+    color: colors.secondaryText,
   },
+  segmentTabTextActive: {
+    fontFamily: fontFamilies.sansSemiBold,
+    color: '#142019',
+  },
+
+  /* Empty State */
   emptyStateCard: {
-    borderWidth: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
     padding: 24,
     alignItems: 'center',
-    gap: 12,
-    marginTop: 8,
+    borderWidth: 1,
+    borderColor: '#EAE6DC',
+    gap: 10,
+    marginTop: 4,
   },
   emptyMascot: {
     width: 140,
     height: 140,
   },
   emptyTitle: {
-    fontSize: 22,
-    lineHeight: 28,
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 19,
+    lineHeight: 24,
+    color: colors.primaryText,
     textAlign: 'center',
   },
-  emptyBody: {
-    fontSize: 15,
-    lineHeight: 22,
+  emptySubtitle: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 13.5,
+    lineHeight: 20,
+    color: colors.secondaryText,
     textAlign: 'center',
   },
   emptyPrimaryBtn: {
     width: '100%',
     minHeight: 48,
     marginTop: 4,
+    backgroundColor: colors.brandSecondary,
+    borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 7,
   },
   emptyPrimaryBtnText: {
-    fontSize: 15,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 14.5,
+    color: '#FFFFFF',
   },
   emptySecondaryLink: {
-    minHeight: 44,
+    minHeight: 40,
     justifyContent: 'center',
     paddingHorizontal: 12,
   },
   emptySecondaryText: {
-    fontSize: 14,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 13.5,
+    color: colors.brandSecondaryText,
   },
+
   listsTabContent: {
     gap: 12,
   },
+
+  /* Overview Card (matching budgets.tsx) */
   overviewCard: {
-    borderWidth: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
     padding: 16,
+    borderWidth: 1,
+    borderColor: '#EAE6DC',
     gap: 12,
   },
   overviewTopRow: {
@@ -2054,33 +1764,28 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
-  overviewStat: {
-    gap: 2,
+  overviewStatCol: {
+    gap: 3,
   },
-  microLabel: {
-    fontSize: 11,
-    lineHeight: 14,
+  overviewStatColRight: {
+    alignItems: 'flex-end',
+    gap: 3,
+  },
+  statLabel: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 10.5,
     letterSpacing: 0.6,
+    color: colors.secondaryText,
   },
-  progressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  progressTrack: {
-    flex: 1,
+  progressBarTrack: {
     height: 8,
+    backgroundColor: '#EBE5D8',
     borderRadius: 999,
     overflow: 'hidden',
   },
-  progressFill: {
+  progressBarFill: {
     height: '100%',
     borderRadius: 999,
-  },
-  percentText: {
-    fontSize: 13,
-    minWidth: 36,
-    textAlign: 'right',
   },
   overviewFooter: {
     flexDirection: 'row',
@@ -2088,132 +1793,198 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  statusPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+  remainingPill: {
+    backgroundColor: colors.brandSecondaryTint,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
     borderRadius: 999,
   },
-  statusPillText: {
-    fontSize: 12.5,
+  remainingPillText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 11.5,
+    color: colors.brandSecondaryText,
   },
-  footerMeta: {
-    fontSize: 12.5,
+  overBudgetPill: {
+    backgroundColor: 'rgba(179, 38, 30, 0.12)',
   },
-  searchBox: {
-    minHeight: 48,
-    borderWidth: 1,
-    paddingHorizontal: 12,
+  overBudgetPillText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 11.5,
+    color: colors.destructive,
+  },
+  cycleMetaText: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 11.5,
+    color: colors.secondaryText,
+  },
+
+  /* Search bar */
+  searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 9,
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: '#EAE6DC',
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    fontFamily: fontFamilies.sans,
+    fontSize: 13.5,
+    color: colors.primaryText,
     paddingVertical: 8,
   },
   clearSearchBtn: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
   },
+
+  /* Period Filter Chips */
   periodChipsRow: {
     gap: 8,
     paddingVertical: 2,
   },
   periodChip: {
-    minHeight: 38,
-    paddingHorizontal: 14,
+    minHeight: 36,
+    paddingHorizontal: 13,
     borderRadius: 999,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
+    backgroundColor: '#FFFFFF',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
+  periodChipActive: {
+    backgroundColor: colors.brandSecondary,
+    borderColor: colors.brandSecondary,
+  },
   periodChipText: {
-    fontSize: 13,
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 12.5,
+    color: colors.secondaryText,
+  },
+  periodChipTextActive: {
+    fontFamily: fontFamilies.sansSemiBold,
+    color: '#FFFFFF',
   },
   amberDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
+    backgroundColor: colors.brandPrimary,
   },
-  noMatchCard: {
-    borderWidth: 1,
-    padding: 20,
+
+  emptyCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
+    padding: 24,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#EAE6DC',
     gap: 6,
   },
-  noMatchTitle: {
-    fontSize: 17,
-  },
-  noMatchSub: {
-    fontSize: 14,
-    textAlign: 'center',
-  },
+
+  /* List Cards (matching budgets.tsx) */
   listCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 16,
     borderWidth: 1,
-    padding: 14,
+    borderColor: '#EAE6DC',
     gap: 10,
   },
-  listCardTop: {
+  listCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  listHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-  },
-  verticalAccent: {
-    width: 8,
-    height: 36,
-    borderRadius: 4,
-  },
-  listCardCenter: {
     flex: 1,
-    gap: 2,
+    marginRight: 8,
+  },
+  listDotIndicator: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
   },
   listTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  listCardTitle: {
-    fontSize: 18,
-    lineHeight: 24,
+  listNameText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 15,
+    color: colors.primaryText,
     flexShrink: 1,
+  },
+  pinnedBadge: {
+    backgroundColor: '#FFF4E5',
+    padding: 3,
+    borderRadius: 999,
   },
   listMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  listCardCaption: {
-    fontSize: 13,
-    lineHeight: 18,
+  listSubText: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 12,
+    color: colors.secondaryText,
+    marginTop: 2,
     flexShrink: 1,
   },
-  listCardRight: {
-    alignItems: 'flex-end',
-    gap: 1,
+  listSubMeta: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 11.5,
+    color: colors.secondaryText,
+    marginTop: 1,
+    flexShrink: 1,
   },
-  ofCeilingText: {
-    fontSize: 12,
-    lineHeight: 16,
+  listHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  listProgressPill: {
+    backgroundColor: '#F5F0E4',
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  listProgressText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 11,
+    color: colors.primaryText,
   },
   cardMoreBtn: {
-    width: 36,
-    height: 44,
+    width: 34,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardProgressWrap: {
-    gap: 6,
+  listProgressTrack: {
+    height: 6,
+    backgroundColor: '#EBE5D8',
+    borderRadius: 999,
+    overflow: 'hidden',
   },
-  remainingCardLine: {
-    fontSize: 12.5,
+  listProgressFill: {
+    height: '100%',
+    borderRadius: 999,
   },
-  openListCaption: {
-    fontSize: 13,
-  },
+
+  /* Bottom Sheet */
   actionBackdrop: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -2222,7 +1993,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 430,
     alignSelf: 'center',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
+    borderColor: '#EAE6DC',
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
     paddingHorizontal: 20,
     paddingTop: 10,
     paddingBottom: 24,
@@ -2231,12 +2006,15 @@ const styles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 2,
+    backgroundColor: '#E6E4DA',
     alignSelf: 'center',
     marginBottom: 12,
   },
   sheetTitle: {
+    fontFamily: fontFamilies.serifSemiBold,
     fontSize: 19,
     lineHeight: 24,
+    color: colors.primaryText,
     marginBottom: 8,
   },
   sheetRow: {
@@ -2245,10 +2023,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     borderBottomWidth: 1,
+    borderBottomColor: '#F0ECE1',
   },
   sheetRowText: {
-    fontSize: 15,
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 14.5,
+    color: colors.primaryText,
   },
+
+  /* Undo Snackbar */
   snackbarWrap: {
     position: 'absolute',
     left: 16,
@@ -2257,6 +2040,8 @@ const styles = StyleSheet.create({
     zIndex: 100,
   },
   snackbarCard: {
+    backgroundColor: colors.primaryText,
+    borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 12,
     flexDirection: 'row',
@@ -2265,15 +2050,19 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   snackbarText: {
+    fontFamily: fontFamilies.sansMedium,
     fontSize: 13.5,
+    color: '#FBF8F1',
     flex: 1,
   },
   snackbarUndoBtn: {
-    minHeight: 36,
+    minHeight: 34,
     paddingHorizontal: 8,
     justifyContent: 'center',
   },
   snackbarUndoText: {
+    fontFamily: fontFamilies.sansSemiBold,
     fontSize: 14,
+    color: colors.brandPrimary,
   },
 })

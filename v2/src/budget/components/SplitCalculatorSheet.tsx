@@ -1,14 +1,8 @@
 import React, { useMemo, useState } from 'react'
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native'
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Copy, Minus, Plus, Users, X } from 'lucide-react-native'
 import FocusBackdrop from '../../components/FocusBackdrop'
-import { useTheme } from '../../theme/tokens'
+import { colors, fontFamilies } from '../../theme/tokens'
 import MoneyText from '../MoneyText'
 import { copyTextToClipboard } from '../storage'
 import { BudgetList, formatNairaString, getItemTotalKobo } from '../types'
@@ -28,7 +22,6 @@ export function SplitCalculatorSheet({
   onClose,
   onCopied,
 }: SplitCalculatorSheetProps) {
-  const { colors, fontFamilies, radii } = useTheme()
   const [peopleCount, setPeopleCount] = useState(2)
   const [mode, setMode] = useState<'all' | 'checked'>('all')
 
@@ -78,58 +71,30 @@ export function SplitCalculatorSheet({
       onRequestClose={onClose}
     >
       <View style={styles.backdrop}>
-        <FocusBackdrop onPress={onClose} accessibilityLabel="Close split calculator" />
+        <FocusBackdrop
+          onPress={onClose}
+          accessibilityLabel="Close split calculator"
+        />
 
-        <Pressable
-          style={[
-            styles.sheetCard,
-            {
-              backgroundColor: colors.cardBackground,
-              borderColor: colors.separator,
-              borderRadius: radii.radius16,
-            },
-          ]}
-          onPress={(e) => e.stopPropagation()}
-        >
+        <Pressable style={styles.sheetCard} onPress={(e) => e.stopPropagation()}>
           <View style={styles.headerRow}>
             <View style={styles.titlePair}>
-              <Users size={20} color={colors.brandSecondaryText} />
-              <Text
-                style={[
-                  styles.title,
-                  { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-                ]}
-              >
-                Split calculator
-              </Text>
+              <Users size={18} color={colors.brandSecondaryText} />
+              <Text style={styles.title}>Split calculator</Text>
             </View>
             <Pressable
               onPress={onClose}
-              style={[styles.closeBtn, { backgroundColor: colors.background }]}
+              style={styles.closeBtn}
               accessibilityRole="button"
               accessibilityLabel="Close"
             >
-              <X size={18} color={colors.primaryText} />
+              <X size={16} color={colors.primaryText} />
             </Pressable>
           </View>
 
           {/* List Total Preamble */}
-          <View
-            style={[
-              styles.preambleBox,
-              {
-                backgroundColor: colors.background,
-                borderColor: colors.separator,
-                borderRadius: radii.radius12,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.preambleCaption,
-                { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-              ]}
-            >
+          <View style={styles.preambleBox}>
+            <Text style={styles.preambleCaption}>
               {list.name} · {relevantItems.length}{' '}
               {relevantItems.length === 1 ? 'item' : 'items'}
             </Text>
@@ -143,18 +108,13 @@ export function SplitCalculatorSheet({
             />
           </View>
 
-          {/* Mode Toggle */}
-          <View
-            style={[
-              styles.segmentRow,
-              { backgroundColor: colors.background, borderColor: colors.separator },
-            ]}
-          >
+          {/* Mode Toggle — warm sand switcher matching budgets.tsx */}
+          <View style={styles.segmentRow}>
             <Pressable
               onPress={() => setMode('all')}
               style={[
                 styles.segmentBtn,
-                mode === 'all' && { backgroundColor: colors.brandSecondary },
+                mode === 'all' && styles.segmentBtnActive,
               ]}
               accessibilityRole="button"
               accessibilityState={{ selected: mode === 'all' }}
@@ -162,10 +122,7 @@ export function SplitCalculatorSheet({
               <Text
                 style={[
                   styles.segmentText,
-                  {
-                    fontFamily: fontFamilies.sansSemiBold,
-                    color: mode === 'all' ? colors.onBrandSecondary : colors.secondaryText,
-                  },
+                  mode === 'all' && styles.segmentTextActive,
                 ]}
               >
                 All items ({list.items.length})
@@ -175,7 +132,7 @@ export function SplitCalculatorSheet({
               onPress={() => setMode('checked')}
               style={[
                 styles.segmentBtn,
-                mode === 'checked' && { backgroundColor: colors.brandSecondary },
+                mode === 'checked' && styles.segmentBtnActive,
               ]}
               accessibilityRole="button"
               accessibilityState={{ selected: mode === 'checked' }}
@@ -183,11 +140,7 @@ export function SplitCalculatorSheet({
               <Text
                 style={[
                   styles.segmentText,
-                  {
-                    fontFamily: fontFamilies.sansSemiBold,
-                    color:
-                      mode === 'checked' ? colors.onBrandSecondary : colors.secondaryText,
-                  },
+                  mode === 'checked' && styles.segmentTextActive,
                 ]}
               >
                 Checked only ({list.items.filter((i) => i.checked).length})
@@ -198,54 +151,32 @@ export function SplitCalculatorSheet({
           {/* People Count Stepper (2 to 10) */}
           <View style={styles.sectionGap}>
             <View style={styles.stepperHeader}>
-              <Text
-                style={[
-                  styles.label,
-                  { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-                ]}
-              >
-                Split between people (2–10)
-              </Text>
+              <Text style={styles.label}>SPLIT BETWEEN PEOPLE (2–10)</Text>
               <View style={styles.stepperControls}>
                 <Pressable
                   onPress={() => stepPeople(-1)}
                   disabled={peopleCount <= 2}
                   style={[
                     styles.stepCircle,
-                    {
-                      backgroundColor: colors.background,
-                      borderColor: colors.borderStrong,
-                      opacity: peopleCount <= 2 ? 0.4 : 1,
-                    },
+                    peopleCount <= 2 && { opacity: 0.4 },
                   ]}
                   accessibilityRole="button"
                   accessibilityLabel="Fewer people"
                 >
-                  <Minus size={16} color={colors.primaryText} />
+                  <Minus size={15} color={colors.primaryText} />
                 </Pressable>
-                <Text
-                  style={[
-                    styles.peopleValue,
-                    { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-                  ]}
-                >
-                  {peopleCount}
-                </Text>
+                <Text style={styles.peopleValue}>{peopleCount}</Text>
                 <Pressable
                   onPress={() => stepPeople(1)}
                   disabled={peopleCount >= 10}
                   style={[
                     styles.stepCircle,
-                    {
-                      backgroundColor: colors.background,
-                      borderColor: colors.borderStrong,
-                      opacity: peopleCount >= 10 ? 0.4 : 1,
-                    },
+                    peopleCount >= 10 && { opacity: 0.4 },
                   ]}
                   accessibilityRole="button"
                   accessibilityLabel="More people"
                 >
-                  <Plus size={16} color={colors.primaryText} />
+                  <Plus size={15} color={colors.primaryText} />
                 </Pressable>
               </View>
             </View>
@@ -259,14 +190,7 @@ export function SplitCalculatorSheet({
                     onPress={() => setPeopleCount(n)}
                     style={[
                       styles.presetBtn,
-                      {
-                        backgroundColor: selected
-                          ? colors.brandSecondary
-                          : colors.background,
-                        borderColor: selected
-                          ? colors.brandSecondary
-                          : colors.separator,
-                      },
+                      selected && styles.presetBtnSelected,
                     ]}
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
@@ -274,10 +198,7 @@ export function SplitCalculatorSheet({
                     <Text
                       style={[
                         styles.presetText,
-                        {
-                          fontFamily: fontFamilies.sansSemiBold,
-                          color: selected ? colors.onBrandSecondary : colors.primaryText,
-                        },
+                        selected && styles.presetTextSelected,
                       ]}
                     >
                       {n}
@@ -289,23 +210,8 @@ export function SplitCalculatorSheet({
           </View>
 
           {/* Result Card */}
-          <View
-            style={[
-              styles.resultCard,
-              {
-                backgroundColor: colors.brandSecondaryTint,
-                borderRadius: radii.radius12,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.resultLabel,
-                { fontFamily: fontFamilies.sansMedium, color: colors.brandSecondaryText },
-              ]}
-            >
-              Each person pays
-            </Text>
+          <View style={styles.resultCard}>
+            <Text style={styles.resultLabel}>Each person pays</Text>
             <MoneyText
               kobo={perPersonKobo}
               fontSize={24}
@@ -315,21 +221,11 @@ export function SplitCalculatorSheet({
               color={colors.brandSecondaryText}
             />
             {remainderKobo > 0 ? (
-              <Text
-                style={[
-                  styles.remainderText,
-                  { fontFamily: fontFamilies.sans, color: colors.brandSecondaryText },
-                ]}
-              >
+              <Text style={styles.remainderText}>
                 {formatNairaString(remainderKobo)} remainder to the host
               </Text>
             ) : (
-              <Text
-                style={[
-                  styles.remainderText,
-                  { fontFamily: fontFamilies.sans, color: colors.brandSecondaryText },
-                ]}
-              >
+              <Text style={styles.remainderText}>
                 Even split with zero remainder
               </Text>
             )}
@@ -339,23 +235,13 @@ export function SplitCalculatorSheet({
             onPress={handleCopySummary}
             style={({ pressed }) => [
               styles.primaryBtn,
-              {
-                backgroundColor: pressed ? '#DB9015' : colors.brandPrimary,
-                borderRadius: radii.radius12,
-              },
+              pressed && { backgroundColor: '#17472C' },
             ]}
             accessibilityRole="button"
             accessibilityLabel="Copy split summary"
           >
-            <Copy size={18} color={colors.onBrandPrimary} />
-            <Text
-              style={[
-                styles.primaryBtnText,
-                { fontFamily: fontFamilies.sansSemiBold, color: colors.onBrandPrimary },
-              ]}
-            >
-              Copy split summary
-            </Text>
+            <Copy size={17} color="#FFFFFF" />
+            <Text style={styles.primaryBtnText}>Copy split summary</Text>
           </Pressable>
         </Pressable>
       </View>
@@ -368,13 +254,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    padding: 20,
   },
   sheetCard: {
     width: '100%',
-    maxWidth: 398,
+    maxWidth: 380,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
     padding: 20,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     gap: 14,
   },
   headerRow: {
@@ -388,41 +277,60 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   title: {
-    fontSize: 20,
-    lineHeight: 26,
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 19,
+    lineHeight: 24,
+    color: colors.primaryText,
   },
   closeBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F5F1E8',
     alignItems: 'center',
     justifyContent: 'center',
   },
   preambleBox: {
+    backgroundColor: '#FAF7EF',
+    borderRadius: 14,
     padding: 14,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     gap: 4,
   },
   preambleCaption: {
-    fontSize: 13,
-    lineHeight: 18,
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 12.5,
+    lineHeight: 17,
+    color: colors.secondaryText,
   },
   segmentRow: {
     flexDirection: 'row',
-    borderRadius: 10,
+    backgroundColor: '#F5F0E4',
+    borderRadius: 12,
     padding: 3,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     gap: 4,
   },
   segmentBtn: {
     flex: 1,
-    minHeight: 40,
-    borderRadius: 8,
+    minHeight: 38,
+    borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  segmentBtnActive: {
+    backgroundColor: '#FFFFFF',
+  },
   segmentText: {
-    fontSize: 13,
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 12.5,
+    color: colors.secondaryText,
+  },
+  segmentTextActive: {
+    fontFamily: fontFamilies.sansSemiBold,
+    color: '#142019',
   },
   sectionGap: {
     gap: 10,
@@ -433,7 +341,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   label: {
-    fontSize: 13,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 10.5,
+    letterSpacing: 0.7,
+    color: colors.secondaryText,
   },
   stepperControls: {
     flexDirection: 'row',
@@ -441,17 +352,21 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   stepCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
+    backgroundColor: '#FAF7EF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   peopleValue: {
+    fontFamily: fontFamilies.serifSemiBold,
     fontSize: 20,
-    minWidth: 28,
+    minWidth: 26,
     textAlign: 'center',
+    color: colors.primaryText,
   },
   presetRow: {
     flexDirection: 'row',
@@ -459,28 +374,47 @@ const styles = StyleSheet.create({
   },
   presetBtn: {
     flex: 1,
-    minHeight: 40,
-    borderRadius: 8,
+    minHeight: 38,
+    borderRadius: 10,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
+    backgroundColor: '#FAF7EF',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  presetBtnSelected: {
+    backgroundColor: colors.brandSecondary,
+    borderColor: colors.brandSecondary,
+  },
   presetText: {
-    fontSize: 14,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 13.5,
+    color: colors.primaryText,
+  },
+  presetTextSelected: {
+    color: '#FFFFFF',
   },
   resultCard: {
+    backgroundColor: colors.brandSecondaryTint,
+    borderRadius: 16,
     padding: 16,
     alignItems: 'center',
     gap: 4,
   },
   resultLabel: {
+    fontFamily: fontFamilies.sansMedium,
     fontSize: 13,
+    color: colors.brandSecondaryText,
   },
   remainderText: {
-    fontSize: 13,
+    fontFamily: fontFamilies.sans,
+    fontSize: 12.5,
     marginTop: 2,
+    color: colors.brandSecondaryText,
   },
   primaryBtn: {
+    backgroundColor: colors.brandSecondary,
+    borderRadius: 12,
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
@@ -488,7 +422,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   primaryBtnText: {
-    fontSize: 15,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 14.5,
+    color: '#FFFFFF',
   },
 })
 

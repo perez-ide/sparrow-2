@@ -10,7 +10,7 @@ import {
 } from 'react-native'
 import { Check, Copy, FileDown, X } from 'lucide-react-native'
 import FocusBackdrop from '../../components/FocusBackdrop'
-import { useTheme } from '../../theme/tokens'
+import { categoryColours, colors, fontFamilies } from '../../theme/tokens'
 import {
   buildBudgetCsv,
   copyTextToClipboard,
@@ -34,7 +34,6 @@ export function ExportSheet({
   onClose,
   onDone,
 }: ExportSheetProps) {
-  const { colors, categoryColors, fontFamilies, radii } = useTheme()
   const [includeArchived, setIncludeArchived] = useState(false)
   const [selectedIds, setSelectedIds] = useState<string[]>([])
 
@@ -45,8 +44,8 @@ export function ExportSheet({
   useEffect(() => {
     if (!visible) return
     const hasArchivedDefault =
-      defaultSelectedIds?.some((id) =>
-        lists.find((l) => l.id === id)?.isArchived
+      defaultSelectedIds?.some(
+        (id) => lists.find((l) => l.id === id)?.isArchived
       ) ?? false
     setIncludeArchived(hasArchivedDefault)
 
@@ -74,7 +73,10 @@ export function ExportSheet({
   }
 
   const toggleSelectAll = () => {
-    if (selectedLists.length === availableLists.length) {
+    if (
+      selectedLists.length === availableLists.length &&
+      availableLists.length > 0
+    ) {
       setSelectedIds([])
     } else {
       setSelectedIds(availableLists.map((l) => l.id))
@@ -88,7 +90,9 @@ export function ExportSheet({
     const ok = await downloadCsvFile(filename, csv)
     onDone(
       ok
-        ? `Exported ${selectedLists.length} ${selectedLists.length === 1 ? 'list' : 'lists'} (${rowCount} rows)`
+        ? `Exported ${selectedLists.length} ${
+            selectedLists.length === 1 ? 'list' : 'lists'
+          } (${rowCount} rows)`
         : 'Export failed on this browser'
     )
     onClose()
@@ -113,36 +117,19 @@ export function ExportSheet({
       <View style={styles.backdrop}>
         <FocusBackdrop onPress={onClose} accessibilityLabel="Close export sheet" />
 
-        <Pressable
-          style={[
-            styles.sheetCard,
-            {
-              backgroundColor: colors.cardBackground,
-              borderColor: colors.separator,
-              borderRadius: radii.radius16,
-            },
-          ]}
-          onPress={(e) => e.stopPropagation()}
-        >
+        <Pressable style={styles.sheetCard} onPress={(e) => e.stopPropagation()}>
           <View style={styles.headerRow}>
             <View style={styles.titlePair}>
-              <FileDown size={20} color={colors.brandSecondaryText} />
-              <Text
-                style={[
-                  styles.title,
-                  { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-                ]}
-              >
-                Export as CSV
-              </Text>
+              <FileDown size={18} color={colors.brandSecondaryText} />
+              <Text style={styles.title}>Export as CSV</Text>
             </View>
             <Pressable
               onPress={onClose}
-              style={[styles.closeBtn, { backgroundColor: colors.background }]}
+              style={styles.closeBtn}
               accessibilityRole="button"
               accessibilityLabel="Close"
             >
-              <X size={18} color={colors.primaryText} />
+              <X size={16} color={colors.primaryText} />
             </Pressable>
           </View>
 
@@ -152,12 +139,7 @@ export function ExportSheet({
               style={styles.selectAllBtn}
               accessibilityRole="button"
             >
-              <Text
-                style={[
-                  styles.selectAllText,
-                  { fontFamily: fontFamilies.sansSemiBold, color: colors.brandSecondaryText },
-                ]}
-              >
+              <Text style={styles.selectAllText}>
                 {selectedLists.length === availableLists.length &&
                 availableLists.length > 0
                   ? 'Clear selection'
@@ -166,19 +148,12 @@ export function ExportSheet({
             </Pressable>
 
             <View style={styles.archiveToggle}>
-              <Text
-                style={[
-                  styles.caption,
-                  { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                ]}
-              >
-                Include archived
-              </Text>
+              <Text style={styles.caption}>Include archived</Text>
               <Switch
                 value={includeArchived}
                 onValueChange={setIncludeArchived}
                 trackColor={{
-                  false: colors.separator,
+                  false: '#EBE5D8',
                   true: colors.brandSecondary,
                 }}
                 thumbColor="#FFFFFF"
@@ -192,66 +167,37 @@ export function ExportSheet({
             showsVerticalScrollIndicator={false}
           >
             {availableLists.length === 0 ? (
-              <Text
-                style={[
-                  styles.emptyNote,
-                  { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                ]}
-              >
-                No lists available to export.
+              <Text style={styles.emptyNote}>
+                No lists available to export yet.
               </Text>
             ) : (
               availableLists.map((list) => {
                 const checked = selectedIds.includes(list.id)
-                const dotColor = categoryColors[list.accentColor]
+                const dotColor = categoryColours[list.accentColor]
                 return (
                   <Pressable
                     key={list.id}
                     onPress={() => toggleId(list.id)}
-                    style={[
-                      styles.checkRow,
-                      {
-                        borderColor: colors.separator,
-                        backgroundColor: colors.background,
-                      },
-                    ]}
+                    style={styles.checkRow}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked }}
                   >
                     <View
                       style={[
                         styles.checkbox,
-                        {
-                          borderColor: checked
-                            ? colors.brandSecondary
-                            : colors.borderStrong,
-                          backgroundColor: checked
-                            ? colors.brandSecondary
-                            : 'transparent',
-                        },
+                        checked && styles.checkboxChecked,
                       ]}
                     >
                       {checked ? (
-                        <Check size={14} color="#FFFFFF" strokeWidth={2.6} />
+                        <Check size={12} color="#FFFFFF" strokeWidth={2.6} />
                       ) : null}
                     </View>
                     <View style={[styles.dot, { backgroundColor: dotColor }]} />
                     <View style={{ flex: 1 }}>
-                      <Text
-                        style={[
-                          styles.rowTitle,
-                          { fontFamily: fontFamilies.sansSemiBold, color: colors.primaryText },
-                        ]}
-                        numberOfLines={1}
-                      >
+                      <Text style={styles.rowTitle} numberOfLines={1}>
                         {list.name}
                       </Text>
-                      <Text
-                        style={[
-                          styles.caption,
-                          { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                        ]}
-                      >
+                      <Text style={styles.caption}>
                         {list.items.length}{' '}
                         {list.items.length === 1 ? 'item' : 'items'}
                         {list.isArchived ? ' · Archived' : ''}
@@ -263,13 +209,9 @@ export function ExportSheet({
             )}
           </ScrollView>
 
-          <Text
-            style={[
-              styles.previewCaption,
-              { fontFamily: fontFamilies.sansMedium, color: colors.secondaryText },
-            ]}
-          >
-            {selectedLists.length} {selectedLists.length === 1 ? 'list' : 'lists'} selected ·{' '}
+          <Text style={styles.previewCaption}>
+            {selectedLists.length}{' '}
+            {selectedLists.length === 1 ? 'list' : 'lists'} selected ·{' '}
             {rowCount} CSV {rowCount === 1 ? 'row' : 'rows'}
           </Text>
 
@@ -279,24 +221,14 @@ export function ExportSheet({
               disabled={selectedLists.length === 0}
               style={({ pressed }) => [
                 styles.primaryBtn,
-                {
-                  backgroundColor: pressed ? '#DB9015' : colors.brandPrimary,
-                  borderRadius: radii.radius12,
-                  opacity: selectedLists.length === 0 ? 0.4 : 1,
-                },
+                pressed && { backgroundColor: '#17472C' },
+                selectedLists.length === 0 && { opacity: 0.4 },
               ]}
               accessibilityRole="button"
               accessibilityLabel="Export as CSV"
             >
-              <FileDown size={18} color={colors.onBrandPrimary} />
-              <Text
-                style={[
-                  styles.primaryBtnText,
-                  { fontFamily: fontFamilies.sansSemiBold, color: colors.onBrandPrimary },
-                ]}
-              >
-                Export as CSV
-              </Text>
+              <FileDown size={17} color="#FFFFFF" />
+              <Text style={styles.primaryBtnText}>Export as CSV</Text>
             </Pressable>
 
             <Pressable
@@ -304,24 +236,13 @@ export function ExportSheet({
               disabled={selectedLists.length === 0}
               style={[
                 styles.secondaryBtn,
-                {
-                  borderColor: colors.borderStrong,
-                  borderRadius: radii.radius12,
-                  opacity: selectedLists.length === 0 ? 0.4 : 1,
-                },
+                selectedLists.length === 0 && { opacity: 0.4 },
               ]}
               accessibilityRole="button"
               accessibilityLabel="Copy CSV text"
             >
               <Copy size={16} color={colors.primaryText} />
-              <Text
-                style={[
-                  styles.secondaryBtnText,
-                  { fontFamily: fontFamilies.sansSemiBold, color: colors.primaryText },
-                ]}
-              >
-                Copy CSV text
-              </Text>
+              <Text style={styles.secondaryBtnText}>Copy CSV text</Text>
             </Pressable>
           </View>
         </Pressable>
@@ -335,14 +256,17 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    padding: 20,
   },
   sheetCard: {
     width: '100%',
-    maxWidth: 398,
+    maxWidth: 380,
     maxHeight: '86%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
     padding: 20,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     gap: 12,
   },
   headerRow: {
@@ -356,13 +280,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   title: {
-    fontSize: 20,
-    lineHeight: 26,
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 19,
+    lineHeight: 24,
+    color: colors.primaryText,
   },
   closeBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F5F1E8',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -372,11 +299,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   selectAllBtn: {
-    minHeight: 40,
+    minHeight: 38,
     justifyContent: 'center',
   },
   selectAllText: {
+    fontFamily: fontFamilies.sansSemiBold,
     fontSize: 13,
+    color: colors.brandSecondaryText,
   },
   archiveToggle: {
     flexDirection: 'row',
@@ -384,15 +313,17 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   listScroll: {
-    maxHeight: 240,
+    maxHeight: 230,
   },
   listContainer: {
     gap: 8,
   },
   checkRow: {
-    minHeight: 52,
-    borderRadius: 12,
+    minHeight: 50,
+    backgroundColor: '#FAF7EF',
+    borderRadius: 14,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     paddingHorizontal: 12,
     paddingVertical: 8,
     flexDirection: 'row',
@@ -400,39 +331,54 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   checkbox: {
-    width: 22,
-    height: 22,
+    width: 20,
+    height: 20,
     borderRadius: 6,
-    borderWidth: 2,
+    borderWidth: 1.5,
+    borderColor: '#C6BEAF',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  checkboxChecked: {
+    backgroundColor: colors.brandSecondary,
+    borderColor: colors.brandSecondary,
+  },
   dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 9,
+    height: 9,
+    borderRadius: 4.5,
   },
   rowTitle: {
+    fontFamily: fontFamilies.sansSemiBold,
     fontSize: 14,
     lineHeight: 18,
+    color: colors.primaryText,
   },
   caption: {
+    fontFamily: fontFamilies.sans,
     fontSize: 12,
     lineHeight: 16,
+    color: colors.secondaryText,
   },
   emptyNote: {
+    fontFamily: fontFamilies.sans,
     fontSize: 14,
+    color: colors.secondaryText,
     textAlign: 'center',
     paddingVertical: 16,
   },
   previewCaption: {
-    fontSize: 13,
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 12.5,
+    color: colors.secondaryText,
     textAlign: 'center',
   },
   actionsCol: {
     gap: 8,
   },
   primaryBtn: {
+    backgroundColor: colors.brandSecondary,
+    borderRadius: 12,
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
@@ -440,18 +386,25 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   primaryBtnText: {
-    fontSize: 15,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 14.5,
+    color: '#FFFFFF',
   },
   secondaryBtn: {
-    minHeight: 46,
+    minHeight: 44,
+    borderRadius: 12,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
+    backgroundColor: '#FAF7EF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
   secondaryBtnText: {
-    fontSize: 14,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 13.5,
+    color: colors.primaryText,
   },
 })
 

@@ -7,9 +7,16 @@ import {
   Text,
   View,
 } from 'react-native'
-import { Archive, Calendar, Check, RotateCcw, Trash2, X } from 'lucide-react-native'
+import {
+  Archive,
+  Calendar,
+  Check,
+  RotateCcw,
+  Trash2,
+  X,
+} from 'lucide-react-native'
 import FocusBackdrop from '../../components/FocusBackdrop'
-import { useTheme } from '../../theme/tokens'
+import { categoryColours, colors, fontFamilies } from '../../theme/tokens'
 import MoneyText from '../MoneyText'
 import {
   ArchivedSnapshot,
@@ -42,40 +49,18 @@ export function HistoryView({
   onDeleteArchivedListPermanently,
   onDeleteSnapshotPermanently,
 }: HistoryViewProps) {
-  const { colors, categoryColors, fontFamilies, radii } = useTheme()
   const [inspecting, setInspecting] = useState<InspectTarget>(null)
 
   const isEmpty = archivedLists.length === 0 && snapshots.length === 0
 
   if (isEmpty) {
     return (
-      <View
-        style={[
-          styles.emptyCard,
-          {
-            backgroundColor: colors.cardBackground,
-            borderColor: colors.separator,
-            borderRadius: radii.radius12,
-          },
-        ]}
-      >
-        <View style={[styles.emptyIconCircle, { backgroundColor: 'rgba(75, 94, 107, 0.12)' }]}>
-          <Archive size={24} color={categoryColors.catSlate} />
+      <View style={styles.emptyCard}>
+        <View style={styles.emptyIconCircle}>
+          <Archive size={22} color={categoryColours.catSlate} />
         </View>
-        <Text
-          style={[
-            styles.emptyTitle,
-            { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-          ]}
-        >
-          No archived budgets yet
-        </Text>
-        <Text
-          style={[
-            styles.emptySubtitle,
-            { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-          ]}
-        >
+        <Text style={styles.emptyTitle}>No archived budgets yet</Text>
+        <Text style={styles.emptySubtitle}>
           Archived lists and completed cycle snapshots appear here so you can
           review past spending or restore any list.
         </Text>
@@ -85,15 +70,9 @@ export function HistoryView({
 
   return (
     <View style={styles.container}>
-      {/* Archived Lists Section */}
       {archivedLists.length > 0 ? (
         <View style={styles.section}>
-          <Text
-            style={[
-              styles.sectionHeading,
-              { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-            ]}
-          >
+          <Text style={styles.sectionHeading}>
             Archived lists ({archivedLists.length})
           </Text>
           {archivedLists.map((list) => {
@@ -102,106 +81,54 @@ export function HistoryView({
               <Pressable
                 key={list.id}
                 onPress={() => setInspecting({ kind: 'archived', list })}
-                style={[
-                  styles.historyRow,
-                  {
-                    backgroundColor: colors.cardBackground,
-                    borderColor: colors.separator,
-                    borderRadius: radii.radius12,
-                  },
-                ]}
+                style={styles.historyRow}
                 accessibilityRole="button"
               >
-                <View
-                  style={[
-                    styles.iconCircle,
-                    { backgroundColor: 'rgba(75, 94, 107, 0.12)' },
-                  ]}
-                >
-                  <Archive size={20} color={categoryColors.catSlate} />
+                <View style={styles.iconCircle}>
+                  <Archive size={18} color={categoryColours.catSlate} />
                 </View>
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text
-                    style={[
-                      styles.rowTitle,
-                      { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                    ]}
-                    numberOfLines={1}
-                  >
+                  <Text style={styles.rowTitle} numberOfLines={1}>
                     {list.name}
                   </Text>
-                  <Text
-                    style={[
-                      styles.rowCaption,
-                      { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                    ]}
-                  >
+                  <Text style={styles.rowCaption}>
                     {getPeriodLabel(list.period)} ·{' '}
                     {list.archivedAt
                       ? `Ended ${formatShortDate(list.archivedAt)}`
                       : 'Archived'}
                   </Text>
                 </View>
-                <MoneyText kobo={totals.spentKobo} fontSize={15} />
+                <MoneyText kobo={totals.spentKobo} fontSize={14.5} />
               </Pressable>
             )
           })}
         </View>
       ) : null}
 
-      {/* Past Period Snapshots */}
       {snapshots.length > 0 ? (
         <View style={styles.section}>
-          <Text
-            style={[
-              styles.sectionHeading,
-              { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-            ]}
-          >
+          <Text style={styles.sectionHeading}>
             Past cycles ({snapshots.length})
           </Text>
           {snapshots.map((snap) => (
             <Pressable
               key={snap.id}
               onPress={() => setInspecting({ kind: 'snapshot', snapshot: snap })}
-              style={[
-                styles.historyRow,
-                {
-                  backgroundColor: colors.cardBackground,
-                  borderColor: colors.separator,
-                  borderRadius: radii.radius12,
-                },
-              ]}
+              style={styles.historyRow}
               accessibilityRole="button"
             >
-              <View
-                style={[
-                  styles.iconCircle,
-                  { backgroundColor: 'rgba(75, 94, 107, 0.12)' },
-                ]}
-              >
-                <Calendar size={20} color={categoryColors.catSlate} />
+              <View style={styles.iconCircle}>
+                <Calendar size={18} color={categoryColours.catSlate} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text
-                  style={[
-                    styles.rowTitle,
-                    { fontFamily: fontFamilies.sansMedium, color: colors.primaryText },
-                  ]}
-                  numberOfLines={1}
-                >
+                <Text style={styles.rowTitle} numberOfLines={1}>
                   {snap.listName}
                 </Text>
-                <Text
-                  style={[
-                    styles.rowCaption,
-                    { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                  ]}
-                >
+                <Text style={styles.rowCaption}>
                   {snap.periodLabel} · {snap.items.length} items
                 </Text>
               </View>
-              <MoneyText kobo={snap.totalSpentKobo} fontSize={15} />
+              <MoneyText kobo={snap.totalSpentKobo} fontSize={14.5} />
             </Pressable>
           ))}
         </View>
@@ -222,56 +149,27 @@ export function HistoryView({
               accessibilityLabel="Close history detail"
             />
             <Pressable
-              style={[
-                styles.modalCard,
-                {
-                  backgroundColor: colors.cardBackground,
-                  borderColor: colors.separator,
-                  borderRadius: radii.radius16,
-                },
-              ]}
+              style={styles.modalCard}
               onPress={(e) => e.stopPropagation()}
             >
-              {/* Header */}
               <View style={styles.modalHeader}>
-                <Text
-                  style={[
-                    styles.modalTitle,
-                    { fontFamily: fontFamilies.serifSemiBold, color: colors.primaryText },
-                  ]}
-                  numberOfLines={2}
-                >
+                <Text style={styles.modalTitle} numberOfLines={2}>
                   {inspecting.kind === 'archived'
                     ? inspecting.list.name
                     : inspecting.snapshot.listName}
                 </Text>
                 <Pressable
                   onPress={() => setInspecting(null)}
-                  style={[styles.closeBtn, { backgroundColor: colors.background }]}
+                  style={styles.closeBtn}
                   accessibilityRole="button"
                   accessibilityLabel="Close"
                 >
-                  <X size={18} color={colors.primaryText} />
+                  <X size={16} color={colors.primaryText} />
                 </Pressable>
               </View>
 
-              {/* Archived Banner Strip (DESIGN.md §6.2) */}
-              <View
-                style={[
-                  styles.archivedBanner,
-                  {
-                    backgroundColor: colors.background,
-                    borderColor: colors.separator,
-                    borderRadius: radii.radius8,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.bannerText,
-                    { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                  ]}
-                >
+              <View style={styles.archivedBanner}>
+                <Text style={styles.bannerText}>
                   {inspecting.kind === 'archived'
                     ? `This list ended ${
                         inspecting.list.archivedAt
@@ -294,32 +192,18 @@ export function HistoryView({
                   style={styles.restoreLinkBtn}
                   accessibilityRole="button"
                 >
-                  <RotateCcw size={14} color={colors.brandPrimaryText} />
-                  <Text
-                    style={[
-                      styles.restoreLinkText,
-                      {
-                        fontFamily: fontFamilies.sansSemiBold,
-                        color: colors.brandPrimaryText,
-                      },
-                    ]}
-                  >
-                    {inspecting.kind === 'archived' ? 'Restore' : 'Restore as copy'}
+                  <RotateCcw size={14} color={colors.brandSecondaryText} />
+                  <Text style={styles.restoreLinkText}>
+                    {inspecting.kind === 'archived'
+                      ? 'Restore'
+                      : 'Restore copy'}
                   </Text>
                 </Pressable>
               </View>
 
-              {/* Summary Strip */}
               <View style={styles.summaryRow}>
                 <View>
-                  <Text
-                    style={[
-                      styles.summaryLabel,
-                      { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                    ]}
-                  >
-                    Total spent
-                  </Text>
+                  <Text style={styles.summaryLabel}>TOTAL SPENT</Text>
                   <MoneyText
                     kobo={
                       inspecting.kind === 'archived'
@@ -331,14 +215,7 @@ export function HistoryView({
                   />
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
-                  <Text
-                    style={[
-                      styles.summaryLabel,
-                      { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                    ]}
-                  >
-                    Budget ceiling
-                  </Text>
+                  <Text style={styles.summaryLabel}>BUDGET CEILING</Text>
                   <MoneyText
                     kobo={
                       inspecting.kind === 'archived'
@@ -351,7 +228,6 @@ export function HistoryView({
                 </View>
               </View>
 
-              {/* Items Snapshot List */}
               <ScrollView
                 style={styles.itemsScroll}
                 contentContainerStyle={styles.itemsList}
@@ -361,12 +237,7 @@ export function HistoryView({
                   ? inspecting.list.items
                   : inspecting.snapshot.items
                 ).length === 0 ? (
-                  <Text
-                    style={[
-                      styles.rowCaption,
-                      { fontFamily: fontFamilies.sans, color: colors.secondaryText },
-                    ]}
-                  >
+                  <Text style={styles.rowCaption}>
                     No items recorded in this list.
                   </Text>
                 ) : (
@@ -374,24 +245,11 @@ export function HistoryView({
                     ? inspecting.list.items
                     : inspecting.snapshot.items
                   ).map((item) => (
-                    <View
-                      key={item.id}
-                      style={[
-                        styles.snapshotItemRow,
-                        { borderBottomColor: colors.separator },
-                      ]}
-                    >
+                    <View key={item.id} style={styles.snapshotItemRow}>
                       <View
                         style={[
                           styles.miniCheck,
-                          {
-                            backgroundColor: item.checked
-                              ? colors.brandSecondary
-                              : 'transparent',
-                            borderColor: item.checked
-                              ? colors.brandSecondary
-                              : colors.borderStrong,
-                          },
+                          item.checked && styles.miniCheckChecked,
                         ]}
                       >
                         {item.checked ? (
@@ -401,12 +259,7 @@ export function HistoryView({
                       <Text
                         style={[
                           styles.snapshotItemName,
-                          {
-                            fontFamily: fontFamilies.sans,
-                            color: item.checked
-                              ? colors.secondaryText
-                              : colors.primaryText,
-                          },
+                          item.checked && { color: colors.secondaryText },
                         ]}
                         numberOfLines={1}
                       >
@@ -415,7 +268,7 @@ export function HistoryView({
                       </Text>
                       <MoneyText
                         kobo={getItemTotalKobo(item)}
-                        fontSize={14}
+                        fontSize={13.5}
                         color={
                           item.checked ? colors.secondaryText : colors.primaryText
                         }
@@ -425,7 +278,6 @@ export function HistoryView({
                 )}
               </ScrollView>
 
-              {/* Permanent Delete */}
               <Pressable
                 onPress={() => {
                   if (inspecting.kind === 'archived') {
@@ -438,15 +290,8 @@ export function HistoryView({
                 style={styles.deleteBtn}
                 accessibilityRole="button"
               >
-                <Trash2 size={16} color={colors.destructive} />
-                <Text
-                  style={[
-                    styles.deleteBtnText,
-                    { fontFamily: fontFamilies.sansSemiBold, color: colors.destructive },
-                  ]}
-                >
-                  Delete permanently
-                </Text>
+                <Trash2 size={15} color={colors.destructive} />
+                <Text style={styles.deleteBtnText}>Delete permanently</Text>
               </Pressable>
             </Pressable>
           </View>
@@ -458,41 +303,54 @@ export function HistoryView({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 20,
+    gap: 16,
   },
   emptyCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     padding: 24,
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   emptyIconCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(75, 94, 107, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   emptyTitle: {
-    fontSize: 18,
-    lineHeight: 24,
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 17,
+    lineHeight: 22,
+    color: colors.primaryText,
     textAlign: 'center',
   },
   emptySubtitle: {
-    fontSize: 14,
-    lineHeight: 20,
+    fontFamily: fontFamilies.sans,
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.secondaryText,
     textAlign: 'center',
   },
   section: {
     gap: 10,
   },
   sectionHeading: {
+    fontFamily: fontFamilies.serifSemiBold,
     fontSize: 18,
     lineHeight: 24,
+    color: colors.primaryText,
   },
   historyRow: {
-    minHeight: 64,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    borderRadius: 18,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
+    minHeight: 64,
     paddingHorizontal: 14,
     paddingVertical: 10,
     flexDirection: 'row',
@@ -503,29 +361,37 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
+    backgroundColor: 'rgba(75, 94, 107, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   rowTitle: {
+    fontFamily: fontFamilies.sansSemiBold,
     fontSize: 15,
     lineHeight: 20,
+    color: colors.primaryText,
   },
   rowCaption: {
-    fontSize: 13,
-    lineHeight: 18,
+    fontFamily: fontFamilies.sans,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.secondaryText,
   },
   backdrop: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    padding: 20,
   },
   modalCard: {
     width: '100%',
-    maxWidth: 398,
+    maxWidth: 380,
     maxHeight: '84%',
-    padding: 20,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
+    padding: 20,
     gap: 14,
   },
   modalHeader: {
@@ -535,39 +401,49 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   modalTitle: {
-    fontSize: 20,
-    lineHeight: 26,
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 19,
+    lineHeight: 24,
+    color: colors.primaryText,
     flex: 1,
   },
   closeBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F5F1E8',
     alignItems: 'center',
     justifyContent: 'center',
   },
   archivedBanner: {
+    backgroundColor: '#FAF7EF',
+    borderRadius: 12,
     borderWidth: 1,
+    borderColor: '#EAE6DC',
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 9,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
   bannerText: {
-    fontSize: 13,
+    fontFamily: fontFamilies.sans,
+    fontSize: 12.5,
+    color: colors.secondaryText,
     flex: 1,
   },
   restoreLinkBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    minHeight: 36,
+    minHeight: 34,
     paddingHorizontal: 6,
   },
   restoreLinkText: {
+    fontFamily: fontFamilies.sansSemiBold,
     fontSize: 13,
+    color: colors.brandSecondaryText,
   },
   summaryRow: {
     flexDirection: 'row',
@@ -575,8 +451,10 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   summaryLabel: {
-    fontSize: 12,
-    lineHeight: 16,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 10.5,
+    letterSpacing: 0.6,
+    color: colors.secondaryText,
   },
   itemsScroll: {
     maxHeight: 240,
@@ -589,6 +467,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
+    borderBottomColor: '#F0ECE1',
     gap: 10,
   },
   miniCheck: {
@@ -596,22 +475,31 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 5,
     borderWidth: 1.5,
+    borderColor: '#C6BEAF',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  miniCheckChecked: {
+    backgroundColor: colors.brandSecondary,
+    borderColor: colors.brandSecondary,
+  },
   snapshotItemName: {
     flex: 1,
-    fontSize: 14,
+    fontFamily: fontFamilies.sans,
+    fontSize: 13.5,
+    color: colors.primaryText,
   },
   deleteBtn: {
-    minHeight: 44,
+    minHeight: 42,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
   deleteBtnText: {
-    fontSize: 14,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 13.5,
+    color: colors.destructive,
   },
 })
 

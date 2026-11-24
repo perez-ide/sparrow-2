@@ -1,6 +1,6 @@
 import React from 'react'
 import { Text, TextStyle, StyleProp } from 'react-native'
-import { useTheme } from '../theme/tokens'
+import { colors, fontFamilies } from '../theme/tokens'
 
 interface MoneyTextProps {
   kobo: number
@@ -33,7 +33,6 @@ export function MoneyText({
   forceDecimals = false,
   style,
 }: MoneyTextProps) {
-  const { colors, fontFamilies } = useTheme()
   const resolvedColor = color || colors.primaryText
 
   const absKobo = Math.abs(Math.round(kobo || 0))
