@@ -2,6 +2,9 @@
   "name": "sparrow-2.0",
   "version": "1.0.0",
   "description": "Sparrow 2.0 automatic financial tracker",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  },
   "scripts": {
     "postinstall": "cd v2 && npm install --legacy-peer-deps",
     "build": "cd v2 && npx expo export --platform web --output-dir dist && node scripts/postbuild.js",

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  ActivityIndicator,
   Image,
   Modal,
   Platform,
@@ -15,14 +16,17 @@ import { StatusBar } from 'expo-status-bar'
 import {
   Archive,
   Calendar as CalendarIcon,
+  Cloud,
   Copy,
   FileDown,
   History,
   Layers,
+  LogOut,
   MoreHorizontal,
   Pencil,
   Pin,
   Plus,
+  RefreshCw,
   Search,
   Trash2,
   Users,
@@ -37,6 +41,16 @@ import {
   loadBudgetState,
   saveBudgetState,
 } from '../budget/storage'
+import {
+  CloudAuthError,
+  CloudUser,
+  checkCloudSession,
+  fetchCloudState,
+  pushCloudState,
+  signInCloud,
+  signOutCloud,
+  signUpCloud,
+} from '../budget/cloudSync'
 import {
   AccentToken,
   ArchivedSnapshot,
@@ -53,6 +67,7 @@ import {
   getPeriodLabel,
   isDueSoon,
 } from '../budget/types'
+import AuthGateCard from '../budget/components/AuthGateCard'
 import CalendarView from '../budget/components/CalendarView'
 import ExportSheet from '../budget/components/ExportSheet'
 import HistoryView from '../budget/components/HistoryView'
@@ -70,9 +85,17 @@ interface SnackbarState {
   onUndo?: () => void
 }
 
+type SyncStatus = 'synced' | 'saving' | 'error'
+
 export default function StandaloneBudgetScreen() {
+  const [authLoading, setAuthLoading] = useState(true)
+  const [cloudConfigured, setCloudConfigured] = useState(true)
+  const [authUser, setAuthUser] = useState<CloudUser | null>(null)
+
   const [budgetState, setBudgetState] = useState<BudgetState>(EMPTY_BUDGET_STATE)
   const [hasLoaded, setHasLoaded] = useState(false)
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('synced')
+  const [syncErrorMsg, setSyncErrorMsg] = useState<string | null>(null)
 
   const [activeTab, setActiveTab] = useState<MainTab>('lists')
   const [selectedListId, setSelectedListId] = useState<string | null>(null)
@@ -100,6 +123,17 @@ export default function StandaloneBudgetScreen() {
   const [snackbar, setSnackbar] = useState<SnackbarState | null>(null)
   const snackbarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  // Cloud sync refs (serialized writes + no initial-load overwrite)
+  const authUserRef = useRef<CloudUser | null>(null)
+  const hydratedUserIdRef = useRef<string | null>(null)
+  const cloudRevisionRef = useRef<number>(0)
+  const skipNextSaveRef = useRef<boolean>(false)
+  const pendingStateRef = useRef<BudgetState | null>(null)
+  const isFlushingRef = useRef<boolean>(false)
+  const latestStateRef = useRef<BudgetState>(EMPTY_BUDGET_STATE)
+
+  latestStateRef.current = budgetState
+
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       document.title = 'Sparrow Budget'
@@ -120,23 +154,232 @@ export default function StandaloneBudgetScreen() {
     }
   }, [])
 
-  // Load persisted data once before enabling auto-save
+  const showSnackbar = (next: SnackbarState) => {
+    if (snackbarTimerRef.current) {
+      clearTimeout(snackbarTimerRef.current)
+    }
+    setSnackbar(next)
+    snackbarTimerRef.current = setTimeout(() => {
+      setSnackbar(null)
+    }, 5000)
+  }
+
+  const flushCloudQueue = async () => {
+    if (isFlushingRef.current) return
+    isFlushingRef.current = true
+    setSyncStatus('saving')
+    setSyncErrorMsg(null)
+
+    try {
+      while (pendingStateRef.current) {
+        const snapshot = pendingStateRef.current
+        pendingStateRef.current = null
+        const res = await pushCloudState(snapshot)
+        cloudRevisionRef.current = res.revision
+      }
+      setSyncStatus('synced')
+    } catch (err) {
+      if (err instanceof CloudAuthError && err.status === 401) {
+        hydratedUserIdRef.current = null
+        authUserRef.current = null
+        pendingStateRef.current = null
+        setAuthUser(null)
+        setHasLoaded(false)
+        setAuthLoading(false)
+        showSnackbar({
+          message: 'Session expired. Please sign in again to sync.',
+        })
+        return
+      }
+      setSyncStatus('error')
+      setSyncErrorMsg(
+        err instanceof Error && err.message ? err.message : 'Cloud sync failed'
+      )
+    } finally {
+      isFlushingRef.current = false
+      if (pendingStateRef.current && authUserRef.current) {
+        flushCloudQueue()
+      }
+    }
+  }
+
+  const hydrateUserFromCloud = async (user: CloudUser) => {
+    const remote = await fetchCloudState()
+    cloudRevisionRef.current = remote.revision
+    skipNextSaveRef.current = true
+    hydratedUserIdRef.current = user.id
+    authUserRef.current = user
+    setAuthUser(user)
+    setBudgetState(remote.state)
+    setHasLoaded(true)
+    setSyncStatus('synced')
+    setSyncErrorMsg(null)
+    saveBudgetState(remote.state)
+  }
+
+  // Check cloud session on launch
   useEffect(() => {
     let active = true
-    loadBudgetState().then((loaded) => {
-      if (!active) return
-      setBudgetState(loaded)
-      setHasLoaded(true)
-    })
+    checkCloudSession()
+      .then(async (session) => {
+        if (!active) return
+        setCloudConfigured(session.configured)
+        if (!session.authenticated || !session.user) {
+          authUserRef.current = null
+          hydratedUserIdRef.current = null
+          setAuthUser(null)
+          setHasLoaded(false)
+          setAuthLoading(false)
+          return
+        }
+        try {
+          await hydrateUserFromCloud(session.user)
+        } catch (err) {
+          if (!active) return
+          if (err instanceof CloudAuthError && err.status === 401) {
+            authUserRef.current = null
+            hydratedUserIdRef.current = null
+            setAuthUser(null)
+            setHasLoaded(false)
+          } else {
+            setSyncStatus('error')
+            setSyncErrorMsg('Unable to load cloud budgets. Tap Retry sync.')
+          }
+        } finally {
+          if (active) setAuthLoading(false)
+        }
+      })
+      .catch(() => {
+        if (!active) return
+        setAuthLoading(false)
+      })
     return () => {
       active = false
     }
   }, [])
 
+  // Persist user changes to Neon Postgres via serialized queue
   useEffect(() => {
-    if (!hasLoaded) return
+    if (!hasLoaded || !authUser || hydratedUserIdRef.current !== authUser.id) {
+      return
+    }
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false
+      return
+    }
     saveBudgetState(budgetState)
-  }, [budgetState, hasLoaded])
+    pendingStateRef.current = budgetState
+    flushCloudQueue()
+  }, [budgetState, hasLoaded, authUser])
+
+  const pullLatestFromCloud = async (showFeedback = false) => {
+    if (!authUserRef.current || hydratedUserIdRef.current !== authUserRef.current.id) {
+      return
+    }
+    if (isFlushingRef.current || pendingStateRef.current) {
+      if (syncStatus === 'error') {
+        flushCloudQueue()
+      }
+      return
+    }
+    try {
+      const remote = await fetchCloudState()
+      if (isFlushingRef.current || pendingStateRef.current) return
+      if (remote.revision !== cloudRevisionRef.current) {
+        cloudRevisionRef.current = remote.revision
+        skipNextSaveRef.current = true
+        setBudgetState(remote.state)
+        saveBudgetState(remote.state)
+      }
+      setSyncStatus('synced')
+      setSyncErrorMsg(null)
+      if (showFeedback) {
+        showSnackbar({ message: 'Synced latest budgets across devices' })
+      }
+    } catch (err) {
+      if (err instanceof CloudAuthError && err.status === 401) {
+        hydratedUserIdRef.current = null
+        authUserRef.current = null
+        setAuthUser(null)
+        setHasLoaded(false)
+        return
+      }
+      if (showFeedback) {
+        setSyncStatus('error')
+        setSyncErrorMsg('Unable to refresh from cloud')
+      }
+    }
+  }
+
+  // Auto-refresh when returning to the app on another device or tab
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof document === 'undefined') {
+      return
+    }
+    if (!authUser) return
+
+    const onFocus = () => {
+      pullLatestFromCloud(false)
+    }
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        pullLatestFromCloud(false)
+      }
+    }
+
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [authUser])
+
+  const handleAuthSignIn = async (email: string, password: string) => {
+    const { user } = await signInCloud(email, password)
+    setCloudConfigured(true)
+    await hydrateUserFromCloud(user)
+    showSnackbar({ message: `Signed in as ${user.email}` })
+  }
+
+  const handleAuthSignUp = async (email: string, password: string) => {
+    const existingLocal = await loadBudgetState()
+    const hasLocal =
+      existingLocal.lists.length > 0 || existingLocal.history.length > 0
+    const { user } = await signUpCloud(
+      email,
+      password,
+      hasLocal ? existingLocal : undefined
+    )
+    setCloudConfigured(true)
+    await hydrateUserFromCloud(user)
+    showSnackbar({
+      message: hasLocal
+        ? 'Account created and local lists synced to cloud'
+        : `Welcome! Syncing enabled for ${user.email}`,
+    })
+  }
+
+  const handleSignOut = async () => {
+    pendingStateRef.current = null
+    hydratedUserIdRef.current = null
+    authUserRef.current = null
+    cloudRevisionRef.current = 0
+    await signOutCloud()
+    setAuthUser(null)
+    setHasLoaded(false)
+    setSelectedListId(null)
+    setBudgetState(EMPTY_BUDGET_STATE)
+  }
+
+  const handleManualSync = () => {
+    if (syncStatus === 'error') {
+      pendingStateRef.current = latestStateRef.current
+      flushCloudQueue()
+      return
+    }
+    pullLatestFromCloud(true)
+  }
 
   // Debounce search by 200ms
   useEffect(() => {
@@ -151,16 +394,6 @@ export default function StandaloneBudgetScreen() {
       if (snackbarTimerRef.current) clearTimeout(snackbarTimerRef.current)
     }
   }, [])
-
-  const showSnackbar = (next: SnackbarState) => {
-    if (snackbarTimerRef.current) {
-      clearTimeout(snackbarTimerRef.current)
-    }
-    setSnackbar(next)
-    snackbarTimerRef.current = setTimeout(() => {
-      setSnackbar(null)
-    }, 5000)
-  }
 
   const activeLists = useMemo(
     () => budgetState.lists.filter((l) => !l.isArchived),
@@ -810,8 +1043,31 @@ export default function StandaloneBudgetScreen() {
       <View style={styles.ambientBlobAmber} pointerEvents="none" />
       <View style={styles.ambientBlobGreen} pointerEvents="none" />
 
-      {selectedList ? (
-        <ListDetailView
+      {authLoading ? (
+        <View style={styles.loadingScreen}>
+          <ActivityIndicator size="large" color={colors.brandSecondary} />
+          <Text style={styles.loadingText}>Connecting to your budgets...</Text>
+        </View>
+      ) : !authUser ? (
+        <AuthGateCard
+          configured={cloudConfigured}
+          onSignIn={handleAuthSignIn}
+          onSignUp={handleAuthSignUp}
+        />
+      ) : selectedList ? (
+        <View style={{ flex: 1 }}>
+          {syncStatus === 'error' ? (
+            <Pressable
+              onPress={handleManualSync}
+              style={styles.detailErrorStrip}
+              accessibilityRole="button"
+            >
+              <Text style={styles.detailErrorText} numberOfLines={1}>
+                {syncErrorMsg || 'Cloud save paused'} · Tap to retry
+              </Text>
+            </Pressable>
+          ) : null}
+          <ListDetailView
           list={selectedList}
           onBack={() => setSelectedListId(null)}
           onToggleItem={handleToggleItem}
@@ -845,6 +1101,7 @@ export default function StandaloneBudgetScreen() {
           onToggleSubListCollapse={handleToggleSubListCollapse}
           onDeleteSubList={handleDeleteSubList}
         />
+        </View>
       ) : (
         <ScrollView
           style={styles.container}
@@ -857,7 +1114,7 @@ export default function StandaloneBudgetScreen() {
             <View style={{ flex: 1 }}>
               <Text style={styles.screenTitle}>Budgets</Text>
               <Text style={styles.screenSubtitle}>
-                Personal planner · Saved on this device
+                Personal planner · Cloud synced
               </Text>
             </View>
 
@@ -888,6 +1145,68 @@ export default function StandaloneBudgetScreen() {
               >
                 <Plus size={15} color="#FFFFFF" strokeWidth={2.4} />
                 <Text style={styles.primaryAddBtnText}>New list</Text>
+              </Pressable>
+            </View>
+          </View>
+
+          {/* Multi-device Sync Status Bar */}
+          <View style={styles.syncBar}>
+            <Pressable
+              onPress={handleManualSync}
+              style={styles.syncStatusPress}
+              accessibilityRole="button"
+              accessibilityLabel="Refresh or retry cloud sync"
+            >
+              {syncStatus === 'saving' ? (
+                <ActivityIndicator size="small" color={colors.brandSecondary} />
+              ) : (
+                <Cloud
+                  size={14}
+                  color={
+                    syncStatus === 'error'
+                      ? colors.destructive
+                      : colors.brandSecondaryText
+                  }
+                />
+              )}
+              <Text
+                style={[
+                  styles.syncStatusText,
+                  syncStatus === 'error' && { color: colors.destructive },
+                ]}
+                numberOfLines={1}
+              >
+                {syncStatus === 'saving'
+                  ? 'Saving to cloud...'
+                  : syncStatus === 'error'
+                  ? syncErrorMsg || 'Sync paused · Tap to retry'
+                  : `Synced · ${authUser.email}`}
+              </Text>
+            </Pressable>
+
+            <View style={styles.syncActions}>
+              <Pressable
+                onPress={handleManualSync}
+                style={styles.syncIconBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Sync now"
+              >
+                <RefreshCw
+                  size={14}
+                  color={
+                    syncStatus === 'error'
+                      ? colors.destructive
+                      : colors.secondaryText
+                  }
+                />
+              </Pressable>
+              <Pressable
+                onPress={handleSignOut}
+                style={styles.syncIconBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Sign out"
+              >
+                <LogOut size={14} color={colors.secondaryText} />
               </Pressable>
             </View>
           </View>
@@ -984,7 +1303,7 @@ export default function StandaloneBudgetScreen() {
                 <Text style={styles.emptyTitle}>Start your first budget</Text>
                 <Text style={styles.emptySubtitle}>
                   Create lists with item checklists, prices, ceilings, sub-lists,
-                  and split sharing. Everything saves right on your device.
+                  and split sharing. Everything syncs across your devices.
                 </Text>
 
                 <Pressable
@@ -1615,6 +1934,66 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
+  },
+  loadingScreen: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 24,
+  },
+  loadingText: {
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 14,
+    color: colors.secondaryText,
+  },
+  detailErrorStrip: {
+    backgroundColor: 'rgba(179, 38, 30, 0.12)',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  detailErrorText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 12,
+    color: colors.destructive,
+  },
+  syncBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#EAE6DC',
+    paddingLeft: 12,
+    paddingRight: 6,
+    minHeight: 40,
+    gap: 8,
+  },
+  syncStatusPress: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    minHeight: 36,
+  },
+  syncStatusText: {
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 12,
+    color: colors.brandSecondaryText,
+    flex: 1,
+  },
+  syncActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  syncIconBtn: {
+    width: 34,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     paddingHorizontal: 16,

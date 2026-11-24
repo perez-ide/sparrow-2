@@ -30,3 +30,6 @@ yarn-error.*
 # Archives & scratch
 sparrow-budget-main/
 case-study-assets/
+
+# Vercel
+.vercel/

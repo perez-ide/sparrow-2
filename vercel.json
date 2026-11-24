@@ -1,5 +1,5 @@
 {
-  "installCommand": "cd v2 && npm install --legacy-peer-deps",
+  "installCommand": "npm install && cd v2 && npm install --legacy-peer-deps",
   "buildCommand": "cd v2 && npx expo export --platform web --output-dir dist && node scripts/postbuild.js",
   "outputDirectory": "v2/dist",
   "framework": null,
@@ -15,6 +15,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
     {
       "source": "/budget",
       "destination": "/budget.html"
