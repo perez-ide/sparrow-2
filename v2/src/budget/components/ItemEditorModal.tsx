@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 10,
     fontFamily: fontFamilies.sans,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.primaryText,
   },
   inputError: {
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.primaryText,
     padding: 0,
     minWidth: 28,

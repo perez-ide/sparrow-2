@@ -1833,7 +1833,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: fontFamilies.sans,
-    fontSize: 13.5,
+    fontSize: 16,
     color: colors.primaryText,
     paddingVertical: 8,
   },

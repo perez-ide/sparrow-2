@@ -997,7 +997,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: fontFamilies.sans,
-    fontSize: 13.5,
+    fontSize: 16,
     color: colors.primaryText,
     paddingVertical: 8,
   },
@@ -1416,7 +1416,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 10,
     fontFamily: fontFamilies.sans,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.primaryText,
   },
   inputError: {

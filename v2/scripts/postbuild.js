@@ -13,6 +13,12 @@ let html = fs.readFileSync(distIndex, 'utf8');
 // Replace any default Expo <link rel="icon"> so browsers fetch the Sparrow app icon instead of cached /favicon.ico
 html = html.replace(/<link[^>]*rel=["'](?:shortcut\s+)?icon["'][^>]*>\s*/gi, '');
 
+// Disable mobile browser auto-zoom when focusing inputs (especially iOS Safari)
+html = html.replace(
+  /<meta[^>]*name=["']viewport["'][^>]*>/i,
+  '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no">'
+);
+
 const assetsDir = path.join(__dirname, '..', 'assets');
 ['favicon.png', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'].forEach((file) => {
   const src = path.join(assetsDir, file);
@@ -71,7 +77,8 @@ if (!html.includes('manifest.json')) {
 if (!html.includes('sparrow-mobile-modal-constraint')) {
   const modalConstraintCss = `
 <style id="sparrow-mobile-modal-constraint">
-  html, body { background-color: #111A15 !important; }
+  html, body { background-color: #111A15 !important; touch-action: manipulation; }
+  input, textarea, select { font-size: 16px !important; }
   div[aria-modal="true"] {
     max-width: 430px !important;
     width: 100% !important;

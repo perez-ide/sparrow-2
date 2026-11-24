@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 10,
     fontFamily: fontFamilies.sans,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.primaryText,
   },
   inputError: {

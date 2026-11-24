@@ -45,11 +45,21 @@ export default function RootLayout() {
   // and ensure the browser tab favicon always uses the Sparrow app icon.
   React.useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return
+
+    const viewportMeta = document.querySelector('meta[name="viewport"]')
+    if (viewportMeta) {
+      viewportMeta.setAttribute(
+        'content',
+        'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no'
+      )
+    }
+
     if (!document.getElementById('sparrow-mobile-modal-constraint')) {
       const style = document.createElement('style')
       style.id = 'sparrow-mobile-modal-constraint'
       style.textContent = `
-        html, body { background-color: #111A15; }
+        html, body { background-color: #111A15; touch-action: manipulation; }
+        input, textarea, select { font-size: 16px !important; }
         div[aria-modal="true"] {
           max-width: 430px !important;
           width: 100% !important;
