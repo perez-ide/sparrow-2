@@ -93,6 +93,19 @@ if (!html.includes('sparrow-mobile-modal-constraint')) {
 
 fs.writeFileSync(distIndex, html);
 
+const budgetSafeAreaStyle = `
+<style id="sparrow-budget-safe-area">
+  @media (max-width: 480px) {
+    html, body { background-color: #FBF8F1 !important; }
+    #root {
+      background-color: #FBF8F1 !important;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-sizing: border-box;
+    }
+  }
+</style>`;
+
 const budgetHtml = html
   .replace('<title>Sparrow</title>', '<title>Sparrow Budget</title>')
   .replace(
@@ -102,7 +115,16 @@ const budgetHtml = html
   .replace(
     '<link rel="manifest" href="/manifest.json">',
     '<link rel="manifest" href="/budget-manifest.json">'
-  );
+  )
+  .replace(
+    '<meta name="theme-color" content="#1F5D3A">',
+    '<meta name="theme-color" content="#FBF8F1">'
+  )
+  .replace(
+    '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">'
+  )
+  .replace('</head>', budgetSafeAreaStyle + '\n</head>');
 
 fs.writeFileSync(path.join(distDir, 'budget.html'), budgetHtml);
 
@@ -142,7 +164,7 @@ const budgetManifest = {
   scope: '/budget',
   display: 'standalone',
   background_color: '#FBF8F1',
-  theme_color: '#1F5D3A',
+  theme_color: '#FBF8F1',
   icons: [
     {
       src: '/icon-192.png',

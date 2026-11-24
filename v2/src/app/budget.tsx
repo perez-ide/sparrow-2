@@ -113,6 +113,10 @@ export default function StandaloneBudgetScreen() {
       if (appTitleMeta) {
         appTitleMeta.setAttribute('content', 'Sparrow Budget')
       }
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]')
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute('content', '#FBF8F1')
+      }
     }
   }, [])
 
