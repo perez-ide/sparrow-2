@@ -103,6 +103,16 @@ export default function StandaloneBudgetScreen() {
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
       document.title = 'Sparrow Budget'
+      const manifestEl = document.querySelector('link[rel="manifest"]')
+      if (manifestEl) {
+        manifestEl.setAttribute('href', '/budget-manifest.json')
+      }
+      const appTitleMeta = document.querySelector(
+        'meta[name="apple-mobile-web-app-title"]'
+      )
+      if (appTitleMeta) {
+        appTitleMeta.setAttribute('content', 'Sparrow Budget')
+      }
     }
   }, [])
 

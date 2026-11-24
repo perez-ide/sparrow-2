@@ -93,6 +93,19 @@ if (!html.includes('sparrow-mobile-modal-constraint')) {
 
 fs.writeFileSync(distIndex, html);
 
+const budgetHtml = html
+  .replace('<title>Sparrow</title>', '<title>Sparrow Budget</title>')
+  .replace(
+    '<meta name="apple-mobile-web-app-title" content="Sparrow">',
+    '<meta name="apple-mobile-web-app-title" content="Sparrow Budget">'
+  )
+  .replace(
+    '<link rel="manifest" href="/manifest.json">',
+    '<link rel="manifest" href="/budget-manifest.json">'
+  );
+
+fs.writeFileSync(path.join(distDir, 'budget.html'), budgetHtml);
+
 const manifest = {
   short_name: 'Sparrow',
   name: 'Sparrow — Automatic Income & Expense Tracker',
@@ -119,6 +132,36 @@ const manifest = {
 fs.writeFileSync(
   path.join(distDir, 'manifest.json'),
   JSON.stringify(manifest, null, 2)
+);
+
+const budgetManifest = {
+  id: '/budget',
+  short_name: 'Sparrow Budget',
+  name: 'Sparrow Budget — Personal Planner',
+  start_url: '/budget',
+  scope: '/budget',
+  display: 'standalone',
+  background_color: '#FBF8F1',
+  theme_color: '#1F5D3A',
+  icons: [
+    {
+      src: '/icon-192.png',
+      sizes: '192x192',
+      type: 'image/png',
+      purpose: 'any maskable',
+    },
+    {
+      src: '/icon-512.png',
+      sizes: '512x512',
+      type: 'image/png',
+      purpose: 'any maskable',
+    },
+  ],
+};
+
+fs.writeFileSync(
+  path.join(distDir, 'budget-manifest.json'),
+  JSON.stringify(budgetManifest, null, 2)
 );
 
 const distVercelConfig = {
@@ -150,6 +193,14 @@ const distVercelConfig = {
     },
   ],
   rewrites: [
+    {
+      source: '/budget',
+      destination: '/budget.html',
+    },
+    {
+      source: '/budget/(.*)',
+      destination: '/budget.html',
+    },
     {
       source: '/(.*)',
       destination: '/index.html',
