@@ -10,7 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   Archive,
   ArrowDown,
@@ -113,6 +113,8 @@ export function ListDetailView({
   onToggleSubListCollapse,
   onDeleteSubList,
 }: ListDetailViewProps) {
+  const insets = useSafeAreaInsets()
+  const sheetBottomPadding = Math.max(insets.bottom, 16) + 12
   const [search, setSearch] = useState('')
   const [reorderMode, setReorderMode] = useState(false)
   const [completedOpen, setCompletedOpen] = useState(false)
@@ -340,7 +342,7 @@ export function ListDetailView({
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.safeArea}>
       {/* Subtle ambient decoration matching budgets.tsx */}
       <View style={styles.ambientBlobAmber} pointerEvents="none" />
       <View style={styles.ambientBlobGreen} pointerEvents="none" />
@@ -761,7 +763,7 @@ export function ListDetailView({
             accessibilityLabel="Close actions menu"
           />
           <Pressable
-            style={styles.actionSheet}
+            style={[styles.actionSheet, { paddingBottom: sheetBottomPadding }]}
             onPress={(e) => e.stopPropagation()}
           >
             <View style={styles.dragHandle} />
@@ -930,7 +932,7 @@ export function ListDetailView({
           />
           {subListMenuTarget ? (
             <Pressable
-              style={styles.actionSheet}
+              style={[styles.actionSheet, { paddingBottom: sheetBottomPadding }]}
               onPress={(e) => e.stopPropagation()}
             >
               <View style={styles.dragHandle} />
@@ -1102,7 +1104,7 @@ export function ListDetailView({
           </Pressable>
         </KeyboardAvoidingView>
       </Modal>
-    </SafeAreaView>
+    </View>
   )
 }
 
@@ -1494,7 +1496,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#EAE6DC',
     paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 16,
+    paddingBottom: 12,
     gap: 10,
   },
   footerStatsRow: {

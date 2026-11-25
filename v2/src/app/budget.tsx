@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import {
   Archive,
@@ -90,6 +90,8 @@ interface SnackbarState {
 type SyncStatus = 'synced' | 'saving' | 'error'
 
 export default function StandaloneBudgetScreen() {
+  const insets = useSafeAreaInsets()
+  const sheetBottomPadding = Math.max(insets.bottom, 16) + 12
   const [authLoading, setAuthLoading] = useState(true)
   const [cloudConfigured, setCloudConfigured] = useState(true)
   const [authUser, setAuthUser] = useState<CloudUser | null>(null)
@@ -1694,7 +1696,7 @@ export default function StandaloneBudgetScreen() {
               accessibilityLabel="Close list actions"
             />
             <Pressable
-              style={styles.actionSheet}
+              style={[styles.actionSheet, { paddingBottom: sheetBottomPadding }]}
               onPress={(e) => e.stopPropagation()}
             >
               <View style={styles.dragHandle} />
@@ -1864,7 +1866,7 @@ export default function StandaloneBudgetScreen() {
             accessibilityLabel="Close menu"
           />
           <Pressable
-            style={styles.actionSheet}
+            style={[styles.actionSheet, { paddingBottom: sheetBottomPadding }]}
             onPress={(e) => e.stopPropagation()}
           >
             <View style={styles.dragHandle} />
@@ -1945,7 +1947,7 @@ export default function StandaloneBudgetScreen() {
             accessibilityLabel="Close filter menu"
           />
           <Pressable
-            style={styles.actionSheet}
+            style={[styles.actionSheet, { paddingBottom: sheetBottomPadding }]}
             onPress={(e) => e.stopPropagation()}
           >
             <View style={styles.dragHandle} />
@@ -2010,7 +2012,13 @@ export default function StandaloneBudgetScreen() {
 
       {/* 5-Second Undo Snackbar */}
       {snackbar ? (
-        <View pointerEvents="box-none" style={styles.snackbarWrap}>
+        <View
+          pointerEvents="box-none"
+          style={[
+            styles.snackbarWrap,
+            { bottom: Math.max(insets.bottom, 16) + 8 },
+          ]}
+        >
           <View style={styles.snackbarCard}>
             <Text style={styles.snackbarText} numberOfLines={2}>
               {snackbar.message}
