@@ -7,10 +7,12 @@ import {
   Pressable,
 } from 'react-native'
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg'
+import Constants from 'expo-constants'
 import { useRouter } from 'expo-router'
 import { MASCOT } from '../constants/mascot'
 import { preloadCoreAssets } from '../constants/preloadAssets'
 import { SparrowWordmark } from '../components/SparrowWordmark'
+import StandaloneBudgetScreen from './budget'
 
 /**
  * 0.1 Splash Screen
@@ -24,15 +26,23 @@ import { SparrowWordmark } from '../components/SparrowWordmark'
  */
 export default function SplashScreen() {
   const router = useRouter()
+  const isStandaloneBudget = Boolean(
+    Constants.expoConfig?.extra?.standaloneBudget
+  )
 
   useEffect(() => {
+    if (isStandaloneBudget) return
     preloadCoreAssets()
     const timer = setTimeout(() => {
       router.replace('/onboarding/welcome')
     }, 1400)
 
     return () => clearTimeout(timer)
-  }, [])
+  }, [isStandaloneBudget])
+
+  if (isStandaloneBudget) {
+    return <StandaloneBudgetScreen />
+  }
 
   return (
     <Pressable

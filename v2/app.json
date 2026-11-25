@@ -36,6 +36,14 @@
     "experiments": {
       "tsconfigTsNode": true,
       "newArchEnabled": false
-    }
+    },
+    "extra": {
+      "standaloneBudget": false,
+      "router": {},
+      "eas": {
+        "projectId": "8fc8df08-94e9-4a7e-accf-41bed94b2475"
+      }
+    },
+    "owner": "p.erezide"
   }
 }
