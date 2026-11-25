@@ -301,11 +301,11 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>
-                  <MoneyText kobo={totals.spentKobo} fontSize={14.5} />
+                  <MoneyText kobo={totals.spentKobo} fontSize={12.5} />
                   {totals.effectiveCeilingKobo > 0 ? (
                     <MoneyText
                       kobo={totals.effectiveCeilingKobo}
-                      fontSize={12}
+                      fontSize={10.5}
                       weight="400"
                       color={colors.secondaryText}
                     />
@@ -347,7 +347,7 @@ export function CalendarView({ lists, onOpenList }: CalendarViewProps) {
                 </View>
                 <MoneyText
                   kobo={totals.spentKobo}
-                  fontSize={14.5}
+                  fontSize={12.5}
                   color={colors.primaryText}
                 />
               </Pressable>
@@ -391,8 +391,8 @@ const styles = StyleSheet.create({
   },
   monthTitle: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 19,
-    lineHeight: 24,
+    fontSize: 15.5,
+    lineHeight: 21,
     color: colors.primaryText,
   },
   weekRow: {
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
   },
   weekText: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 11.5,
+    fontSize: 10,
     color: colors.secondaryText,
   },
   gridWrap: {
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   },
   dayNumber: {
     fontFamily: fontFamilies.sans,
-    fontSize: 13.5,
+    fontSize: 11.5,
     color: colors.primaryText,
   },
   dotsRow: {
@@ -453,8 +453,8 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 14.5,
+    lineHeight: 21,
     color: colors.primaryText,
   },
   emptyDayCard: {
@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
   },
   emptyDayText: {
     fontFamily: fontFamilies.sans,
-    fontSize: 13.5,
+    fontSize: 11.5,
     color: colors.secondaryText,
     flex: 1,
   },
@@ -490,14 +490,14 @@ const styles = StyleSheet.create({
   },
   eventTitle: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 15,
-    lineHeight: 20,
+    fontSize: 12,
+    lineHeight: 18,
     color: colors.primaryText,
   },
   eventCaption: {
     fontFamily: fontFamilies.sans,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 10.5,
+    lineHeight: 14,
     color: colors.secondaryText,
   },
 })

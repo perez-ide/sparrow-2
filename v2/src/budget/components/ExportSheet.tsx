@@ -281,8 +281,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 19,
-    lineHeight: 24,
+    fontSize: 15.5,
+    lineHeight: 21,
     color: colors.primaryText,
   },
   closeBtn: {
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
   },
   selectAllText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 13,
+    fontSize: 11,
     color: colors.brandSecondaryText,
   },
   archiveToggle: {
@@ -350,26 +350,26 @@ const styles = StyleSheet.create({
   },
   rowTitle: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 14,
-    lineHeight: 18,
+    fontSize: 12,
+    lineHeight: 16,
     color: colors.primaryText,
   },
   caption: {
     fontFamily: fontFamilies.sans,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 10.5,
+    lineHeight: 14,
     color: colors.secondaryText,
   },
   emptyNote: {
     fontFamily: fontFamilies.sans,
-    fontSize: 14,
+    fontSize: 12,
     color: colors.secondaryText,
     textAlign: 'center',
     paddingVertical: 16,
   },
   previewCaption: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 12.5,
+    fontSize: 11,
     color: colors.secondaryText,
     textAlign: 'center',
   },
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 14.5,
+    fontSize: 12.5,
     color: '#FFFFFF',
   },
   secondaryBtn: {
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   },
   secondaryBtnText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 13.5,
+    fontSize: 11.5,
     color: colors.primaryText,
   },
 })

@@ -314,20 +314,20 @@ const styles = StyleSheet.create({
   },
   cloudPillText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 11.5,
+    fontSize: 10,
     color: colors.brandSecondaryText,
   },
   title: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 24,
-    lineHeight: 30,
+    fontSize: 20,
+    lineHeight: 26,
     color: colors.primaryText,
     textAlign: 'center',
   },
   subtitle: {
     fontFamily: fontFamilies.sans,
-    fontSize: 13.5,
-    lineHeight: 19,
+    fontSize: 11.5,
+    lineHeight: 17,
     color: colors.secondaryText,
     textAlign: 'center',
   },
@@ -342,8 +342,8 @@ const styles = StyleSheet.create({
   configNoticeText: {
     flex: 1,
     fontFamily: fontFamilies.sans,
-    fontSize: 12.5,
-    lineHeight: 18,
+    fontSize: 11,
+    lineHeight: 16,
     color: colors.brandPrimaryText,
   },
   boldText: {
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   },
   segmentTabText: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 13,
+    fontSize: 11,
     color: colors.secondaryText,
   },
   segmentTabTextActive: {
@@ -388,8 +388,8 @@ const styles = StyleSheet.create({
   errorText: {
     flex: 1,
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 11,
+    lineHeight: 16,
     color: colors.destructive,
   },
   fieldGroup: {
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 10.5,
+    fontSize: 10,
     letterSpacing: 0.7,
     color: colors.secondaryText,
   },
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 10,
     fontFamily: fontFamilies.sans,
-    fontSize: 16,
+    fontSize: 13,
     color: colors.primaryText,
   },
   passwordRow: {
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 10,
     fontFamily: fontFamilies.sans,
-    fontSize: 16,
+    fontSize: 13,
     color: colors.primaryText,
   },
   eyeBtn: {
@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 15,
+    fontSize: 12,
     color: '#FFFFFF',
   },
 })

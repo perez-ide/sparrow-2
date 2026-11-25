@@ -100,8 +100,8 @@ export function SplitCalculatorSheet({
             </Text>
             <MoneyText
               kobo={totalKobo}
-              fontSize={26}
-              lineHeight={32}
+              fontSize={22}
+              lineHeight={28}
               family="serif"
               weight="600"
               color={colors.primaryText}
@@ -214,8 +214,8 @@ export function SplitCalculatorSheet({
             <Text style={styles.resultLabel}>Each person pays</Text>
             <MoneyText
               kobo={perPersonKobo}
-              fontSize={24}
-              lineHeight={30}
+              fontSize={20}
+              lineHeight={26}
               family="serif"
               weight="600"
               color={colors.brandSecondaryText}
@@ -278,8 +278,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 19,
-    lineHeight: 24,
+    fontSize: 15.5,
+    lineHeight: 21,
     color: colors.primaryText,
   },
   closeBtn: {
@@ -300,8 +300,8 @@ const styles = StyleSheet.create({
   },
   preambleCaption: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 12.5,
-    lineHeight: 17,
+    fontSize: 11,
+    lineHeight: 15,
     color: colors.secondaryText,
   },
   segmentRow: {
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
   },
   segmentText: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 12.5,
+    fontSize: 11,
     color: colors.secondaryText,
   },
   segmentTextActive: {
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 10.5,
+    fontSize: 10,
     letterSpacing: 0.7,
     color: colors.secondaryText,
   },
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   },
   peopleValue: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 20,
+    fontSize: 16.5,
     minWidth: 26,
     textAlign: 'center',
     color: colors.primaryText,
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   },
   presetText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 13.5,
+    fontSize: 11.5,
     color: colors.primaryText,
   },
   presetTextSelected: {
@@ -403,12 +403,12 @@ const styles = StyleSheet.create({
   },
   resultLabel: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 13,
+    fontSize: 11,
     color: colors.brandSecondaryText,
   },
   remainderText: {
     fontFamily: fontFamilies.sans,
-    fontSize: 12.5,
+    fontSize: 11,
     marginTop: 2,
     color: colors.brandSecondaryText,
   },
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 14.5,
+    fontSize: 12.5,
     color: '#FFFFFF',
   },
 })

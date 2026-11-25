@@ -98,7 +98,7 @@ export function HistoryView({
                       : 'Archived'}
                   </Text>
                 </View>
-                <MoneyText kobo={totals.spentKobo} fontSize={14.5} />
+                <MoneyText kobo={totals.spentKobo} fontSize={12.5} />
               </Pressable>
             )
           })}
@@ -128,7 +128,7 @@ export function HistoryView({
                   {snap.periodLabel} · {snap.items.length} items
                 </Text>
               </View>
-              <MoneyText kobo={snap.totalSpentKobo} fontSize={14.5} />
+              <MoneyText kobo={snap.totalSpentKobo} fontSize={12.5} />
             </Pressable>
           ))}
         </View>
@@ -210,7 +210,7 @@ export function HistoryView({
                         ? getListTotals(inspecting.list).spentKobo
                         : inspecting.snapshot.totalSpentKobo
                     }
-                    fontSize={20}
+                    fontSize={16.5}
                     family="serif"
                   />
                 </View>
@@ -222,7 +222,7 @@ export function HistoryView({
                         ? getListTotals(inspecting.list).effectiveCeilingKobo
                         : inspecting.snapshot.budgetCeilingKobo
                     }
-                    fontSize={16}
+                    fontSize={13}
                     color={colors.secondaryText}
                   />
                 </View>
@@ -268,7 +268,7 @@ export function HistoryView({
                       </Text>
                       <MoneyText
                         kobo={getItemTotalKobo(item)}
-                        fontSize={13.5}
+                        fontSize={11.5}
                         color={
                           item.checked ? colors.secondaryText : colors.primaryText
                         }
@@ -324,15 +324,15 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 17,
-    lineHeight: 22,
+    fontSize: 14,
+    lineHeight: 19,
     color: colors.primaryText,
     textAlign: 'center',
   },
   emptySubtitle: {
     fontFamily: fontFamilies.sans,
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 11,
+    lineHeight: 17,
     color: colors.secondaryText,
     textAlign: 'center',
   },
@@ -341,8 +341,8 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 14.5,
+    lineHeight: 21,
     color: colors.primaryText,
   },
   historyRow: {
@@ -367,14 +367,14 @@ const styles = StyleSheet.create({
   },
   rowTitle: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 15,
-    lineHeight: 20,
+    fontSize: 12,
+    lineHeight: 18,
     color: colors.primaryText,
   },
   rowCaption: {
     fontFamily: fontFamilies.sans,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 10.5,
+    lineHeight: 14,
     color: colors.secondaryText,
   },
   backdrop: {
@@ -402,8 +402,8 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 19,
-    lineHeight: 24,
+    fontSize: 15.5,
+    lineHeight: 21,
     color: colors.primaryText,
     flex: 1,
   },
@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
   },
   bannerText: {
     fontFamily: fontFamilies.sans,
-    fontSize: 12.5,
+    fontSize: 11,
     color: colors.secondaryText,
     flex: 1,
   },
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
   },
   restoreLinkText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 13,
+    fontSize: 11,
     color: colors.brandSecondaryText,
   },
   summaryRow: {
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 10.5,
+    fontSize: 10,
     letterSpacing: 0.6,
     color: colors.secondaryText,
   },
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
   snapshotItemName: {
     flex: 1,
     fontFamily: fontFamilies.sans,
-    fontSize: 13.5,
+    fontSize: 11.5,
     color: colors.primaryText,
   },
   deleteBtn: {
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
   },
   deleteBtnText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 13.5,
+    fontSize: 11.5,
     color: colors.destructive,
   },
 })

@@ -224,7 +224,7 @@ export function ItemEditorModal({
               </Text>
               <MoneyText
                 kobo={previewLineTotalKobo}
-                fontSize={18}
+                fontSize={14.5}
                 family="serif"
                 weight="600"
                 color={colors.brandSecondaryText}
@@ -325,8 +325,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 19,
-    lineHeight: 24,
+    fontSize: 15.5,
+    lineHeight: 21,
     color: colors.primaryText,
   },
   closeBtn: {
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 10.5,
+    fontSize: 10,
     letterSpacing: 0.7,
     color: colors.secondaryText,
   },
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 10,
     fontFamily: fontFamilies.sans,
-    fontSize: 16,
+    fontSize: 13,
     color: colors.primaryText,
   },
   inputError: {
@@ -397,15 +397,15 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 16,
+    fontSize: 13,
     color: colors.primaryText,
     padding: 0,
     minWidth: 28,
   },
   errorText: {
     fontFamily: fontFamilies.sans,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 10.5,
+    lineHeight: 14,
     color: colors.destructive,
   },
   totalPreview: {
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 13,
+    fontSize: 11,
     color: colors.brandSecondaryText,
   },
   chipsWrap: {
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 13,
+    fontSize: 11,
     color: colors.primaryText,
   },
   chipTextSelected: {
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 14.5,
+    fontSize: 12.5,
     color: '#FFFFFF',
   },
 })

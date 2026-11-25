@@ -270,7 +270,7 @@ export function ListDetailView({
                   {item.quantity} {'\u00D7'}{' '}
                   <MoneyText
                     kobo={item.unitPriceKobo}
-                    fontSize={12}
+                    fontSize={10.5}
                     weight="400"
                     color={colors.secondaryText}
                   />
@@ -289,7 +289,7 @@ export function ListDetailView({
           >
             <MoneyText
               kobo={lineKobo}
-              fontSize={14}
+              fontSize={12}
               weight="500"
               color={item.checked ? colors.secondaryText : colors.primaryText}
               strikethrough={item.checked}
@@ -510,7 +510,7 @@ export function ListDetailView({
                         ? subTotals.spentKobo
                         : subTotals.plannedKobo
                     }
-                    fontSize={13.5}
+                    fontSize={11.5}
                     color={
                       subTotals.isOverBudget
                         ? colors.destructive
@@ -535,7 +535,7 @@ export function ListDetailView({
                       of{' '}
                       <MoneyText
                         kobo={subTotals.ceilingKobo}
-                        fontSize={11.5}
+                        fontSize={10}
                         weight="500"
                         color={colors.secondaryText}
                       />{' '}
@@ -545,7 +545,7 @@ export function ListDetailView({
                           Over by{' '}
                           <MoneyText
                             kobo={Math.abs(subTotals.remainingKobo)}
-                            fontSize={11.5}
+                            fontSize={10}
                             weight="600"
                             color={colors.destructive}
                             showSign={false}
@@ -555,7 +555,7 @@ export function ListDetailView({
                         <>
                           <MoneyText
                             kobo={subTotals.remainingKobo}
-                            fontSize={11.5}
+                            fontSize={10}
                             weight="500"
                             color={colors.brandSecondaryText}
                           />{' '}
@@ -627,7 +627,7 @@ export function ListDetailView({
                     (acc, item) => acc + getItemTotalKobo(item),
                     0
                   )}
-                  fontSize={13.5}
+                  fontSize={11.5}
                   color={colors.secondaryText}
                 />
                 {completedOpen ? (
@@ -654,13 +654,13 @@ export function ListDetailView({
         <View style={styles.footerStatsRow}>
           <View style={styles.footerStatCol}>
             <Text style={styles.footerStatLabel}>SPENT</Text>
-            <MoneyText kobo={totals.spentKobo} fontSize={16} />
+            <MoneyText kobo={totals.spentKobo} fontSize={13} />
           </View>
 
           <View style={styles.footerStatCol}>
             <Text style={styles.footerStatLabel}>BUDGET</Text>
             {totals.effectiveCeilingKobo > 0 ? (
-              <MoneyText kobo={totals.effectiveCeilingKobo} fontSize={16} />
+              <MoneyText kobo={totals.effectiveCeilingKobo} fontSize={13} />
             ) : (
               <Text style={styles.openCeilingText}>Open</Text>
             )}
@@ -676,7 +676,7 @@ export function ListDetailView({
                   Over by{' '}
                   <MoneyText
                     kobo={Math.abs(totals.remainingKobo)}
-                    fontSize={15}
+                    fontSize={12}
                     color={colors.destructive}
                     showSign={false}
                   />
@@ -684,12 +684,12 @@ export function ListDetailView({
               ) : (
                 <MoneyText
                   kobo={totals.remainingKobo}
-                  fontSize={16}
+                  fontSize={13}
                   color={colors.positive}
                 />
               )
             ) : (
-              <MoneyText kobo={totals.plannedKobo} fontSize={16} />
+              <MoneyText kobo={totals.plannedKobo} fontSize={13} />
             )}
           </View>
         </View>
@@ -725,7 +725,7 @@ export function ListDetailView({
             Includes{' '}
             <MoneyText
               kobo={list.rolloverAmountKobo}
-              fontSize={12}
+              fontSize={10.5}
               weight="500"
               color={colors.secondaryText}
             />{' '}
@@ -1162,8 +1162,8 @@ const styles = StyleSheet.create({
   },
   topTitle: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 19,
-    lineHeight: 24,
+    fontSize: 15.5,
+    lineHeight: 21,
     color: colors.primaryText,
     flex: 1,
   },
@@ -1174,8 +1174,8 @@ const styles = StyleSheet.create({
   },
   topSubtitle: {
     fontFamily: fontFamilies.sans,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 10.5,
+    lineHeight: 14,
     color: colors.secondaryText,
   },
   dueSoonDot: {
@@ -1210,7 +1210,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: fontFamilies.sans,
-    fontSize: 16,
+    fontSize: 13,
     color: colors.primaryText,
     paddingVertical: 8,
   },
@@ -1229,8 +1229,8 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 14.5,
+    lineHeight: 21,
     color: colors.primaryText,
   },
   toolbarBtns: {
@@ -1255,7 +1255,7 @@ const styles = StyleSheet.create({
   },
   toolPillText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 12.5,
+    fontSize: 11,
     color: colors.brandSecondaryText,
   },
   emptyListBox: {
@@ -1268,14 +1268,14 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 17,
-    lineHeight: 22,
+    fontSize: 14,
+    lineHeight: 19,
     color: colors.primaryText,
   },
   emptyCaption: {
     fontFamily: fontFamilies.sans,
-    fontSize: 13.5,
-    lineHeight: 20,
+    fontSize: 11.5,
+    lineHeight: 18,
     color: colors.secondaryText,
   },
   groupCard: {
@@ -1322,8 +1322,8 @@ const styles = StyleSheet.create({
   },
   itemName: {
     fontFamily: fontFamilies.sans,
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 12,
+    lineHeight: 18,
     color: colors.primaryText,
   },
   itemNameChecked: {
@@ -1337,8 +1337,8 @@ const styles = StyleSheet.create({
   },
   itemMetaText: {
     fontFamily: fontFamilies.sans,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 10.5,
+    lineHeight: 14,
     color: colors.secondaryText,
   },
   itemRightGroup: {
@@ -1391,7 +1391,7 @@ const styles = StyleSheet.create({
   },
   subListTitle: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 16,
+    fontSize: 13,
     color: colors.primaryText,
     flexShrink: 1,
   },
@@ -1403,7 +1403,7 @@ const styles = StyleSheet.create({
   },
   countChipText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 11,
+    fontSize: 10,
     color: colors.primaryText,
   },
   subRightActions: {
@@ -1430,13 +1430,13 @@ const styles = StyleSheet.create({
   },
   subCeilingMetaText: {
     fontFamily: fontFamilies.sans,
-    fontSize: 11.5,
+    fontSize: 10,
     color: colors.secondaryText,
     flexShrink: 1,
   },
   subCeilingPctText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 11,
+    fontSize: 10,
     color: colors.secondaryText,
   },
   subProgressTrack: {
@@ -1461,7 +1461,7 @@ const styles = StyleSheet.create({
   },
   emptySubText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 12.5,
+    fontSize: 11,
     color: colors.brandSecondaryText,
   },
   completedCard: {
@@ -1480,7 +1480,7 @@ const styles = StyleSheet.create({
   },
   completedTitle: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 13.5,
+    fontSize: 11.5,
     color: colors.secondaryText,
   },
   completedHeaderRight: {
@@ -1507,19 +1507,19 @@ const styles = StyleSheet.create({
   },
   footerStatLabel: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 10.5,
+    fontSize: 10,
     letterSpacing: 0.6,
     color: colors.secondaryText,
   },
   openCeilingText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 15,
-    lineHeight: 20,
+    fontSize: 12,
+    lineHeight: 18,
     color: colors.secondaryText,
   },
   remainingOverText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 14.5,
+    fontSize: 12.5,
     color: colors.destructive,
   },
   progressRow: {
@@ -1546,13 +1546,13 @@ const styles = StyleSheet.create({
   },
   percentLabel: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 11,
+    fontSize: 10,
     color: colors.primaryText,
   },
   rolloverNote: {
     fontFamily: fontFamilies.sans,
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 10.5,
+    lineHeight: 14,
     color: colors.secondaryText,
   },
   primaryAddBtn: {
@@ -1566,7 +1566,7 @@ const styles = StyleSheet.create({
   },
   primaryAddText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 14.5,
+    fontSize: 12.5,
     color: '#FFFFFF',
   },
   actionBackdrop: {
@@ -1596,8 +1596,8 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 19,
-    lineHeight: 24,
+    fontSize: 15.5,
+    lineHeight: 21,
     color: colors.primaryText,
     marginBottom: 8,
   },
@@ -1611,7 +1611,7 @@ const styles = StyleSheet.create({
   },
   sheetRowText: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 14.5,
+    fontSize: 12.5,
     color: colors.primaryText,
   },
   centerBackdrop: {
@@ -1648,7 +1648,7 @@ const styles = StyleSheet.create({
   },
   subFieldLabel: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 10.5,
+    fontSize: 10,
     letterSpacing: 0.7,
     color: colors.secondaryText,
   },
@@ -1661,7 +1661,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 10,
     fontFamily: fontFamilies.sans,
-    fontSize: 16,
+    fontSize: 13,
     color: colors.primaryText,
   },
   inputError: {
@@ -1669,7 +1669,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontFamily: fontFamilies.sans,
-    fontSize: 12,
+    fontSize: 10.5,
     color: colors.destructive,
   },
   swatchRow: {

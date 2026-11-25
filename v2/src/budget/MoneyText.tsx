@@ -23,7 +23,7 @@ interface MoneyTextProps {
  */
 export function MoneyText({
   kobo,
-  fontSize = 15,
+  fontSize = 12,
   lineHeight,
   family = 'sans',
   weight = '600',
@@ -43,7 +43,7 @@ export function MoneyText({
     maximumFractionDigits: hasCents ? 2 : 0,
   })
 
-  const symbolSize = Math.max(12, Math.round(fontSize * 0.6))
+  const symbolSize = Math.max(10, Math.round(fontSize * 0.6))
   const isNegative = kobo < 0 && showSign
 
   const digitFamily =

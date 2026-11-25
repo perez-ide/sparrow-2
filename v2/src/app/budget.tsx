@@ -1341,8 +1341,8 @@ export default function StandaloneBudgetScreen() {
                       <Text style={styles.statLabel}>TOTAL BUDGETED</Text>
                       <MoneyText
                         kobo={aggregateStats.totalBudgetedKobo}
-                        fontSize={22}
-                        lineHeight={28}
+                        fontSize={18}
+                        lineHeight={24}
                         family="serif"
                       />
                     </View>
@@ -1351,8 +1351,8 @@ export default function StandaloneBudgetScreen() {
                       <Text style={styles.statLabel}>SPENT SO FAR</Text>
                       <MoneyText
                         kobo={aggregateStats.totalSpentKobo}
-                        fontSize={22}
-                        lineHeight={28}
+                        fontSize={18}
+                        lineHeight={24}
                         family="serif"
                       />
                     </View>
@@ -1385,7 +1385,7 @@ export default function StandaloneBudgetScreen() {
                             Over by{' '}
                             <MoneyText
                               kobo={Math.abs(aggregateStats.remainingKobo)}
-                              fontSize={11.5}
+                              fontSize={10}
                               color={colors.destructive}
                               showSign={false}
                             />
@@ -1394,7 +1394,7 @@ export default function StandaloneBudgetScreen() {
                           <Text style={styles.remainingPillText}>
                             <MoneyText
                               kobo={aggregateStats.remainingKobo}
-                              fontSize={11.5}
+                              fontSize={10}
                               color={colors.brandSecondaryText}
                             />{' '}
                             remaining
@@ -1407,7 +1407,7 @@ export default function StandaloneBudgetScreen() {
                           Planned:{' '}
                           <MoneyText
                             kobo={aggregateStats.totalPlannedKobo}
-                            fontSize={11.5}
+                            fontSize={10}
                             color={colors.brandSecondaryText}
                           />
                         </Text>
@@ -1529,14 +1529,14 @@ export default function StandaloneBudgetScreen() {
                                     <>
                                       <MoneyText
                                         kobo={t.spentKobo}
-                                        fontSize={12}
+                                        fontSize={10.5}
                                         weight="400"
                                         color={colors.secondaryText}
                                       />{' '}
                                       of{' '}
                                       <MoneyText
                                         kobo={t.effectiveCeilingKobo}
-                                        fontSize={12}
+                                        fontSize={10.5}
                                         weight="400"
                                         color={colors.secondaryText}
                                       />{' '}
@@ -1546,7 +1546,7 @@ export default function StandaloneBudgetScreen() {
                                           Over by{' '}
                                           <MoneyText
                                             kobo={Math.abs(t.remainingKobo)}
-                                            fontSize={12}
+                                            fontSize={10.5}
                                             weight="500"
                                             color={colors.destructive}
                                             showSign={false}
@@ -1556,7 +1556,7 @@ export default function StandaloneBudgetScreen() {
                                         <>
                                           <MoneyText
                                             kobo={t.remainingKobo}
-                                            fontSize={12}
+                                            fontSize={10.5}
                                             weight="400"
                                             color={colors.secondaryText}
                                           />{' '}
@@ -1569,7 +1569,7 @@ export default function StandaloneBudgetScreen() {
                                       Planned:{' '}
                                       <MoneyText
                                         kobo={t.plannedKobo}
-                                        fontSize={12}
+                                        fontSize={10.5}
                                         weight="400"
                                         color={colors.secondaryText}
                                       />{' '}
@@ -2069,7 +2069,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 14,
+    fontSize: 12,
     color: colors.secondaryText,
   },
   detailErrorStrip: {
@@ -2080,7 +2080,7 @@ const styles = StyleSheet.create({
   },
   detailErrorText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 12,
+    fontSize: 10.5,
     color: colors.destructive,
   },
   syncBar: {
@@ -2105,7 +2105,7 @@ const styles = StyleSheet.create({
   },
   syncStatusText: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 12,
+    fontSize: 10.5,
     color: colors.brandSecondaryText,
     flex: 1,
   },
@@ -2135,14 +2135,14 @@ const styles = StyleSheet.create({
   },
   screenTitle: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 26,
-    lineHeight: 32,
+    fontSize: 22,
+    lineHeight: 28,
     color: colors.primaryText,
     letterSpacing: -0.3,
   },
   screenSubtitle: {
     fontFamily: fontFamilies.sans,
-    fontSize: 13,
+    fontSize: 11,
     color: colors.secondaryText,
     marginTop: 2,
   },
@@ -2173,7 +2173,7 @@ const styles = StyleSheet.create({
   },
   primaryAddBtnText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 12.5,
+    fontSize: 11,
     color: '#FFFFFF',
   },
 
@@ -2200,7 +2200,7 @@ const styles = StyleSheet.create({
   },
   segmentTabText: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 12,
+    fontSize: 10.5,
     color: colors.secondaryText,
   },
   segmentTabTextActive: {
@@ -2225,15 +2225,15 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 19,
-    lineHeight: 24,
+    fontSize: 15.5,
+    lineHeight: 21,
     color: colors.primaryText,
     textAlign: 'center',
   },
   emptySubtitle: {
     fontFamily: fontFamilies.sans,
-    fontSize: 13.5,
-    lineHeight: 20,
+    fontSize: 11.5,
+    lineHeight: 18,
     color: colors.secondaryText,
     textAlign: 'center',
   },
@@ -2250,7 +2250,7 @@ const styles = StyleSheet.create({
   },
   emptyPrimaryBtnText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 14.5,
+    fontSize: 12.5,
     color: '#FFFFFF',
   },
   emptySecondaryLink: {
@@ -2260,7 +2260,7 @@ const styles = StyleSheet.create({
   },
   emptySecondaryText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 13.5,
+    fontSize: 11.5,
     color: colors.brandSecondaryText,
   },
 
@@ -2291,7 +2291,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 10.5,
+    fontSize: 10,
     letterSpacing: 0.6,
     color: colors.secondaryText,
   },
@@ -2319,7 +2319,7 @@ const styles = StyleSheet.create({
   },
   remainingPillText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 11.5,
+    fontSize: 10,
     color: colors.brandSecondaryText,
   },
   overBudgetPill: {
@@ -2327,12 +2327,12 @@ const styles = StyleSheet.create({
   },
   overBudgetPillText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 11.5,
+    fontSize: 10,
     color: colors.destructive,
   },
   cycleMetaText: {
     fontFamily: fontFamilies.sans,
-    fontSize: 11.5,
+    fontSize: 10,
     color: colors.secondaryText,
   },
 
@@ -2351,7 +2351,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: fontFamilies.sans,
-    fontSize: 16,
+    fontSize: 13,
     color: colors.primaryText,
     paddingVertical: 8,
   },
@@ -2383,7 +2383,7 @@ const styles = StyleSheet.create({
   },
   menuAccountText: {
     fontFamily: fontFamilies.sans,
-    fontSize: 12.5,
+    fontSize: 11,
     color: colors.secondaryText,
     marginBottom: 6,
   },
@@ -2416,7 +2416,7 @@ const styles = StyleSheet.create({
   },
   periodChipText: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 12.5,
+    fontSize: 11,
     color: colors.secondaryText,
   },
   periodChipTextActive: {
@@ -2473,8 +2473,8 @@ const styles = StyleSheet.create({
   },
   listNameText: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 16.5,
-    lineHeight: 22,
+    fontSize: 13.5,
+    lineHeight: 19,
     color: colors.primaryText,
     flexShrink: 1,
   },
@@ -2490,14 +2490,14 @@ const styles = StyleSheet.create({
   },
   listSubText: {
     fontFamily: fontFamilies.sans,
-    fontSize: 12,
+    fontSize: 10.5,
     color: colors.secondaryText,
     marginTop: 2,
     flexShrink: 1,
   },
   listSubMeta: {
     fontFamily: fontFamilies.sans,
-    fontSize: 11.5,
+    fontSize: 10,
     color: colors.secondaryText,
     marginTop: 1,
     flexShrink: 1,
@@ -2515,7 +2515,7 @@ const styles = StyleSheet.create({
   },
   listProgressText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 11,
+    fontSize: 10,
     color: colors.primaryText,
   },
   cardMoreBtn: {
@@ -2563,8 +2563,8 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontFamily: fontFamilies.serifSemiBold,
-    fontSize: 19,
-    lineHeight: 24,
+    fontSize: 15.5,
+    lineHeight: 21,
     color: colors.primaryText,
     marginBottom: 8,
   },
@@ -2578,7 +2578,7 @@ const styles = StyleSheet.create({
   },
   sheetRowText: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 14.5,
+    fontSize: 12.5,
     color: colors.primaryText,
   },
 
@@ -2602,7 +2602,7 @@ const styles = StyleSheet.create({
   },
   snackbarText: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 13.5,
+    fontSize: 11.5,
     color: '#FBF8F1',
     flex: 1,
   },
@@ -2613,7 +2613,7 @@ const styles = StyleSheet.create({
   },
   snackbarUndoText: {
     fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 14,
+    fontSize: 12,
     color: colors.brandPrimary,
   },
 })
