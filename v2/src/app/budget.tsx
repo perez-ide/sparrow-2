@@ -1336,7 +1336,7 @@ export default function StandaloneBudgetScreen() {
               </View>
             ) : (
               <View style={styles.listsTabContent}>
-                {/* Total Budget Overview Card (matching budgets.tsx) */}
+                {/* Total Budget Overview Card */}
                 <View style={styles.overviewCard}>
                   <View style={styles.overviewTopRow}>
                     <View style={styles.overviewStatCol}>
@@ -1350,29 +1350,52 @@ export default function StandaloneBudgetScreen() {
                     </View>
 
                     <View style={styles.overviewStatColRight}>
-                      <Text style={styles.statLabel}>SPENT SO FAR</Text>
+                      <Text style={styles.statLabel}>ALLOCATED</Text>
                       <MoneyText
-                        kobo={aggregateStats.totalSpentKobo}
+                        kobo={aggregateStats.totalPlannedKobo}
                         fontSize={18}
                         lineHeight={24}
                         family="serif"
+                        color={
+                          aggregateStats.totalBudgetedKobo > 0 &&
+                          aggregateStats.totalPlannedKobo >
+                            aggregateStats.totalBudgetedKobo
+                            ? colors.destructive
+                            : colors.primaryText
+                        }
                       />
                     </View>
                   </View>
 
-                  {aggregateStats.totalBudgetedKobo > 0 ? (
-                    <View style={styles.progressBarTrack}>
-                      <View
-                        style={[
-                          styles.progressBarFill,
-                          {
-                            width: `${Math.min(aggregateStats.percent, 100)}%`,
-                            backgroundColor: overviewProgressColor,
-                          },
-                        ]}
-                      />
-                    </View>
-                  ) : null}
+                  {aggregateStats.totalBudgetedKobo > 0 ? (() => {
+                    const allocatedPct = Math.round(
+                      (aggregateStats.totalPlannedKobo /
+                        aggregateStats.totalBudgetedKobo) *
+                        100
+                    )
+                    const overAllocated =
+                      aggregateStats.totalPlannedKobo >
+                      aggregateStats.totalBudgetedKobo
+                    const barFillColor =
+                      overAllocated || allocatedPct >= 100
+                        ? colors.destructive
+                        : allocatedPct >= 85
+                        ? colors.brandPrimary
+                        : colors.brandSecondary
+                    return (
+                      <View style={styles.progressBarTrack}>
+                        <View
+                          style={[
+                            styles.progressBarFill,
+                            {
+                              width: `${Math.min(allocatedPct, 100)}%`,
+                              backgroundColor: barFillColor,
+                            },
+                          ]}
+                        />
+                      </View>
+                    )
+                  })() : null}
 
                   <View style={styles.overviewFooter}>
                     {aggregateStats.totalBudgetedKobo > 0 ? (
@@ -1384,7 +1407,7 @@ export default function StandaloneBudgetScreen() {
                       >
                         {aggregateStats.isOverBudget ? (
                           <Text style={styles.overBudgetPillText}>
-                            Over by{' '}
+                            Over spent by{' '}
                             <MoneyText
                               kobo={Math.abs(aggregateStats.remainingKobo)}
                               fontSize={10}
@@ -1395,20 +1418,26 @@ export default function StandaloneBudgetScreen() {
                         ) : (
                           <Text style={styles.remainingPillText}>
                             <MoneyText
+                              kobo={aggregateStats.totalSpentKobo}
+                              fontSize={10}
+                              color={colors.brandSecondaryText}
+                            />{' '}
+                            spent ·{' '}
+                            <MoneyText
                               kobo={aggregateStats.remainingKobo}
                               fontSize={10}
                               color={colors.brandSecondaryText}
                             />{' '}
-                            remaining
+                            left
                           </Text>
                         )}
                       </View>
                     ) : (
                       <View style={styles.remainingPill}>
                         <Text style={styles.remainingPillText}>
-                          Planned:{' '}
+                          Spent:{' '}
                           <MoneyText
-                            kobo={aggregateStats.totalPlannedKobo}
+                            kobo={aggregateStats.totalSpentKobo}
                             fontSize={10}
                             color={colors.brandSecondaryText}
                           />
@@ -1482,8 +1511,15 @@ export default function StandaloneBudgetScreen() {
                     const t = getListTotals(list)
                     const dueSoon = isDueSoon(list.dueDate)
                     const accentHex = categoryColours[list.accentColor]
+                    const allocatedPct =
+                      t.effectiveCeilingKobo > 0
+                        ? Math.round((t.plannedKobo / t.effectiveCeilingKobo) * 100)
+                        : 0
+                    const overAllocated =
+                      t.effectiveCeilingKobo > 0 &&
+                      t.plannedKobo > t.effectiveCeilingKobo
                     const barColor =
-                      t.isOverBudget || t.percent >= 100
+                      overAllocated || allocatedPct >= 100
                         ? colors.destructive
                         : accentHex
 
@@ -1529,51 +1565,42 @@ export default function StandaloneBudgetScreen() {
                                 >
                                   {t.effectiveCeilingKobo > 0 ? (
                                     <>
-                                      <MoneyText
-                                        kobo={t.spentKobo}
-                                        fontSize={10.5}
-                                        weight="400"
-                                        color={colors.secondaryText}
-                                      />{' '}
+                                      <Text
+                                        style={{
+                                          fontFamily: fontFamilies.sansSemiBold,
+                                          color: overAllocated
+                                            ? colors.destructive
+                                            : colors.primaryText,
+                                        }}
+                                      >
+                                        <MoneyText
+                                          kobo={t.plannedKobo}
+                                          fontSize={10.5}
+                                          weight="600"
+                                          color={
+                                            overAllocated
+                                              ? colors.destructive
+                                              : colors.primaryText
+                                          }
+                                        />{' '}
+                                        allocated
+                                      </Text>{' '}
                                       of{' '}
                                       <MoneyText
                                         kobo={t.effectiveCeilingKobo}
                                         fontSize={10.5}
                                         weight="400"
                                         color={colors.secondaryText}
-                                      />{' '}
-                                      ·{' '}
-                                      {t.isOverBudget ? (
-                                        <Text style={{ color: colors.destructive }}>
-                                          Over by{' '}
-                                          <MoneyText
-                                            kobo={Math.abs(t.remainingKobo)}
-                                            fontSize={10.5}
-                                            weight="500"
-                                            color={colors.destructive}
-                                            showSign={false}
-                                          />
-                                        </Text>
-                                      ) : (
-                                        <>
-                                          <MoneyText
-                                            kobo={t.remainingKobo}
-                                            fontSize={10.5}
-                                            weight="400"
-                                            color={colors.secondaryText}
-                                          />{' '}
-                                          left
-                                        </>
-                                      )}
+                                      />
                                     </>
                                   ) : (
                                     <>
-                                      Planned:{' '}
+                                      Allocated:{' '}
                                       <MoneyText
                                         kobo={t.plannedKobo}
                                         fontSize={10.5}
-                                        weight="400"
-                                        color={colors.secondaryText}
+                                        weight="600"
+                                        color={colors.primaryText}
                                       />{' '}
                                       · Open list
                                     </>
@@ -1588,10 +1615,27 @@ export default function StandaloneBudgetScreen() {
                                 >
                                   {getPeriodLabel(list.period)} · {t.totalCount}{' '}
                                   {t.totalCount === 1 ? 'item' : 'items'}
+                                  {t.effectiveCeilingKobo > 0
+                                    ? t.isOverBudget
+                                      ? ` · Over spent`
+                                      : ''
+                                    : ''}
                                   {list.dueDate
                                     ? ` · Due ${formatShortDate(list.dueDate)}`
                                     : ''}
                                 </Text>
+                                {t.effectiveCeilingKobo > 0 && !t.isOverBudget ? (
+                                  <Text style={styles.listSubMeta}>
+                                    ·{' '}
+                                    <MoneyText
+                                      kobo={t.remainingKobo}
+                                      fontSize={10}
+                                      weight="400"
+                                      color={colors.secondaryText}
+                                    />{' '}
+                                    left
+                                  </Text>
+                                ) : null}
                                 {dueSoon ? <View style={styles.amberDot} /> : null}
                               </View>
                             </View>
@@ -1602,7 +1646,7 @@ export default function StandaloneBudgetScreen() {
                               <View
                                 style={[
                                   styles.listProgressPill,
-                                  t.isOverBudget && {
+                                  overAllocated && {
                                     backgroundColor: 'rgba(179, 38, 30, 0.12)',
                                   },
                                 ]}
@@ -1610,12 +1654,12 @@ export default function StandaloneBudgetScreen() {
                                 <Text
                                   style={[
                                     styles.listProgressText,
-                                    t.isOverBudget && {
+                                    overAllocated && {
                                       color: colors.destructive,
                                     },
                                   ]}
                                 >
-                                  {t.percent}%
+                                  {allocatedPct}%
                                 </Text>
                               </View>
                             ) : null}
@@ -1642,7 +1686,7 @@ export default function StandaloneBudgetScreen() {
                               style={[
                                 styles.listProgressFill,
                                 {
-                                  width: `${Math.min(t.percent, 100)}%`,
+                                  width: `${Math.min(allocatedPct, 100)}%`,
                                   backgroundColor: barColor,
                                 },
                               ]}

@@ -17,6 +17,7 @@ import {
   ArrowLeft,
   ArrowUp,
   ArrowUpDown,
+  Calculator,
   Check,
   ChevronDown,
   ChevronUp,
@@ -381,6 +382,14 @@ export function ListDetailView({
 
         <View style={styles.topActions}>
           <Pressable
+            onPress={() => onOpenSplit(list.id)}
+            style={styles.topIconBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Open split calculator"
+          >
+            <Calculator size={18} color={colors.primaryText} />
+          </Pressable>
+          <Pressable
             onPress={() => setActionsVisible(true)}
             style={styles.topIconBtn}
             accessibilityRole="button"
@@ -466,8 +475,15 @@ export function ListDetailView({
           const uncheckedSubItems = allSubItems.filter((i) => !i.checked)
           const subTotals = getSubListTotals(sub, list.items)
           const subAccentHex = categoryColours[sub.accentColor]
+          const subAllocatedPct =
+            subTotals.ceilingKobo > 0
+              ? Math.round((subTotals.plannedKobo / subTotals.ceilingKobo) * 100)
+              : 0
+          const subOverAllocated =
+            subTotals.ceilingKobo > 0 &&
+            subTotals.plannedKobo > subTotals.ceilingKobo
           const subBarColor =
-            subTotals.isOverBudget || subTotals.percent >= 100
+            subOverAllocated || subAllocatedPct >= 100
               ? colors.destructive
               : subAccentHex
 
@@ -507,18 +523,22 @@ export function ListDetailView({
 
                 <View style={styles.subRightActions}>
                   <MoneyText
-                    kobo={
-                      subTotals.ceilingKobo > 0
-                        ? subTotals.spentKobo
-                        : subTotals.plannedKobo
-                    }
-                    fontSize={11.5}
+                    kobo={subTotals.plannedKobo}
+                    fontSize={12}
                     color={
-                      subTotals.isOverBudget
+                      subOverAllocated
                         ? colors.destructive
                         : colors.primaryText
                     }
                   />
+                  <Pressable
+                    onPress={() => onAddItem(sub.id)}
+                    style={styles.subMiniBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Add item to ${sub.name}`}
+                  >
+                    <Plus size={15} color={colors.brandSecondaryText} />
+                  </Pressable>
                   <Pressable
                     onPress={() => setSubListMenuTarget(sub)}
                     style={styles.subMiniBtn}
@@ -534,6 +554,19 @@ export function ListDetailView({
                 <View style={styles.subCeilingBlock}>
                   <View style={styles.subCeilingMetaRow}>
                     <Text style={styles.subCeilingMetaText} numberOfLines={1}>
+                      <Text style={styles.subAllocatedLabel}>
+                        <MoneyText
+                          kobo={subTotals.plannedKobo}
+                          fontSize={10.5}
+                          weight="600"
+                          color={
+                            subOverAllocated
+                              ? colors.destructive
+                              : colors.primaryText
+                          }
+                        />{' '}
+                        allocated
+                      </Text>{' '}
                       of{' '}
                       <MoneyText
                         kobo={subTotals.ceilingKobo}
@@ -541,14 +574,14 @@ export function ListDetailView({
                         weight="500"
                         color={colors.secondaryText}
                       />{' '}
-                      ceiling ·{' '}
+                      ·{' '}
                       {subTotals.isOverBudget ? (
                         <Text style={{ color: colors.destructive }}>
                           Over by{' '}
                           <MoneyText
                             kobo={Math.abs(subTotals.remainingKobo)}
                             fontSize={10}
-                            weight="600"
+                            weight="500"
                             color={colors.destructive}
                             showSign={false}
                           />
@@ -558,8 +591,8 @@ export function ListDetailView({
                           <MoneyText
                             kobo={subTotals.remainingKobo}
                             fontSize={10}
-                            weight="500"
-                            color={colors.brandSecondaryText}
+                            weight="400"
+                            color={colors.secondaryText}
                           />{' '}
                           left
                         </>
@@ -568,10 +601,10 @@ export function ListDetailView({
                     <Text
                       style={[
                         styles.subCeilingPctText,
-                        subTotals.isOverBudget && { color: colors.destructive },
+                        subOverAllocated && { color: colors.destructive },
                       ]}
                     >
-                      {subTotals.percent}%
+                      {subAllocatedPct}%
                     </Text>
                   </View>
                   <View style={styles.subProgressTrack}>
@@ -579,7 +612,7 @@ export function ListDetailView({
                       style={[
                         styles.subProgressFill,
                         {
-                          width: `${Math.min(subTotals.percent, 100)}%`,
+                          width: `${Math.min(subAllocatedPct, 100)}%`,
                           backgroundColor: subBarColor,
                         },
                       ]}
@@ -655,14 +688,23 @@ export function ListDetailView({
       <View style={styles.stickyFooter}>
         <View style={styles.footerStatsRow}>
           <View style={styles.footerStatCol}>
-            <Text style={styles.footerStatLabel}>SPENT</Text>
-            <MoneyText kobo={totals.spentKobo} fontSize={13} />
+            <Text style={styles.footerStatLabel}>ALLOCATED</Text>
+            <MoneyText
+              kobo={totals.plannedKobo}
+              fontSize={14}
+              color={
+                totals.effectiveCeilingKobo > 0 &&
+                totals.plannedKobo > totals.effectiveCeilingKobo
+                  ? colors.destructive
+                  : colors.primaryText
+              }
+            />
           </View>
 
           <View style={styles.footerStatCol}>
             <Text style={styles.footerStatLabel}>BUDGET</Text>
             {totals.effectiveCeilingKobo > 0 ? (
-              <MoneyText kobo={totals.effectiveCeilingKobo} fontSize={13} />
+              <MoneyText kobo={totals.effectiveCeilingKobo} fontSize={12.5} />
             ) : (
               <Text style={styles.openCeilingText}>Open</Text>
             )}
@@ -670,57 +712,103 @@ export function ListDetailView({
 
           <View style={[styles.footerStatCol, { alignItems: 'flex-end' }]}>
             <Text style={styles.footerStatLabel}>
-              {totals.effectiveCeilingKobo > 0 ? 'REMAINING' : 'PLANNED'}
+              {totals.effectiveCeilingKobo > 0 ? 'SPENT' : 'CHECKED'}
             </Text>
-            {totals.effectiveCeilingKobo > 0 ? (
-              totals.isOverBudget ? (
-                <Text style={styles.remainingOverText}>
-                  Over by{' '}
-                  <MoneyText
-                    kobo={Math.abs(totals.remainingKobo)}
-                    fontSize={12}
-                    color={colors.destructive}
-                    showSign={false}
-                  />
-                </Text>
-              ) : (
-                <MoneyText
-                  kobo={totals.remainingKobo}
-                  fontSize={13}
-                  color={colors.positive}
-                />
-              )
-            ) : (
-              <MoneyText kobo={totals.plannedKobo} fontSize={13} />
-            )}
+            <MoneyText
+              kobo={totals.spentKobo}
+              fontSize={12}
+              weight="500"
+              color={colors.secondaryText}
+            />
           </View>
         </View>
 
-        {totals.effectiveCeilingKobo > 0 ? (
-          <View style={styles.progressRow}>
-            <View style={styles.progressTrack}>
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    width: `${Math.min(totals.percent, 100)}%`,
-                    backgroundColor: progressColor,
-                  },
-                ]}
-              />
-            </View>
-            <View style={styles.percentPill}>
-              <Text
-                style={[
-                  styles.percentLabel,
-                  totals.isOverBudget && { color: colors.destructive },
-                ]}
-              >
-                {totals.percent}%
+        {totals.effectiveCeilingKobo > 0 ? (() => {
+          const allocatedPct = Math.round(
+            (totals.plannedKobo / totals.effectiveCeilingKobo) * 100
+          )
+          const overAllocated = totals.plannedKobo > totals.effectiveCeilingKobo
+          const allocatedBarColor =
+            overAllocated || allocatedPct >= 100
+              ? colors.destructive
+              : allocatedPct >= 85
+              ? colors.brandPrimary
+              : colors.brandSecondary
+          return (
+            <>
+              <View style={styles.progressRow}>
+                <View style={styles.progressTrack}>
+                  <View
+                    style={[
+                      styles.progressFill,
+                      {
+                        width: `${Math.min(allocatedPct, 100)}%`,
+                        backgroundColor: allocatedBarColor,
+                      },
+                    ]}
+                  />
+                </View>
+                <View style={styles.percentPill}>
+                  <Text
+                    style={[
+                      styles.percentLabel,
+                      overAllocated && { color: colors.destructive },
+                    ]}
+                  >
+                    {allocatedPct}%
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.rolloverNote} numberOfLines={1}>
+                {overAllocated ? (
+                  <Text style={{ color: colors.destructive }}>
+                    Over-allocated by{' '}
+                    <MoneyText
+                      kobo={totals.plannedKobo - totals.effectiveCeilingKobo}
+                      fontSize={10}
+                      weight="500"
+                      color={colors.destructive}
+                      showSign={false}
+                    />
+                  </Text>
+                ) : (
+                  <>
+                    <MoneyText
+                      kobo={totals.effectiveCeilingKobo - totals.plannedKobo}
+                      fontSize={10}
+                      weight="500"
+                      color={colors.secondaryText}
+                    />{' '}
+                    unallocated
+                  </>
+                )}
+                {' · '}
+                {totals.isOverBudget ? (
+                  <Text style={{ color: colors.destructive }}>
+                    Over spent by{' '}
+                    <MoneyText
+                      kobo={Math.abs(totals.remainingKobo)}
+                      fontSize={10}
+                      weight="500"
+                      color={colors.destructive}
+                      showSign={false}
+                    />
+                  </Text>
+                ) : (
+                  <>
+                    <MoneyText
+                      kobo={totals.remainingKobo}
+                      fontSize={10}
+                      weight="400"
+                      color={colors.secondaryText}
+                    />{' '}
+                    left to spend
+                  </>
+                )}
               </Text>
-            </View>
-          </View>
-        ) : null}
+            </>
+          )
+        })() : null}
 
         {list.rolloverAmountKobo > 0 ? (
           <Text style={styles.rolloverNote}>
@@ -793,18 +881,6 @@ export function ListDetailView({
             >
               <FolderPlus size={18} color={colors.primaryText} />
               <Text style={styles.sheetRowText}>Add sub-list section</Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => {
-                setActionsVisible(false)
-                onOpenSplit(list.id)
-              }}
-              style={styles.sheetRow}
-              accessibilityRole="button"
-            >
-              <Users size={18} color={colors.primaryText} />
-              <Text style={styles.sheetRowText}>Split calculator</Text>
             </Pressable>
 
             {hasAnyUnchecked ? (
@@ -1435,6 +1511,10 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: colors.secondaryText,
     flexShrink: 1,
+  },
+  subAllocatedLabel: {
+    fontFamily: fontFamilies.sansSemiBold,
+    color: colors.primaryText,
   },
   subCeilingPctText: {
     fontFamily: fontFamilies.sansSemiBold,
