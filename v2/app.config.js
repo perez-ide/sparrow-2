@@ -1,7 +1,9 @@
+const { withGradleProperties } = require('expo/config-plugins')
+
 module.exports = ({ config }) => {
   const isBudget = process.env.APP_VARIANT === 'budget'
 
-  return {
+  const nextConfig = {
     ...config,
     name: isBudget ? 'Sparrow Budget' : config.name,
     scheme: isBudget ? 'sparrow-budget' : config.scheme,
@@ -28,4 +30,20 @@ module.exports = ({ config }) => {
       standaloneBudget: isBudget,
     },
   }
+
+  return withGradleProperties(nextConfig, (cfg) => {
+    cfg.modResults = cfg.modResults.filter(
+      (item) =>
+        !(
+          item.type === 'property' &&
+          item.key === 'reactNativeArchitectures'
+        )
+    )
+    cfg.modResults.push({
+      type: 'property',
+      key: 'reactNativeArchitectures',
+      value: 'arm64-v8a,armeabi-v7a',
+    })
+    return cfg
+  })
 }
