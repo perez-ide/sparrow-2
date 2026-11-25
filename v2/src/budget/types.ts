@@ -23,6 +23,7 @@ export interface BudgetSubList {
   id: string
   name: string
   accentColor: AccentToken
+  budgetCeilingKobo?: number
   collapsed?: boolean
 }
 
@@ -156,6 +157,55 @@ export function getListTotals(list: BudgetList): ListTotals {
     percent,
     checkedCount,
     totalCount: list.items.length,
+    isOverBudget,
+  }
+}
+
+export interface SubListTotals {
+  plannedKobo: number
+  spentKobo: number
+  ceilingKobo: number
+  remainingKobo: number
+  percent: number
+  checkedCount: number
+  totalCount: number
+  isOverBudget: boolean
+}
+
+export function getSubListTotals(
+  sub: BudgetSubList,
+  items: BudgetItem[]
+): SubListTotals {
+  let plannedKobo = 0
+  let spentKobo = 0
+  let checkedCount = 0
+  let totalCount = 0
+
+  for (const item of items) {
+    if (item.subListId !== sub.id) continue
+    totalCount += 1
+    const lineTotal = getItemTotalKobo(item)
+    plannedKobo += lineTotal
+    if (item.checked) {
+      spentKobo += lineTotal
+      checkedCount += 1
+    }
+  }
+
+  const ceilingKobo = Math.max(0, Math.round(sub.budgetCeilingKobo || 0))
+  const remainingKobo = ceilingKobo - spentKobo
+  const percent =
+    ceilingKobo > 0 ? Math.round((spentKobo / ceilingKobo) * 100) : 0
+  const isOverBudget = ceilingKobo > 0 && spentKobo > ceilingKobo
+
+  return {
+    plannedKobo,
+    spentKobo,
+    ceilingKobo,
+    remainingKobo,
+    percent,
+    checkedCount,
+    totalCount,
     isOverBudget,
   }
 }

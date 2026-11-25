@@ -16,6 +16,7 @@ import { StatusBar } from 'expo-status-bar'
 import {
   Archive,
   Calendar as CalendarIcon,
+  Check,
   Cloud,
   Copy,
   FileDown,
@@ -28,6 +29,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   Trash2,
   Users,
   X,
@@ -119,6 +121,8 @@ export default function StandaloneBudgetScreen() {
   )
 
   const [cardMenuTarget, setCardMenuTarget] = useState<BudgetList | null>(null)
+  const [headerMenuVisible, setHeaderMenuVisible] = useState(false)
+  const [filterMenuVisible, setFilterMenuVisible] = useState(false)
 
   const [snackbar, setSnackbar] = useState<SnackbarState | null>(null)
   const snackbarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -884,7 +888,8 @@ export default function StandaloneBudgetScreen() {
   const handleAddSubList = (
     listId: string,
     name: string,
-    accentColor: AccentToken
+    accentColor: AccentToken,
+    budgetCeilingKobo = 0
   ) => {
     setBudgetState((prev) => ({
       ...prev,
@@ -895,8 +900,49 @@ export default function StandaloneBudgetScreen() {
               updatedAt: new Date().toISOString(),
               subLists: [
                 ...l.subLists,
-                { id: createId('sub'), name, accentColor, collapsed: false },
+                {
+                  id: createId('sub'),
+                  name,
+                  accentColor,
+                  budgetCeilingKobo: Math.max(0, Math.round(budgetCeilingKobo || 0)),
+                  collapsed: false,
+                },
               ],
+            }
+          : l
+      ),
+    }))
+  }
+
+  const handleUpdateSubList = (
+    listId: string,
+    subListId: string,
+    updates: {
+      name: string
+      accentColor: AccentToken
+      budgetCeilingKobo: number
+    }
+  ) => {
+    setBudgetState((prev) => ({
+      ...prev,
+      lists: prev.lists.map((l) =>
+        l.id === listId
+          ? {
+              ...l,
+              updatedAt: new Date().toISOString(),
+              subLists: l.subLists.map((s) =>
+                s.id === subListId
+                  ? {
+                      ...s,
+                      name: updates.name,
+                      accentColor: updates.accentColor,
+                      budgetCeilingKobo: Math.max(
+                        0,
+                        Math.round(updates.budgetCeilingKobo || 0)
+                      ),
+                    }
+                  : s
+              ),
             }
           : l
       ),
@@ -1098,6 +1144,7 @@ export default function StandaloneBudgetScreen() {
             setExportVisible(true)
           }}
           onAddSubList={handleAddSubList}
+          onUpdateSubList={handleUpdateSubList}
           onToggleSubListCollapse={handleToggleSubListCollapse}
           onDeleteSubList={handleDeleteSubList}
         />
@@ -1109,28 +1156,20 @@ export default function StandaloneBudgetScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Screen Header matching v2/src/app/(tabs)/budgets.tsx */}
+          {/* Screen Header */}
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
               <Text style={styles.screenTitle}>Budgets</Text>
-              <Text style={styles.screenSubtitle}>
-                Personal planner · Cloud synced
+              <Text style={styles.screenSubtitle} numberOfLines={1}>
+                {syncStatus === 'saving'
+                  ? 'Saving to cloud...'
+                  : syncStatus === 'error'
+                  ? 'Sync paused'
+                  : 'Personal planner'}
               </Text>
             </View>
 
             <View style={styles.headerActions}>
-              <Pressable
-                onPress={() => {
-                  setExportDefaultIds(undefined)
-                  setExportVisible(true)
-                }}
-                style={styles.exportCircleBtn}
-                accessibilityRole="button"
-                accessibilityLabel="Export budget lists as CSV"
-              >
-                <FileDown size={17} color={colors.primaryText} />
-              </Pressable>
-
               <Pressable
                 onPress={() => {
                   setEditingList(null)
@@ -1146,70 +1185,30 @@ export default function StandaloneBudgetScreen() {
                 <Plus size={15} color="#FFFFFF" strokeWidth={2.4} />
                 <Text style={styles.primaryAddBtnText}>New list</Text>
               </Pressable>
+
+              <Pressable
+                onPress={() => setHeaderMenuVisible(true)}
+                style={styles.exportCircleBtn}
+                accessibilityRole="button"
+                accessibilityLabel="Open menu"
+              >
+                <MoreHorizontal size={18} color={colors.primaryText} />
+              </Pressable>
             </View>
           </View>
 
-          {/* Multi-device Sync Status Bar */}
-          <View style={styles.syncBar}>
+          {syncStatus === 'error' ? (
             <Pressable
               onPress={handleManualSync}
-              style={styles.syncStatusPress}
+              style={styles.detailErrorStrip}
               accessibilityRole="button"
-              accessibilityLabel="Refresh or retry cloud sync"
+              accessibilityLabel="Retry cloud sync"
             >
-              {syncStatus === 'saving' ? (
-                <ActivityIndicator size="small" color={colors.brandSecondary} />
-              ) : (
-                <Cloud
-                  size={14}
-                  color={
-                    syncStatus === 'error'
-                      ? colors.destructive
-                      : colors.brandSecondaryText
-                  }
-                />
-              )}
-              <Text
-                style={[
-                  styles.syncStatusText,
-                  syncStatus === 'error' && { color: colors.destructive },
-                ]}
-                numberOfLines={1}
-              >
-                {syncStatus === 'saving'
-                  ? 'Saving to cloud...'
-                  : syncStatus === 'error'
-                  ? syncErrorMsg || 'Sync paused · Tap to retry'
-                  : `Synced · ${authUser.email}`}
+              <Text style={styles.detailErrorText} numberOfLines={1}>
+                {syncErrorMsg || 'Cloud save paused'} · Tap to retry
               </Text>
             </Pressable>
-
-            <View style={styles.syncActions}>
-              <Pressable
-                onPress={handleManualSync}
-                style={styles.syncIconBtn}
-                accessibilityRole="button"
-                accessibilityLabel="Sync now"
-              >
-                <RefreshCw
-                  size={14}
-                  color={
-                    syncStatus === 'error'
-                      ? colors.destructive
-                      : colors.secondaryText
-                  }
-                />
-              </Pressable>
-              <Pressable
-                onPress={handleSignOut}
-                style={styles.syncIconBtn}
-                accessibilityRole="button"
-                accessibilityLabel="Sign out"
-              >
-                <LogOut size={14} color={colors.secondaryText} />
-              </Pressable>
-            </View>
-          </View>
+          ) : null}
 
           {/* Warm Sand View Switcher matching budgets.tsx */}
           <View style={styles.segmentContainer}>
@@ -1424,13 +1423,13 @@ export default function StandaloneBudgetScreen() {
                   </View>
                 </View>
 
-                {/* Search bar */}
+                {/* Search bar + single filter icon */}
                 <View style={styles.searchContainer}>
                   <Search size={16} color={colors.secondaryText} />
                   <TextInput
                     value={searchInput}
                     onChangeText={setSearchInput}
-                    placeholder="Search lists, sub-lists or items..."
+                    placeholder="Search lists or items..."
                     placeholderTextColor={colors.secondaryText}
                     style={styles.searchInput}
                     accessibilityLabel="Search budget lists and items"
@@ -1445,60 +1444,28 @@ export default function StandaloneBudgetScreen() {
                       <X size={16} color={colors.secondaryText} />
                     </Pressable>
                   ) : null}
-                </View>
-
-                {/* Period Filter Chip Bar */}
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.periodChipsRow}
-                >
                   <Pressable
-                    onPress={() => setPeriodFilter('all')}
+                    onPress={() => setFilterMenuVisible(true)}
                     style={[
-                      styles.periodChip,
-                      periodFilter === 'all' && styles.periodChipActive,
+                      styles.filterIconBtn,
+                      periodFilter !== 'all' && styles.filterIconBtnActive,
                     ]}
                     accessibilityRole="button"
-                    accessibilityState={{ selected: periodFilter === 'all' }}
+                    accessibilityLabel="Filter by period"
                   >
-                    <Text
-                      style={[
-                        styles.periodChipText,
-                        periodFilter === 'all' && styles.periodChipTextActive,
-                      ]}
-                    >
-                      All
-                    </Text>
+                    <SlidersHorizontal
+                      size={16}
+                      color={
+                        periodFilter !== 'all'
+                          ? colors.brandSecondaryText
+                          : colors.secondaryText
+                      }
+                    />
+                    {periodFilter !== 'all' ? (
+                      <View style={styles.filterActiveDot} />
+                    ) : null}
                   </Pressable>
-
-                  {PERIOD_OPTIONS.map((opt) => {
-                    const selected = periodFilter === opt.value
-                    const hasDueSoon = dueSoonPeriods.has(opt.value)
-                    return (
-                      <Pressable
-                        key={opt.value}
-                        onPress={() => setPeriodFilter(opt.value)}
-                        style={[
-                          styles.periodChip,
-                          selected && styles.periodChipActive,
-                        ]}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected }}
-                      >
-                        <Text
-                          style={[
-                            styles.periodChipText,
-                            selected && styles.periodChipTextActive,
-                          ]}
-                        >
-                          {opt.label}
-                        </Text>
-                        {hasDueSoon ? <View style={styles.amberDot} /> : null}
-                      </Pressable>
-                    )
-                  })}
-                </ScrollView>
+                </View>
 
                 {/* List Cards */}
                 {filteredLists.length === 0 ? (
@@ -1883,6 +1850,164 @@ export default function StandaloneBudgetScreen() {
         onDone={(msg) => showSnackbar({ message: msg })}
       />
 
+      {/* Header Overflow Menu Sheet */}
+      <Modal
+        visible={headerMenuVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setHeaderMenuVisible(false)}
+      >
+        <View style={styles.actionBackdrop}>
+          <FocusBackdrop
+            onPress={() => setHeaderMenuVisible(false)}
+            accessibilityLabel="Close menu"
+          />
+          <Pressable
+            style={styles.actionSheet}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View style={styles.dragHandle} />
+            <Text style={styles.sheetTitle}>Planner Menu</Text>
+            {authUser ? (
+              <Text style={styles.menuAccountText} numberOfLines={1}>
+                Signed in as {authUser.email}
+              </Text>
+            ) : null}
+
+            <Pressable
+              onPress={() => {
+                setHeaderMenuVisible(false)
+                handleManualSync()
+              }}
+              style={styles.sheetRow}
+              accessibilityRole="button"
+            >
+              <RefreshCw size={18} color={colors.primaryText} />
+              <Text style={styles.sheetRowText}>
+                {syncStatus === 'saving' ? 'Syncing...' : 'Sync now'}
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                setHeaderMenuVisible(false)
+                setExportDefaultIds(undefined)
+                setExportVisible(true)
+              }}
+              style={styles.sheetRow}
+              accessibilityRole="button"
+            >
+              <FileDown size={18} color={colors.primaryText} />
+              <Text style={styles.sheetRowText}>Export lists (CSV)</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                setHeaderMenuVisible(false)
+                handleLoadSamples()
+              }}
+              style={styles.sheetRow}
+              accessibilityRole="button"
+            >
+              <Layers size={18} color={colors.primaryText} />
+              <Text style={styles.sheetRowText}>Load example lists</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                setHeaderMenuVisible(false)
+                handleSignOut()
+              }}
+              style={[styles.sheetRow, { borderBottomWidth: 0 }]}
+              accessibilityRole="button"
+            >
+              <LogOut size={18} color={colors.destructive} />
+              <Text style={[styles.sheetRowText, { color: colors.destructive }]}>
+                Sign out
+              </Text>
+            </Pressable>
+          </Pressable>
+        </View>
+      </Modal>
+
+      {/* Period Filter Sheet */}
+      <Modal
+        visible={filterMenuVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setFilterMenuVisible(false)}
+      >
+        <View style={styles.actionBackdrop}>
+          <FocusBackdrop
+            onPress={() => setFilterMenuVisible(false)}
+            accessibilityLabel="Close filter menu"
+          />
+          <Pressable
+            style={styles.actionSheet}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View style={styles.dragHandle} />
+            <Text style={styles.sheetTitle}>Filter by cycle</Text>
+
+            <Pressable
+              onPress={() => {
+                setPeriodFilter('all')
+                setFilterMenuVisible(false)
+              }}
+              style={styles.sheetRow}
+              accessibilityRole="button"
+            >
+              <Text
+                style={[
+                  styles.sheetRowText,
+                  { flex: 1 },
+                  periodFilter === 'all' && { color: colors.brandSecondaryText },
+                ]}
+              >
+                All periods
+              </Text>
+              {periodFilter === 'all' ? (
+                <Check size={17} color={colors.brandSecondaryText} />
+              ) : null}
+            </Pressable>
+
+            {PERIOD_OPTIONS.map((opt, idx) => {
+              const selected = periodFilter === opt.value
+              const hasDueSoon = dueSoonPeriods.has(opt.value)
+              const isLast = idx === PERIOD_OPTIONS.length - 1
+              return (
+                <Pressable
+                  key={opt.value}
+                  onPress={() => {
+                    setPeriodFilter(opt.value)
+                    setFilterMenuVisible(false)
+                  }}
+                  style={[styles.sheetRow, isLast && { borderBottomWidth: 0 }]}
+                  accessibilityRole="button"
+                >
+                  <View style={styles.filterOptionLeft}>
+                    <Text
+                      style={[
+                        styles.sheetRowText,
+                        selected && { color: colors.brandSecondaryText },
+                      ]}
+                    >
+                      {opt.label}
+                    </Text>
+                    {hasDueSoon ? <View style={styles.amberDot} /> : null}
+                  </View>
+                  {selected ? (
+                    <Check size={17} color={colors.brandSecondaryText} />
+                  ) : null}
+                </Pressable>
+              )
+            })}
+          </Pressable>
+        </View>
+      </Modal>
+
       {/* 5-Second Undo Snackbar */}
       {snackbar ? (
         <View pointerEvents="box-none" style={styles.snackbarWrap}>
@@ -2236,6 +2361,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  filterIconBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  filterIconBtnActive: {
+    backgroundColor: colors.brandSecondaryTint,
+  },
+  filterActiveDot: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.brandPrimary,
+  },
+  menuAccountText: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 12.5,
+    color: colors.secondaryText,
+    marginBottom: 6,
+  },
+  filterOptionLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
 
   /* Period Filter Chips */
   periodChipsRow: {
@@ -2315,8 +2472,9 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   listNameText: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 15,
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 16.5,
+    lineHeight: 22,
     color: colors.primaryText,
     flexShrink: 1,
   },

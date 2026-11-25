@@ -41,11 +41,15 @@ import {
   AccentToken,
   BudgetItem,
   BudgetList,
+  BudgetSubList,
+  formatKoboInput,
   formatShortDate,
   getItemTotalKobo,
   getListTotals,
   getPeriodLabel,
+  getSubListTotals,
   isDueSoon,
+  parseNairaToKobo,
 } from '../types'
 
 interface ListDetailViewProps {
@@ -69,7 +73,21 @@ interface ListDetailViewProps {
   onStartNewPeriod: (listId: string) => void
   onOpenSplit: (listId: string) => void
   onOpenExport: (listId: string) => void
-  onAddSubList: (listId: string, name: string, accentColor: AccentToken) => void
+  onAddSubList: (
+    listId: string,
+    name: string,
+    accentColor: AccentToken,
+    budgetCeilingKobo?: number
+  ) => void
+  onUpdateSubList: (
+    listId: string,
+    subListId: string,
+    updates: {
+      name: string
+      accentColor: AccentToken
+      budgetCeilingKobo: number
+    }
+  ) => void
   onToggleSubListCollapse: (listId: string, subListId: string) => void
   onDeleteSubList: (listId: string, subListId: string) => void
 }
@@ -91,6 +109,7 @@ export function ListDetailView({
   onOpenSplit,
   onOpenExport,
   onAddSubList,
+  onUpdateSubList,
   onToggleSubListCollapse,
   onDeleteSubList,
 }: ListDetailViewProps) {
@@ -98,8 +117,11 @@ export function ListDetailView({
   const [reorderMode, setReorderMode] = useState(false)
   const [completedOpen, setCompletedOpen] = useState(false)
   const [actionsVisible, setActionsVisible] = useState(false)
+  const [subListMenuTarget, setSubListMenuTarget] = useState<BudgetSubList | null>(null)
   const [subListModalVisible, setSubListModalVisible] = useState(false)
+  const [editingSubList, setEditingSubList] = useState<BudgetSubList | null>(null)
   const [subListName, setSubListName] = useState('')
+  const [subListCeiling, setSubListCeiling] = useState('')
   const [subListColor, setSubListColor] = useState<AccentToken>(list.accentColor)
   const [subListError, setSubListError] = useState<string | null>(null)
 
@@ -145,14 +167,50 @@ export function ListDetailView({
       ? colors.brandPrimary
       : colors.brandSecondary
 
-  const handleCreateSubList = () => {
+  const openSubListEditor = (sub?: BudgetSubList) => {
+    if (sub) {
+      setEditingSubList(sub)
+      setSubListName(sub.name)
+      setSubListCeiling(formatKoboInput(sub.budgetCeilingKobo || 0))
+      setSubListColor(sub.accentColor)
+    } else {
+      setEditingSubList(null)
+      setSubListName('')
+      setSubListCeiling('')
+      setSubListColor(list.accentColor)
+    }
+    setSubListError(null)
+    setSubListModalVisible(true)
+  }
+
+  const handleSaveSubList = () => {
     const trimmed = subListName.trim()
     if (!trimmed) {
       setSubListError('Enter a sub-list name.')
       return
     }
-    onAddSubList(list.id, trimmed, subListColor)
+    let ceilingKobo = 0
+    if (subListCeiling.trim().length > 0) {
+      const parsed = parseNairaToKobo(subListCeiling)
+      if (parsed === null || parsed < 0) {
+        setSubListError('Enter a valid budget ceiling amount.')
+        return
+      }
+      ceilingKobo = parsed
+    }
+
+    if (editingSubList) {
+      onUpdateSubList(list.id, editingSubList.id, {
+        name: trimmed,
+        accentColor: subListColor,
+        budgetCeilingKobo: ceilingKobo,
+      })
+    } else {
+      onAddSubList(list.id, trimmed, subListColor, ceilingKobo)
+    }
+    setEditingSubList(null)
     setSubListName('')
+    setSubListCeiling('')
     setSubListError(null)
     setSubListModalVisible(false)
   }
@@ -321,14 +379,6 @@ export function ListDetailView({
 
         <View style={styles.topActions}>
           <Pressable
-            onPress={() => onOpenSplit(list.id)}
-            style={styles.topIconBtn}
-            accessibilityRole="button"
-            accessibilityLabel="Open split calculator"
-          >
-            <Users size={19} color={colors.primaryText} />
-          </Pressable>
-          <Pressable
             onPress={() => setActionsVisible(true)}
             style={styles.topIconBtn}
             accessibilityRole="button"
@@ -369,48 +419,23 @@ export function ListDetailView({
           ) : null}
         </View>
 
-        {/* Action Strip */}
+        {/* Compact Section Label (+ Done pill only when reordering) */}
         <View style={styles.toolbarStrip}>
           <Text style={styles.sectionLabel}>Planned items</Text>
 
-          <View style={styles.toolbarBtns}>
+          {reorderMode ? (
             <Pressable
-              onPress={() => {
-                setSubListColor(list.accentColor)
-                setSubListModalVisible(true)
-              }}
-              style={styles.toolPill}
+              onPress={() => setReorderMode(false)}
+              style={[styles.toolPill, styles.toolPillActive]}
               accessibilityRole="button"
+              accessibilityLabel="Done reordering"
             >
-              <FolderPlus size={14} color={colors.brandSecondaryText} />
-              <Text style={styles.toolPillText}>Sub-list</Text>
+              <Check size={14} color="#FFFFFF" />
+              <Text style={[styles.toolPillText, { color: '#FFFFFF' }]}>
+                Done
+              </Text>
             </Pressable>
-
-            {hasAnyUnchecked ? (
-              <Pressable
-                onPress={() => setReorderMode((prev) => !prev)}
-                style={[
-                  styles.toolPill,
-                  reorderMode && styles.toolPillActive,
-                ]}
-                accessibilityRole="button"
-                accessibilityState={{ selected: reorderMode }}
-              >
-                <ArrowUpDown
-                  size={14}
-                  color={reorderMode ? '#FFFFFF' : colors.primaryText}
-                />
-                <Text
-                  style={[
-                    styles.toolPillText,
-                    { color: reorderMode ? '#FFFFFF' : colors.primaryText },
-                  ]}
-                >
-                  {reorderMode ? 'Done' : 'Reorder'}
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
+          ) : null}
         </View>
 
         {/* Empty State */}
@@ -437,10 +462,12 @@ export function ListDetailView({
         {list.subLists.map((sub) => {
           const allSubItems = filteredItems.filter((i) => i.subListId === sub.id)
           const uncheckedSubItems = allSubItems.filter((i) => !i.checked)
-          const subTotalKobo = list.items
-            .filter((i) => i.subListId === sub.id)
-            .reduce((sum, i) => sum + getItemTotalKobo(i), 0)
-          const subCount = list.items.filter((i) => i.subListId === sub.id).length
+          const subTotals = getSubListTotals(sub, list.items)
+          const subAccentHex = categoryColours[sub.accentColor]
+          const subBarColor =
+            subTotals.isOverBudget || subTotals.percent >= 100
+              ? colors.destructive
+              : subAccentHex
 
           if (q && allSubItems.length === 0 && !sub.name.toLowerCase().includes(q)) {
             return null
@@ -463,37 +490,101 @@ export function ListDetailView({
                   <View
                     style={[
                       styles.subDot,
-                      { backgroundColor: categoryColours[sub.accentColor] },
+                      { backgroundColor: subAccentHex },
                     ]}
                   />
                   <Text style={styles.subListTitle} numberOfLines={1}>
                     {sub.name}
                   </Text>
                   <View style={styles.countChip}>
-                    <Text style={styles.countChipText}>{subCount}</Text>
+                    <Text style={styles.countChipText}>
+                      {subTotals.totalCount}
+                    </Text>
                   </View>
                 </Pressable>
 
                 <View style={styles.subRightActions}>
-                  <MoneyText kobo={subTotalKobo} fontSize={13.5} />
+                  <MoneyText
+                    kobo={
+                      subTotals.ceilingKobo > 0
+                        ? subTotals.spentKobo
+                        : subTotals.plannedKobo
+                    }
+                    fontSize={13.5}
+                    color={
+                      subTotals.isOverBudget
+                        ? colors.destructive
+                        : colors.primaryText
+                    }
+                  />
                   <Pressable
-                    onPress={() => onAddItem(sub.id)}
+                    onPress={() => setSubListMenuTarget(sub)}
                     style={styles.subMiniBtn}
                     accessibilityRole="button"
-                    accessibilityLabel={`Add item to ${sub.name}`}
+                    accessibilityLabel={`Actions for ${sub.name} sub-list`}
                   >
-                    <Plus size={15} color={colors.brandSecondaryText} />
-                  </Pressable>
-                  <Pressable
-                    onPress={() => onDeleteSubList(list.id, sub.id)}
-                    style={styles.subMiniBtn}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Remove ${sub.name} sub-list`}
-                  >
-                    <Trash2 size={14} color={colors.secondaryText} />
+                    <MoreHorizontal size={16} color={colors.secondaryText} />
                   </Pressable>
                 </View>
               </View>
+
+              {subTotals.ceilingKobo > 0 ? (
+                <View style={styles.subCeilingBlock}>
+                  <View style={styles.subCeilingMetaRow}>
+                    <Text style={styles.subCeilingMetaText} numberOfLines={1}>
+                      of{' '}
+                      <MoneyText
+                        kobo={subTotals.ceilingKobo}
+                        fontSize={11.5}
+                        weight="500"
+                        color={colors.secondaryText}
+                      />{' '}
+                      ceiling ·{' '}
+                      {subTotals.isOverBudget ? (
+                        <Text style={{ color: colors.destructive }}>
+                          Over by{' '}
+                          <MoneyText
+                            kobo={Math.abs(subTotals.remainingKobo)}
+                            fontSize={11.5}
+                            weight="600"
+                            color={colors.destructive}
+                            showSign={false}
+                          />
+                        </Text>
+                      ) : (
+                        <>
+                          <MoneyText
+                            kobo={subTotals.remainingKobo}
+                            fontSize={11.5}
+                            weight="500"
+                            color={colors.brandSecondaryText}
+                          />{' '}
+                          left
+                        </>
+                      )}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.subCeilingPctText,
+                        subTotals.isOverBudget && { color: colors.destructive },
+                      ]}
+                    >
+                      {subTotals.percent}%
+                    </Text>
+                  </View>
+                  <View style={styles.subProgressTrack}>
+                    <View
+                      style={[
+                        styles.subProgressFill,
+                        {
+                          width: `${Math.min(subTotals.percent, 100)}%`,
+                          backgroundColor: subBarColor,
+                        },
+                      ]}
+                    />
+                  </View>
+                </View>
+              ) : null}
 
               {!sub.collapsed ? (
                 <View style={styles.subBody}>
@@ -693,8 +784,7 @@ export function ListDetailView({
             <Pressable
               onPress={() => {
                 setActionsVisible(false)
-                setSubListColor(list.accentColor)
-                setSubListModalVisible(true)
+                openSubListEditor()
               }}
               style={styles.sheetRow}
               accessibilityRole="button"
@@ -702,6 +792,34 @@ export function ListDetailView({
               <FolderPlus size={18} color={colors.primaryText} />
               <Text style={styles.sheetRowText}>Add sub-list section</Text>
             </Pressable>
+
+            <Pressable
+              onPress={() => {
+                setActionsVisible(false)
+                onOpenSplit(list.id)
+              }}
+              style={styles.sheetRow}
+              accessibilityRole="button"
+            >
+              <Users size={18} color={colors.primaryText} />
+              <Text style={styles.sheetRowText}>Split calculator</Text>
+            </Pressable>
+
+            {hasAnyUnchecked ? (
+              <Pressable
+                onPress={() => {
+                  setActionsVisible(false)
+                  setReorderMode((prev) => !prev)
+                }}
+                style={styles.sheetRow}
+                accessibilityRole="button"
+              >
+                <ArrowUpDown size={18} color={colors.primaryText} />
+                <Text style={styles.sheetRowText}>
+                  {reorderMode ? 'Finish reordering items' : 'Reorder items'}
+                </Text>
+              </Pressable>
+            ) : null}
 
             <Pressable
               onPress={() => {
@@ -797,7 +915,82 @@ export function ListDetailView({
         </View>
       </Modal>
 
-      {/* Add Sub-List Modal */}
+      {/* Sub-List Actions Sheet */}
+      <Modal
+        visible={Boolean(subListMenuTarget)}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setSubListMenuTarget(null)}
+      >
+        <View style={styles.actionBackdrop}>
+          <FocusBackdrop
+            onPress={() => setSubListMenuTarget(null)}
+            accessibilityLabel="Close sub-list menu"
+          />
+          {subListMenuTarget ? (
+            <Pressable
+              style={styles.actionSheet}
+              onPress={(e) => e.stopPropagation()}
+            >
+              <View style={styles.dragHandle} />
+              <Text style={styles.sheetTitle} numberOfLines={1}>
+                {subListMenuTarget.name}
+              </Text>
+
+              <Pressable
+                onPress={() => {
+                  const subId = subListMenuTarget.id
+                  setSubListMenuTarget(null)
+                  onAddItem(subId)
+                }}
+                style={styles.sheetRow}
+                accessibilityRole="button"
+              >
+                <Plus size={18} color={colors.brandSecondaryText} />
+                <Text
+                  style={[
+                    styles.sheetRowText,
+                    { color: colors.brandSecondaryText },
+                  ]}
+                >
+                  Add item to section
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => {
+                  const sub = subListMenuTarget
+                  setSubListMenuTarget(null)
+                  openSubListEditor(sub)
+                }}
+                style={styles.sheetRow}
+                accessibilityRole="button"
+              >
+                <Pencil size={18} color={colors.primaryText} />
+                <Text style={styles.sheetRowText}>Edit section & ceiling</Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => {
+                  const subId = subListMenuTarget.id
+                  setSubListMenuTarget(null)
+                  onDeleteSubList(list.id, subId)
+                }}
+                style={[styles.sheetRow, { borderBottomWidth: 0 }]}
+                accessibilityRole="button"
+              >
+                <Trash2 size={18} color={colors.destructive} />
+                <Text style={[styles.sheetRowText, { color: colors.destructive }]}>
+                  Delete sub-list
+                </Text>
+              </Pressable>
+            </Pressable>
+          ) : null}
+        </View>
+      </Modal>
+
+      {/* Add / Edit Sub-List Modal */}
       <Modal
         visible={subListModalVisible}
         transparent
@@ -818,7 +1011,9 @@ export function ListDetailView({
             onPress={(e) => e.stopPropagation()}
           >
             <View style={styles.subModalHeader}>
-              <Text style={styles.sheetTitle}>Add sub-list</Text>
+              <Text style={styles.sheetTitle}>
+                {editingSubList ? 'Edit sub-list' : 'Add sub-list'}
+              </Text>
               <Pressable
                 onPress={() => setSubListModalVisible(false)}
                 style={styles.closeCircle}
@@ -841,6 +1036,22 @@ export function ListDetailView({
                 placeholderTextColor={colors.secondaryText}
                 style={[styles.subInput, subListError && styles.inputError]}
                 accessibilityLabel="Sub-list name"
+              />
+            </View>
+
+            <View style={styles.subField}>
+              <Text style={styles.subFieldLabel}>BUDGET CEILING (₦) · OPTIONAL</Text>
+              <TextInput
+                value={subListCeiling}
+                onChangeText={(t) => {
+                  setSubListCeiling(t)
+                  if (subListError) setSubListError(null)
+                }}
+                placeholder="e.g. 25000"
+                placeholderTextColor={colors.secondaryText}
+                keyboardType="decimal-pad"
+                style={styles.subInput}
+                accessibilityLabel="Sub-list budget ceiling"
               />
               {subListError ? (
                 <Text style={styles.errorText}>{subListError}</Text>
@@ -877,14 +1088,16 @@ export function ListDetailView({
             </View>
 
             <Pressable
-              onPress={handleCreateSubList}
+              onPress={handleSaveSubList}
               style={({ pressed }) => [
                 styles.primaryAddBtn,
                 pressed && { backgroundColor: '#17472C' },
               ]}
               accessibilityRole="button"
             >
-              <Text style={styles.primaryAddText}>Create sub-list</Text>
+              <Text style={styles.primaryAddText}>
+                {editingSubList ? 'Save changes' : 'Create sub-list'}
+              </Text>
             </Pressable>
           </Pressable>
         </KeyboardAvoidingView>
@@ -1177,8 +1390,8 @@ const styles = StyleSheet.create({
     borderRadius: 4.5,
   },
   subListTitle: {
-    fontFamily: fontFamilies.sansSemiBold,
-    fontSize: 14.5,
+    fontFamily: fontFamilies.serifSemiBold,
+    fontSize: 16,
     color: colors.primaryText,
     flexShrink: 1,
   },
@@ -1203,6 +1416,38 @@ const styles = StyleSheet.create({
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  subCeilingBlock: {
+    paddingHorizontal: 14,
+    paddingBottom: 10,
+    gap: 5,
+  },
+  subCeilingMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  subCeilingMetaText: {
+    fontFamily: fontFamilies.sans,
+    fontSize: 11.5,
+    color: colors.secondaryText,
+    flexShrink: 1,
+  },
+  subCeilingPctText: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 11,
+    color: colors.secondaryText,
+  },
+  subProgressTrack: {
+    height: 5,
+    backgroundColor: '#EBE5D8',
+    borderRadius: 999,
+    overflow: 'hidden',
+  },
+  subProgressFill: {
+    height: '100%',
+    borderRadius: 999,
   },
   subBody: {
     paddingLeft: 14,
