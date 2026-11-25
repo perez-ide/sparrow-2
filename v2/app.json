@@ -34,8 +34,7 @@
       "expo-router"
     ],
     "experiments": {
-      "tsconfigTsNode": true,
-      "newArchEnabled": false
+      "tsconfigTsNode": true
     },
     "extra": {
       "standaloneBudget": false,
