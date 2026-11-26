@@ -1,13 +1,52 @@
 import React, { useEffect, useRef } from 'react'
-import { Animated, Image, StyleSheet, View } from 'react-native'
+import { Animated, Easing, Image, StyleSheet, View } from 'react-native'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { SparrowWordmark } from '../../components/SparrowWordmark'
 import { MASCOT } from '../../constants/mascot'
 
 /**
- * Full-screen Sparrow splash shown while checking the initial cloud session.
+ * Full-screen animated Sparrow splash shown while loading fonts or initial cloud session.
  */
 export function BudgetSplashView() {
+  const logoOpacity = useRef(new Animated.Value(0)).current
+  const logoTranslateY = useRef(new Animated.Value(16)).current
+  const mascotOpacity = useRef(new Animated.Value(0)).current
+  const mascotTranslateY = useRef(new Animated.Value(96)).current
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(logoOpacity, {
+        toValue: 1,
+        duration: 420,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(logoTranslateY, {
+        toValue: 0,
+        duration: 420,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.sequence([
+        Animated.delay(110),
+        Animated.parallel([
+          Animated.timing(mascotOpacity, {
+            toValue: 1,
+            duration: 360,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+          Animated.spring(mascotTranslateY, {
+            toValue: 0,
+            tension: 48,
+            friction: 9,
+            useNativeDriver: true,
+          }),
+        ]),
+      ]),
+    ]).start()
+  }, [logoOpacity, logoTranslateY, mascotOpacity, mascotTranslateY])
+
   return (
     <View style={styles.splashContainer}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -40,11 +79,28 @@ export function BudgetSplashView() {
         </Svg>
       </View>
 
-      <View style={styles.splashCenter}>
+      <Animated.View
+        style={[
+          styles.splashCenter,
+          {
+            opacity: logoOpacity,
+            transform: [{ translateY: logoTranslateY }],
+          },
+        ]}
+      >
         <SparrowWordmark variant="light" size="lg" />
-      </View>
+      </Animated.View>
 
-      <View style={styles.splashMascotDock} pointerEvents="none">
+      <Animated.View
+        style={[
+          styles.splashMascotDock,
+          {
+            opacity: mascotOpacity,
+            transform: [{ translateY: mascotTranslateY }],
+          },
+        ]}
+        pointerEvents="none"
+      >
         <Image
           source={MASCOT.splashPeek}
           style={styles.splashMascotImage}
@@ -52,7 +108,7 @@ export function BudgetSplashView() {
           accessibilityElementsHidden
           importantForAccessibility="no"
         />
-      </View>
+      </Animated.View>
     </View>
   )
 }

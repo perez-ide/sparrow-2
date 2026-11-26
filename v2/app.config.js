@@ -9,7 +9,7 @@ module.exports = ({ config }) => {
     scheme: isBudget ? 'sparrow-budget' : config.scheme,
     splash: {
       ...(config.splash || {}),
-      backgroundColor: isBudget ? '#FBF8F1' : config.splash?.backgroundColor,
+      backgroundColor: '#174D36',
     },
     android: {
       ...(config.android || {}),

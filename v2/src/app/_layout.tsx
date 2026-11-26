@@ -16,6 +16,7 @@ import {
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter'
 import { useTheme } from '../theme/tokens'
+import { BudgetSplashView } from '../budget/components/BudgetLoadingViews'
 
 export default function RootLayout() {
   const theme = useTheme()
@@ -107,13 +108,9 @@ export default function RootLayout() {
 
   if (!isReady) {
     return (
-      <View
-        style={[
-          styles.loadingContainer,
-          { backgroundColor: theme.colors.background },
-        ]}
-      >
-        <ActivityIndicator size="large" color={theme.colors.brandSecondary} />
+      <View style={{ flex: 1, backgroundColor: '#174D36' }}>
+        <StatusBar style="light" />
+        <BudgetSplashView />
       </View>
     )
   }
