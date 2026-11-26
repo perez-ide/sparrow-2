@@ -70,6 +70,10 @@ import {
   isDueSoon,
 } from '../budget/types'
 import AuthGateCard from '../budget/components/AuthGateCard'
+import {
+  BudgetSkeletonLoader,
+  BudgetSplashView,
+} from '../budget/components/BudgetLoadingViews'
 import CalendarView from '../budget/components/CalendarView'
 import ExportSheet from '../budget/components/ExportSheet'
 import HistoryView from '../budget/components/HistoryView'
@@ -1083,6 +1087,15 @@ export default function StandaloneBudgetScreen() {
 
   const historyCount = archivedLists.length + budgetState.history.length
 
+  if (authLoading) {
+    return (
+      <View style={{ flex: 1, backgroundColor: '#174D36' }}>
+        <StatusBar style="light" />
+        <BudgetSplashView />
+      </View>
+    )
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style="dark" />
@@ -1091,12 +1104,7 @@ export default function StandaloneBudgetScreen() {
       <View style={styles.ambientBlobAmber} pointerEvents="none" />
       <View style={styles.ambientBlobGreen} pointerEvents="none" />
 
-      {authLoading ? (
-        <View style={styles.loadingScreen}>
-          <ActivityIndicator size="large" color={colors.brandSecondary} />
-          <Text style={styles.loadingText}>Connecting to your budgets...</Text>
-        </View>
-      ) : !authUser ? (
+      {!authUser ? (
         <AuthGateCard
           configured={cloudConfigured}
           onSignIn={handleAuthSignIn}
@@ -1291,7 +1299,9 @@ export default function StandaloneBudgetScreen() {
           </View>
 
           {/* TAB 1: PLANNED BUDGET LISTS */}
-          {activeTab === 'lists' && hasLoaded ? (
+          {activeTab === 'lists' && !hasLoaded ? (
+            <BudgetSkeletonLoader />
+          ) : activeTab === 'lists' && hasLoaded ? (
             activeLists.length === 0 ? (
               <View style={styles.emptyStateCard}>
                 <Image
